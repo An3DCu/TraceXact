@@ -20,19 +20,49 @@ final class Problem
         403 => "Your account can't do that.",
         404 => "There's nothing here.",
         405 => "This address doesn't take that method.",
+        409 => "That email can't be used.",
         413 => 'The request is too large.',
         415 => 'Send the body as JSON.',
+        429 => 'Too many tries.',
         500 => 'Something went wrong on our side.',
     ];
 
     /** This is the title for a 400 whose body didn't parse. */
     public const NOT_JSON = "The body isn't valid JSON.";
 
+    /** This is the title for a 400 whose body is a JSON list, text or number. */
+    public const NOT_AN_OBJECT = 'Send the fields as a JSON object.';
+
+    /** Log in answers this for a wrong password and for an unknown email alike. */
+    public const WRONG_LOG_IN = 'Wrong email or password.';
+
+    /** This is the title for a 403 when the Origin or the CSRF token is wrong. */
+    public const NOT_FROM_SHOP = "This request didn't come from the shop.";
+
     /**
+     * Writes the problem and sends it at once. Outside a route nothing else would send it.
+     *
      * @param list<array{field: string, code: string, detail: string}> $problems
      * @param ?array<string, string> $debug Only sent when APP_DEBUG is 1.
      */
     public static function send(
+        Engine $app,
+        int $status,
+        array $problems = [],
+        ?array $debug = null,
+        ?string $title = null,
+    ): void {
+        self::write($app, $status, $problems, $debug, $title);
+        $app->response()->send();
+    }
+
+    /**
+     * Writes the problem into the response. Inside a route Flight sends it afterwards.
+     *
+     * @param list<array{field: string, code: string, detail: string}> $problems
+     * @param ?array<string, string> $debug Only sent when APP_DEBUG is 1.
+     */
+    public static function write(
         Engine $app,
         int $status,
         array $problems = [],
@@ -57,7 +87,6 @@ final class Problem
         $response->status($status);
         $response
             ->header('Content-Type', 'application/problem+json')
-            ->write(json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))
-            ->send();
+            ->write(json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 }

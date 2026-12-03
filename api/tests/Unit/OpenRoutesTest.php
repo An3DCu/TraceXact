@@ -15,7 +15,12 @@ final class OpenRoutesTest extends TestCase
      */
     public function testTheOpenListIsExactlyThis(): void
     {
-        self::assertSame(['GET /api/health'], OpenRoutes::LIST);
+        self::assertSame([
+            'GET /api/health',
+            'POST /api/auth/register',
+            'POST /api/auth/login',
+            'POST /api/auth/refresh',
+        ], OpenRoutes::LIST);
     }
 
     public function testTheHealthCheckIsOpen(): void

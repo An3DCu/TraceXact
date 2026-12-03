@@ -5,3 +5,5 @@ parameters:
         - src
         - public
         - tests
+    stubFiles:
+        - phpstan/flight-response.stub

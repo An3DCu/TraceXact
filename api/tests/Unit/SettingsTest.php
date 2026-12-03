@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use TraceXact\App;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\DatabaseSettings;
+use TraceXact\Config\Settings;
 use TraceXact\Tests\Support\Http;
 
 final class SettingsTest extends TestCase
@@ -17,7 +18,7 @@ final class SettingsTest extends TestCase
 
     protected function setUp(): void
     {
-        foreach (['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'TOKEN_SECRET', 'APP_DEBUG'] as $name) {
+        foreach (['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'TOKEN_SECRET', 'APP_DEBUG', 'APP_ORIGIN'] as $name) {
             $this->saved[$name] = getenv($name);
         }
 
@@ -78,5 +79,32 @@ final class SettingsTest extends TestCase
         self::assertStringNotContainsString($value, $body);
         self::assertStringContainsString('TOKEN_SECRET must be at least 32 bytes', (string) file_get_contents($log));
         unlink($log);
+    }
+
+    public function testTheShopAddressIsASchemeAndAHost(): void
+    {
+        putenv('TOKEN_SECRET=' . Http::TEST_SECRET);
+
+        foreach (['localhost:8080', 'http://localhost:8080/', 'ftp://localhost', 'http://local host'] as $origin) {
+            putenv("APP_ORIGIN={$origin}");
+
+            try {
+                Settings::fromEnvironment();
+                self::fail("{$origin} was taken as the shop's address.");
+            } catch (ConfigError $e) {
+                self::assertSame('APP_ORIGIN must be a scheme and a host. An example is http://localhost:8080.', $e->getMessage());
+            }
+        }
+    }
+
+    public function testCookiesAreSecureOnlyOverHttps(): void
+    {
+        putenv('TOKEN_SECRET=' . Http::TEST_SECRET);
+
+        putenv('APP_ORIGIN=http://localhost:8080');
+        self::assertFalse(Settings::fromEnvironment()->secureCookies());
+
+        putenv('APP_ORIGIN=https://shop.example');
+        self::assertTrue(Settings::fromEnvironment()->secureCookies());
     }
 }

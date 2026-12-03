@@ -10,24 +10,51 @@ use flight\net\Request;
 use flight\net\Route;
 use PDO;
 use Throwable;
+use TraceXact\Accounts\Accounts;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\Settings;
+use TraceXact\Data\Connection;
 use TraceXact\Data\Database;
+use TraceXact\Data\RateLimitBuckets;
+use TraceXact\Data\RefreshTokens;
+use TraceXact\Data\Users;
+use TraceXact\Http\Cookies;
 use TraceXact\Http\Errors;
 use TraceXact\Http\Problem;
+use TraceXact\Routes\AccountRoutes;
+use TraceXact\Routes\AuthRoutes;
 use TraceXact\Routes\HealthRoutes;
+use TraceXact\Security\AccessTokens;
 use TraceXact\Security\Gate;
+use TraceXact\Security\RateLimiter;
+use TraceXact\Security\RefreshChains;
+use TraceXact\Security\SameOrigin;
+use TraceXact\Security\SignedIn;
+use TraceXact\Time\Clock;
+use TraceXact\Time\SystemClock;
 
 /**
  * This class builds the API and runs one request through it.
  */
-final class App
+final readonly class App
 {
+    private function __construct(
+        public Engine $engine,
+        private Gate $gate,
+        private SignedIn $signedIn,
+        private bool $debug,
+    ) {}
+
     /**
      * @param ?Closure(): PDO $connect Opens the database. Tests pass their own.
+     * @param ?Closure(): bool $sweepNow Says whether a try also deletes old rate limit rows.
      */
-    public static function create(Settings $settings, ?Closure $connect = null): Engine
-    {
+    public static function create(
+        Settings $settings,
+        ?Closure $connect = null,
+        ?Clock $clock = null,
+        ?Closure $sweepNow = null,
+    ): self {
         $app = new Engine();
 
         // Exceptions reach handle(). It answers with a problem instead of Flight's page.
@@ -38,8 +65,6 @@ final class App
         $app->set('flight.allow_method_override', false);
         Request::$allowMethodOverride = false;
 
-        $connect ??= static fn(): PDO => Database::connect($settings->database);
-
         $app->map('notFound', static function () use ($app): void {
             Problem::send($app, 404);
         });
@@ -48,9 +73,35 @@ final class App
             Problem::send($app, 405);
         });
 
-        HealthRoutes::register($app, $connect);
+        $db = new Connection($connect ?? static fn(): PDO => Database::connect($settings->database));
+        $clock ??= new SystemClock();
+        $users = new Users($db);
+        $accounts = new Accounts($users);
+        $tokens = new AccessTokens($settings->secret, $clock);
+        $chains = new RefreshChains($db, new RefreshTokens($db), $clock);
+        $limiter = new RateLimiter(
+            $db,
+            new RateLimitBuckets($db),
+            $settings->secret,
+            $clock,
+            $sweepNow ?? RateLimiter::sometimes(),
+        );
+        $signedIn = new SignedIn();
 
-        return $app;
+        HealthRoutes::register($app, $db, $limiter);
+        (new AuthRoutes(
+            $app,
+            $accounts,
+            $tokens,
+            $chains,
+            $limiter,
+            new SameOrigin($settings->appOrigin),
+            new Cookies($settings->secureCookies()),
+            $signedIn,
+        ))->register();
+        (new AccountRoutes($app, $accounts, $signedIn))->register();
+
+        return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);
     }
 
     /**
@@ -61,7 +112,7 @@ final class App
         try {
             $settings = Settings::fromEnvironment();
         } catch (ConfigError $e) {
-            // The start script stops a bad secret first. This catches one that changed later.
+            // The start script stops a bad setting first. This catches one that changed later.
             error_log($e->getMessage());
             $app = new Engine();
             self::secureHeaders($app);
@@ -70,34 +121,38 @@ final class App
             return;
         }
 
-        self::handle(self::create($settings), $settings->debug);
+        self::create($settings)->handle();
     }
 
     /**
      * Runs one request. The gate goes first and the route after it.
      */
-    public static function handle(Engine $app, bool $debug, string $bodyStream = 'php://input'): void
+    public function handle(string $bodyStream = 'php://input'): void
     {
-        self::secureHeaders($app);
+        self::secureHeaders($this->engine);
         $buffers = ob_get_level();
 
         try {
-            $refusal = Gate::check($app->request(), $bodyStream);
+            $passage = $this->gate->check($this->engine->request(), $bodyStream);
 
-            if ($refusal !== null) {
-                Problem::send($app, $refusal);
+            if ($passage->refusal !== null) {
+                Problem::send($this->engine, $passage->refusal);
 
                 return;
             }
 
-            $app->start();
+            if ($passage->user !== null) {
+                $this->signedIn->set($passage->user);
+            }
+
+            $this->engine->start();
         } catch (Throwable $e) {
             // Flight may have left its own output buffer open. Whatever a route had written goes.
             while (ob_get_level() > $buffers) {
                 ob_end_clean();
             }
 
-            Errors::report($app, $e, $debug);
+            Errors::report($this->engine, $e, $this->debug);
         }
     }
 

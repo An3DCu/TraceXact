@@ -59,6 +59,13 @@ final class MigratorFilesTest extends TestCase
     {
         $migrator = new Migrator($this->createStub(PDO::class), dirname(__DIR__, 2) . '/migrations');
 
-        self::assertSame(['0001_users.sql', '0002_refresh_tokens.sql'], $migrator->files());
+        self::assertSame(
+            [
+                '0001_users.sql',
+                '0002_refresh_tokens.sql',
+                '0003_rate_limits.sql',
+            ],
+            $migrator->files(),
+        );
     }
 }

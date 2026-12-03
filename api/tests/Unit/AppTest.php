@@ -17,20 +17,20 @@ final class AppTest extends TestCase
         $first = App::create(Http::settings());
         $second = App::create(Http::settings());
 
-        self::assertInstanceOf(Engine::class, $first);
-        self::assertNotSame($first, $second);
+        self::assertInstanceOf(Engine::class, $first->engine);
+        self::assertNotSame($first->engine, $second->engine);
     }
 
     public function testFlightDoesNotPrintItsOwnErrors(): void
     {
-        self::assertFalse(App::create(Http::settings())->get('flight.handle_errors'));
+        self::assertFalse(App::create(Http::settings())->engine->get('flight.handle_errors'));
     }
 
     public function testNoHeaderOrFieldCanChangeTheMethod(): void
     {
         Request::$allowMethodOverride = true;
 
-        $app = App::create(Http::settings());
+        $app = App::create(Http::settings())->engine;
 
         self::assertFalse($app->get('flight.allow_method_override'));
         self::assertFalse(Request::$allowMethodOverride);

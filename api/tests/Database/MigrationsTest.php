@@ -13,7 +13,11 @@ final class MigrationsTest extends DatabaseTestCase
     {
         $names = self::column('SELECT name FROM schema_migrations ORDER BY name');
 
-        self::assertSame(['0001_users.sql', '0002_refresh_tokens.sql'], $names);
+        self::assertSame([
+            '0001_users.sql',
+            '0002_refresh_tokens.sql',
+            '0003_rate_limits.sql',
+        ], $names);
     }
 
     public function testASecondRunAppliesNothing(): void
