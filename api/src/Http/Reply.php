@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Http;
+
+use Closure;
+use flight\Engine;
+
+/**
+ * Writes route answers.
+ */
+final class Reply
+{
+    /**
+     * @param array<string, mixed> $data
+     */
+    public static function json(Engine $app, int $status, array $data): void
+    {
+        $response = $app->response();
+        $response->status($status);
+        $response
+            ->header('Content-Type', 'application/json')
+            ->write(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Wraps a route. A Refusal it throws becomes a problem answer.
+     *
+     * @param Closure(): void $route
+     * @return Closure(): void
+     */
+    public static function guarded(Engine $app, Closure $route): Closure
+    {
+        return static function () use ($app, $route): void {
+            try {
+                $route();
+            } catch (Refusal $refusal) {
+                foreach ($refusal->headers as $name => $value) {
+                    $app->response()->header([$name => $value]);
+                }
+
+                Problem::write($app, $refusal->status, $refusal->problems, null, $refusal->title);
+            }
+        };
+    }
+}

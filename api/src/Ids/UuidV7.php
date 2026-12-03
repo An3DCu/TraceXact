@@ -49,4 +49,16 @@ final class UuidV7
         return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4)
             . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20);
     }
+
+    /**
+     * Turns the 36-character text form back into 16 bytes. Capital letters are refused.
+     */
+    public static function fromText(string $text): string
+    {
+        if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $text) !== 1) {
+            throw new InvalidArgumentException("This isn't a UUID in text form.");
+        }
+
+        return (string) hex2bin(str_replace('-', '', $text));
+    }
 }

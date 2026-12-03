@@ -4,34 +4,41 @@ declare(strict_types=1);
 
 namespace TraceXact\Routes;
 
-use Closure;
 use flight\Engine;
-use PDO;
 use PDOException;
+use TraceXact\Data\Connection;
+use TraceXact\Http\Refusal;
+use TraceXact\Http\Reply;
+use TraceXact\Security\Limit;
+use TraceXact\Security\RateLimiter;
 
 /**
  * GET /api/health says whether the API can reach its database. It says nothing about why.
  */
 final class HealthRoutes
 {
-    /**
-     * @param Closure(): PDO $connect
-     */
-    public static function register(Engine $app, Closure $connect): void
+    public static function register(Engine $app, Connection $db, RateLimiter $limiter): void
     {
-        $app->route('GET /api/health', static function () use ($app, $connect): void {
+        $app->route('GET /api/health', Reply::guarded($app, static function () use ($app, $db, $limiter): void {
             try {
-                $connect()->query('SELECT 1');
+                // The limit lives in the database too. Without the database the answer is DOWN.
+                $wait = $limiter->take([[Limit::Health, $app->request()->ip]]);
+
+                if ($wait === 0) {
+                    $db->pdo()->query('SELECT 1');
+                }
+
                 $up = true;
             } catch (PDOException) {
+                $wait = 0;
                 $up = false;
             }
 
-            $response = $app->response();
-            $response->status($up ? 200 : 503);
-            $response
-                ->header('Content-Type', 'application/json')
-                ->write(json_encode(['status' => $up ? 'UP' : 'DOWN'], JSON_THROW_ON_ERROR));
-        });
+            if ($wait > 0) {
+                throw Refusal::tooMany($wait);
+            }
+
+            Reply::json($app, $up ? 200 : 503, ['status' => $up ? 'UP' : 'DOWN']);
+        }));
     }
 }

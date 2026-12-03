@@ -14,6 +14,9 @@ final class OpenRoutes
     /** @var list<string> */
     public const LIST = [
         'GET /api/health',
+        'POST /api/auth/register',
+        'POST /api/auth/login',
+        'POST /api/auth/refresh',
     ];
 
     public static function isOpen(string $method, string $path): bool

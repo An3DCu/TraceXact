@@ -7,6 +7,7 @@
     "require": {
         "php": "~8.5.0",
         "ext-pdo_mysql": "*",
+        "firebase/php-jwt": "7.2.2",
         "flightphp/core": "3.19.5"
     },
     "require-dev": {

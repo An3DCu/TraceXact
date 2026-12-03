@@ -6,7 +6,7 @@ if [ ! -f vendor/autoload.php ]; then
     echo "No vendor/ yet. Installing from composer.lock."
     composer install --no-interaction --no-progress
 fi
-php bin/check-secret.php
+php bin/check-settings.php
 php bin/migrate.php
 echo "Starting PHP-FPM."
 exec php-fpm

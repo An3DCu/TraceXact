@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Tests\Database;
+
+use PDO;
+use TraceXact\Tests\Support\Answer;
+use TraceXact\Tests\Support\FakeClock;
+use TraceXact\Tests\Support\Http;
+
+/**
+ * Sends requests through the whole API against the test database. Each test moves its own clock.
+ */
+abstract class RouteTestCase extends DatabaseTestCase
+{
+    protected FakeClock $clock;
+
+    private int $nextAddress = 1;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->clock = new FakeClock();
+    }
+
+    /**
+     * @param array<string, string> $headers
+     * @param array<string, string> $cookies
+     */
+    protected function send(
+        string $method,
+        string $uri,
+        array $headers = [],
+        string $body = '',
+        array $cookies = [],
+        string $address = Http::ADDRESS,
+    ): Answer {
+        return Http::send(
+            $method,
+            $uri,
+            $headers,
+            $body,
+            static fn(): PDO => self::db(),
+            clock: $this->clock,
+            cookies: $cookies,
+            address: $address,
+        );
+    }
+
+    /**
+     * Sends JSON from the shop's own page.
+     *
+     * @param array<string, mixed> $fields
+     * @param array<string, string> $headers
+     */
+    protected function post(string $path, array $fields, array $headers = [], ?string $address = null): Answer
+    {
+        return $this->send(
+            'POST',
+            $path,
+            ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN] + $headers,
+            json_encode($fields, JSON_THROW_ON_ERROR),
+            address: $address ?? $this->newAddress(),
+        );
+    }
+
+    /**
+     * Registers from an address no other request used. Register's own limit stays out of the way.
+     */
+    protected function register(
+        string $email = 'casey@example.test',
+        string $password = 'correct horse',
+        string $name = 'Casey Demo',
+    ): Answer {
+        return $this->post('/api/auth/register', ['email' => $email, 'password' => $password, 'name' => $name]);
+    }
+
+    protected function newAddress(): string
+    {
+        // 198.51.100.0/24 is set aside for documentation by RFC 5737.
+        return '198.51.100.' . $this->nextAddress++;
+    }
+
+    protected static function accessToken(Answer $answer): string
+    {
+        $token = $answer->json()['access_token'] ?? null;
+        self::assertIsString($token);
+
+        return $token;
+    }
+
+    /**
+     * @return array<string, string> Each cookie the answer set, by name.
+     */
+    protected static function cookies(Answer $answer): array
+    {
+        $lines = $answer->headers['Set-Cookie'] ?? [];
+        self::assertIsArray($lines);
+        $cookies = [];
+
+        foreach ($lines as $line) {
+            [$pair] = explode(';', (string) $line, 2);
+            [$name, $value] = explode('=', $pair, 2);
+            $cookies[$name] = $value;
+        }
+
+        return $cookies;
+    }
+
+    /**
+     * @param array<string, string> $cookies
+     * @return array<string, string> The headers refresh and log out need from the shop's page.
+     */
+    protected static function fromPage(array $cookies, ?string $accessToken = null): array
+    {
+        $headers = ['Origin' => Http::ORIGIN, 'X-CSRF-Token' => $cookies['tx_csrf'] ?? ''];
+
+        if ($accessToken !== null) {
+            $headers['Authorization'] = 'Bearer ' . $accessToken;
+        }
+
+        return $headers;
+    }
+}

@@ -74,4 +74,38 @@ final class UuidV7Test extends TestCase
 
         UuidV7::toText('short');
     }
+
+    public function testTheTextFormTurnsBackIntoTheSameBytes(): void
+    {
+        $bytes = UuidV7::generate();
+
+        self::assertSame($bytes, UuidV7::fromText(UuidV7::toText($bytes)));
+    }
+
+    public function testTheTextFormIsReadByHand(): void
+    {
+        self::assertSame(
+            '017f22e279b07cc398c4dc0c0c07398f',
+            bin2hex(UuidV7::fromText('017f22e2-79b0-7cc3-98c4-dc0c0c07398f')),
+        );
+    }
+
+    public function testOtherTextIsRefused(): void
+    {
+        $texts = [
+            '017F22E2-79B0-7CC3-98C4-DC0C0C07398F',
+            '017f22e279b07cc398c4dc0c0c07398f',
+            '',
+            "017f22e2-79b0-7cc3-98c4-dc0c0c07398f\n",
+        ];
+
+        foreach ($texts as $text) {
+            try {
+                UuidV7::fromText($text);
+                self::fail("{$text} was read as a UUID.");
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }

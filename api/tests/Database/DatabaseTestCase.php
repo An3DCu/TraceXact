@@ -40,6 +40,7 @@ abstract class DatabaseTestCase extends TestCase
         $db = self::db();
         $db->exec('DELETE FROM refresh_tokens');
         $db->exec('DELETE FROM users');
+        $db->exec('DELETE FROM rate_limits');
     }
 
     protected static function migrations(): string
@@ -76,7 +77,15 @@ abstract class DatabaseTestCase extends TestCase
 
     protected static function rowCount(string $table): int
     {
-        $value = self::column("SELECT COUNT(*) FROM {$table}")[0] ?? null;
+        return self::number("SELECT COUNT(*) FROM {$table}");
+    }
+
+    /**
+     * Returns a query's one number.
+     */
+    protected static function number(string $sql): int
+    {
+        $value = self::column($sql)[0] ?? null;
         self::assertIsNumeric($value);
 
         return (int) $value;

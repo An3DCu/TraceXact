@@ -11,6 +11,7 @@ use TraceXact\App;
 use TraceXact\Config\DatabaseSettings;
 use TraceXact\Config\Settings;
 use TraceXact\Security\SigningSecret;
+use TraceXact\Time\Clock;
 
 /**
  * Sends one request through the API inside a test. It sets up the request as PHP-FPM would.
@@ -20,9 +21,17 @@ final class Http
     /** This is the test secret from phpunit.xml. It's 32 zero bytes. */
     public const TEST_SECRET = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
+    /** The shop's address in the tests. It matches phpunit.xml. */
+    public const ORIGIN = 'http://localhost:8080';
+
+    /** A documentation address from RFC 5737. Each test that counts tries picks its own. */
+    public const ADDRESS = '192.0.2.1';
+
     /**
      * @param array<string, string> $headers
+     * @param array<string, string> $cookies
      * @param ?Closure(): PDO $connect The database. Without one, every connection fails.
+     * @param ?Closure(): bool $sweepNow Whether a try deletes old rate limit rows. Never by default.
      */
     public static function send(
         string $method,
@@ -31,25 +40,31 @@ final class Http
         string $body = '',
         ?Closure $connect = null,
         bool $debug = false,
+        ?Clock $clock = null,
+        array $cookies = [],
+        string $address = self::ADDRESS,
+        string $origin = self::ORIGIN,
+        ?Closure $sweepNow = null,
     ): Answer {
-        self::setServer($method, $uri, $headers);
+        self::setServer($method, $uri, $headers, $address);
+        $_COOKIE = $cookies;
 
         $stream = tempnam(sys_get_temp_dir(), 'body');
         file_put_contents((string) $stream, $body);
 
         $connect ??= static fn(): PDO => throw new PDOException('No database in this test.');
-        $app = App::create(self::settings($debug), $connect);
+        $app = App::create(self::settings($debug, $origin), $connect, $clock, $sweepNow ?? static fn(): bool => false);
 
         ob_start();
 
         try {
-            App::handle($app, $debug, (string) $stream);
+            $app->handle((string) $stream);
         } finally {
             ob_end_clean();
             unlink((string) $stream);
         }
 
-        $response = $app->response();
+        $response = $app->engine->response();
 
         /** @var array<string, int|string|list<string>> $sent */
         $sent = $response->headers();
@@ -59,12 +74,13 @@ final class Http
         return new Answer(is_int($status) ? $status : 0, $sent, $response->getBody());
     }
 
-    public static function settings(bool $debug = false): Settings
+    public static function settings(bool $debug = false, string $origin = self::ORIGIN): Settings
     {
         return new Settings(
             new DatabaseSettings('127.0.0.1', 1, 'none', 'none', 'none'),
             SigningSecret::fromBase64(self::TEST_SECRET),
             $debug,
+            $origin,
         );
     }
 
@@ -73,8 +89,12 @@ final class Http
      *
      * @param array<string, string> $headers
      */
-    public static function setServer(string $method, string $uri, array $headers = []): void
-    {
+    public static function setServer(
+        string $method,
+        string $uri,
+        array $headers = [],
+        string $address = self::ADDRESS,
+    ): void {
         foreach (array_keys($_SERVER) as $key) {
             if (str_starts_with((string) $key, 'HTTP_') || str_starts_with((string) $key, 'CONTENT_')) {
                 unset($_SERVER[$key]);
@@ -85,6 +105,7 @@ final class Http
         $_SERVER['REQUEST_URI'] = $uri;
         $_SERVER['SCRIPT_NAME'] = '/index.php';
         $_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
+        $_SERVER['REMOTE_ADDR'] = $address;
         $_REQUEST = [];
 
         $query = parse_url($uri, PHP_URL_QUERY);

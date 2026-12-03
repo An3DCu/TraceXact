@@ -1,0 +1,15 @@
+<?php
+
+namespace flight\net;
+
+/**
+ * Flight's own docblock says a header's value is text. Its sendHeaders() also sends a list as
+ * one header line per item. Set-Cookie needs that.
+ */
+class Response
+{
+    /**
+     * @param array<string, int|string|list<string>>|string $name
+     */
+    public function header($name, ?string $value = null): self {}
+}
