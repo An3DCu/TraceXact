@@ -1,0 +1,44 @@
+{
+    "name": "tracexact/api",
+    "description": "This is the API behind the TraceXact web shop.",
+    "type": "project",
+    "license": "MIT",
+    "version": "0.1.0-dev",
+    "require": {
+        "php": "~8.5.0",
+        "ext-pdo_mysql": "*",
+        "flightphp/core": "3.19.5"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "3.95.32",
+        "phpstan/phpstan": "2.3.6",
+        "phpunit/phpunit": "13.4.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "TraceXact\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TraceXact\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "php-cs-fixer check --diff",
+        "analyse": "phpstan analyse --no-progress",
+        "test": "phpunit",
+        "check": ["@lint", "@analyse", "@test"]
+    },
+    "config": {
+        "sort-packages": true,
+        "policy": {
+            "cooldown": {
+                "period": "14 days"
+            }
+        },
+        "platform": {
+            "php": "8.5.13"
+        }
+    }
+}
