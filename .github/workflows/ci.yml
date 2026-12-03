@@ -1,0 +1,40 @@
+# Every check runs on every pull request and every push to main.
+# Each action is pinned by commit. Its version is in a comment.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.5.13"
+          extensions: pdo_mysql
+          tools: composer:2.11.2
+          coverage: none
+      - name: Install
+        run: composer install --no-interaction --no-progress
+      - name: Lint
+        run: composer lint
+      - name: Static analysis
+        run: composer analyse
+      - name: Tests
+        run: composer test
