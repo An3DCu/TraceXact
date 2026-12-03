@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Http;
+
+use flight\Engine;
+use Throwable;
+
+/**
+ * Turns an exception into a 500 problem. The details go to the container's log.
+ */
+final class Errors
+{
+    public static function report(Engine $app, Throwable $e, bool $debug): void
+    {
+        error_log(sprintf(
+            '%s: %s at %s:%d%s%s',
+            $e::class,
+            $e->getMessage(),
+            self::place($e->getFile()),
+            $e->getLine(),
+            PHP_EOL,
+            $e->getTraceAsString(),
+        ));
+
+        $details = $debug ? [
+            'exception' => $e::class,
+            'message' => $e->getMessage(),
+            'at' => self::place($e->getFile()) . ':' . $e->getLine(),
+        ] : null;
+
+        Problem::send($app, 500, [], $details);
+    }
+
+    /**
+     * Returns a path inside the API folder without the folder itself.
+     */
+    private static function place(string $file): string
+    {
+        $root = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR;
+
+        return str_starts_with($file, $root) ? substr($file, strlen($root)) : basename($file);
+    }
+}

@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Tests\Database;
+
+use PDO;
+use PHPUnit\Framework\TestCase;
+use TraceXact\Config\DatabaseSettings;
+use TraceXact\Data\Database;
+use TraceXact\Data\Migrator;
+
+/**
+ * Tests against MySQL's test database. The first one in a run empties it and runs every migration.
+ */
+abstract class DatabaseTestCase extends TestCase
+{
+    private static ?PDO $db = null;
+
+    protected static function db(): PDO
+    {
+        if (self::$db === null) {
+            $settings = DatabaseSettings::fromEnvironment();
+
+            if ($settings->name !== 'tracexact_test') {
+                self::fail('The database tests only run on tracexact_test.');
+            }
+
+            $db = Database::connect($settings);
+            self::dropEveryTable($db);
+            (new Migrator($db, self::migrations()))->migrate();
+            self::$db = $db;
+        }
+
+        return self::$db;
+    }
+
+    protected function setUp(): void
+    {
+        $db = self::db();
+        $db->exec('DELETE FROM refresh_tokens');
+        $db->exec('DELETE FROM users');
+    }
+
+    protected static function migrations(): string
+    {
+        return dirname(__DIR__, 2) . '/migrations';
+    }
+
+    /**
+     * Returns the first column of each row of a query.
+     *
+     * @return list<mixed>
+     */
+    protected static function column(string $sql, ?PDO $db = null): array
+    {
+        $result = ($db ?? self::db())->query($sql);
+        self::assertNotFalse($result);
+
+        return array_values($result->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected static function row(string $sql): array
+    {
+        $result = self::db()->query($sql);
+        self::assertNotFalse($result);
+        $row = $result->fetch();
+        self::assertIsArray($row);
+
+        /** @var array<string, mixed> $row */
+        return $row;
+    }
+
+    protected static function rowCount(string $table): int
+    {
+        $value = self::column("SELECT COUNT(*) FROM {$table}")[0] ?? null;
+        self::assertIsNumeric($value);
+
+        return (int) $value;
+    }
+
+    protected static function removeFolder(string $dir): void
+    {
+        foreach (glob($dir . '/*') ?: [] as $file) {
+            unlink($file);
+        }
+
+        rmdir($dir);
+    }
+
+    private static function dropEveryTable(PDO $db): void
+    {
+        $db->exec('SET FOREIGN_KEY_CHECKS = 0');
+
+        foreach (self::column('SHOW TABLES', $db) as $table) {
+            self::assertIsString($table);
+            $db->exec('DROP TABLE `' . str_replace('`', '``', $table) . '`');
+        }
+
+        $db->exec('SET FOREIGN_KEY_CHECKS = 1');
+    }
+}
