@@ -19,6 +19,28 @@ jobs:
     name: API checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # The database tests run against MySQL 8.4 next to the job. It lives only as long as the run.
+    # Its password is a throwaway that opens nothing outside this job.
+    services:
+      mysql:
+        image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+        env:
+          MYSQL_DATABASE: tracexact_test
+          MYSQL_USER: tracexact
+          MYSQL_PASSWORD: ci-throwaway
+          MYSQL_ROOT_PASSWORD: ci-throwaway-root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: tracexact
+      DB_PASSWORD: ci-throwaway
     defaults:
       run:
         working-directory: api

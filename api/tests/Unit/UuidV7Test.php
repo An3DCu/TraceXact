@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Tests\Unit;
+
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use TraceXact\Ids\UuidV7;
+
+final class UuidV7Test extends TestCase
+{
+    /**
+     * RFC 9562's example time is 0x017F22E279B0 milliseconds. That's 22 February 2022 at 19:22:22 UTC.
+     */
+    public function testTheFirstSixBytesAreTheTime(): void
+    {
+        $id = UuidV7::generate(0x017F22E279B0);
+
+        self::assertSame('017f22e279b0', bin2hex(substr($id, 0, 6)));
+    }
+
+    public function testTheVersionIsSeven(): void
+    {
+        for ($i = 0; $i < 200; $i++) {
+            self::assertSame('7', UuidV7::toText(UuidV7::generate())[14]);
+        }
+    }
+
+    public function testTheVariantBitsAreOneZero(): void
+    {
+        for ($i = 0; $i < 200; $i++) {
+            self::assertSame(0x80, ord(UuidV7::generate()[8]) & 0xC0);
+        }
+    }
+
+    public function testALaterMillisecondSortsAfter(): void
+    {
+        $earlier = UuidV7::generate(1_000_000);
+        $later = UuidV7::generate(1_000_001);
+
+        self::assertLessThan(0, strcmp($earlier, $later));
+    }
+
+    public function testIdsInTheSameMillisecondDiffer(): void
+    {
+        $ids = [];
+
+        for ($i = 0; $i < 1000; $i++) {
+            $ids[] = UuidV7::generate(1_000_000);
+        }
+
+        self::assertCount(1000, array_unique($ids));
+    }
+
+    public function testTheTextFormIsLowerCaseHexInFiveGroups(): void
+    {
+        self::assertMatchesRegularExpression(
+            '/^017f22e2-79b0-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
+            UuidV7::toText(UuidV7::generate(0x017F22E279B0)),
+        );
+    }
+
+    public function testATimeBeyond48BitsIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        UuidV7::generate(2 ** 48);
+    }
+
+    public function testTextNeedsSixteenBytes(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        UuidV7::toText('short');
+    }
+}

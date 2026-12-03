@@ -22,10 +22,13 @@ services:
       DB_NAME: ${DB_NAME:-tracexact}
       DB_USER: ${DB_USER:-tracexact}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      TOKEN_SECRET: ${TOKEN_SECRET:?Set TOKEN_SECRET in .env}
+      APP_DEBUG: ${APP_DEBUG:-0}
     volumes:
       - ./api:/app
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   db:
     image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
@@ -38,6 +41,14 @@ services:
       - "127.0.0.1:${DB_HOST_PORT:-3308}:3306"
     volumes:
       - db-data:/var/lib/mysql
+      # MySQL runs this folder's script only on its first start with an empty volume.
+      # The script makes the test database.
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   mail:
     image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Security;
+
+/**
+ * These are the only routes a stranger can reach. Every other route needs a signed-in user.
+ *
+ * Each entry is one method and one full path. Nothing matches a prefix.
+ */
+final class OpenRoutes
+{
+    /** @var list<string> */
+    public const LIST = [
+        'GET /api/health',
+    ];
+
+    public static function isOpen(string $method, string $path): bool
+    {
+        return in_array($method . ' ' . $path, self::LIST, true);
+    }
+}

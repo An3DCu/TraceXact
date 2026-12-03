@@ -23,3 +23,5 @@ RUN apt-get update \
 COPY --from=composer:2.11.2@sha256:cd3a90dc5624c59a2f9ddf80dad08569f06416db31de519024f249d63bca554b /usr/bin/composer /usr/local/bin/composer
 ENV COMPOSER_HOME=/tmp/composer
 USER tracexact
+# The start script checks the secret and runs new migrations before PHP-FPM starts.
+CMD ["sh", "/app/bin/start.sh"]
