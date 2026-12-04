@@ -3,7 +3,7 @@
     "description": "This is the API behind the TraceXact web shop.",
     "type": "project",
     "license": "MIT",
-    "version": "0.1.0-dev",
+    "version": "0.1.0",
     "require": {
         "php": "~8.5.0",
         "ext-pdo_mysql": "*",
