@@ -15,6 +15,8 @@ use TraceXact\Tests\Support\Http;
  */
 final class GateTokenTest extends TestCase
 {
+    private const JSON = ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN];
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -54,7 +56,7 @@ final class GateTokenTest extends TestCase
         $body = '{"pad":"' . str_repeat('a', 8_182) . '"}';
         self::assertSame(8_192, strlen($body));
 
-        $answer = Http::send('POST', '/api/auth/register', ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN], $body);
+        $answer = Http::send('POST', '/api/auth/register', self::JSON, $body);
 
         // The route read the body. It named the unknown field.
         self::assertSame(400, $answer->status);
@@ -65,7 +67,7 @@ final class GateTokenTest extends TestCase
     {
         $body = '{"pad":"' . str_repeat('a', 8_183) . '"}';
 
-        $answer = Http::send('POST', '/api/auth/register', ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN], $body);
+        $answer = Http::send('POST', '/api/auth/register', self::JSON, $body);
 
         self::assertSame(413, $answer->status);
     }

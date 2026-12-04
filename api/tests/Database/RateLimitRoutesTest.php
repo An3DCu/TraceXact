@@ -42,11 +42,19 @@ final class RateLimitRoutesTest extends RouteTestCase
     public function testTheSixthLogInFromOneAddressGets429(): void
     {
         foreach (range(1, 5) as $n) {
-            $answer = $this->post('/api/auth/login', ['email' => "u{$n}@example.test", 'password' => 'x'], address: Http::ADDRESS);
+            $answer = $this->post(
+                '/api/auth/login',
+                ['email' => "u{$n}@example.test", 'password' => 'x'],
+                address: Http::ADDRESS,
+            );
             self::assertSame(401, $answer->status);
         }
 
-        $answer = $this->post('/api/auth/login', ['email' => 'u6@example.test', 'password' => 'x'], address: Http::ADDRESS);
+        $answer = $this->post(
+            '/api/auth/login',
+            ['email' => 'u6@example.test', 'password' => 'x'],
+            address: Http::ADDRESS,
+        );
 
         self::assertSame(429, $answer->status);
         self::assertSame('60', $answer->header('Retry-After'));

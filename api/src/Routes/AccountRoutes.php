@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Routes;
 
 use flight\Engine;
+use OpenApi\Attributes as OA;
 use TraceXact\Accounts\AccountRules;
 use TraceXact\Accounts\Accounts;
 use TraceXact\Accounts\EmailTaken;
@@ -27,14 +28,59 @@ final readonly class AccountRoutes
 
     public function register(): void
     {
-        // It takes no id. Each account only ever reads itself.
-        $this->app->route('GET /api/me', Reply::guarded($this->app, function (): void {
-            Reply::json($this->app, 200, $this->signedIn->user()->toArray());
-        }));
+        $this->app->route('GET /api/me', Reply::guarded($this->app, $this->me(...)));
 
         $this->app->route('POST /api/admin/staff', Reply::guarded($this->app, $this->addStaff(...)));
     }
 
+    #[OA\Get(
+        path: '/api/me',
+        operationId: 'me',
+        summary: 'This reads your own account.',
+        security: [['accessToken' => []]],
+        tags: ['Accounts'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'This is your own account.',
+                content: new OA\JsonContent(ref: '#/components/schemas/Account'),
+            ),
+            new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
+    private function me(): void
+    {
+        // It takes no id. Each account only ever reads itself.
+        Reply::json($this->app, 200, $this->signedIn->user()->toArray());
+    }
+
+    #[OA\Post(
+        path: '/api/admin/staff',
+        operationId: 'addStaff',
+        summary: 'This makes a staff account.',
+        security: [['accessToken' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/NewAccount'),
+        ),
+        tags: ['Accounts'],
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'The staff account is made.',
+                content: new OA\JsonContent(ref: '#/components/schemas/Account'),
+            ),
+            new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
+            new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotAllowed'),
+            new OA\Response(response: 409, ref: '#/components/responses/EmailTaken'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
     private function addStaff(): void
     {
         if ($this->signedIn->user()->role !== User::ADMIN) {

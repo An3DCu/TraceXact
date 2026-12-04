@@ -18,7 +18,9 @@ final class SettingsTest extends TestCase
 
     protected function setUp(): void
     {
-        foreach (['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'TOKEN_SECRET', 'APP_DEBUG', 'APP_ORIGIN'] as $name) {
+        $names = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'TOKEN_SECRET', 'APP_DEBUG', 'APP_ORIGIN'];
+
+        foreach ($names as $name) {
             $this->saved[$name] = getenv($name);
         }
 
@@ -92,7 +94,10 @@ final class SettingsTest extends TestCase
                 Settings::fromEnvironment();
                 self::fail("{$origin} was taken as the shop's address.");
             } catch (ConfigError $e) {
-                self::assertSame('APP_ORIGIN must be a scheme and a host. An example is http://localhost:8080.', $e->getMessage());
+                self::assertSame(
+                    'APP_ORIGIN must be a scheme and a host. An example is http://localhost:8080.',
+                    $e->getMessage(),
+                );
             }
         }
     }

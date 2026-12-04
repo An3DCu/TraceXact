@@ -62,7 +62,10 @@ final class AccountRoutesTest extends RouteTestCase
         $answer = $this->send('GET', '/api/orders', ['Authorization' => "Bearer {$token}"]);
 
         self::assertSame(404, $answer->status);
-        self::assertSame(['type' => 'about:blank', 'title' => "There's nothing here.", 'status' => 404], $answer->json());
+        self::assertSame(
+            ['type' => 'about:blank', 'title' => "There's nothing here.", 'status' => 404],
+            $answer->json(),
+        );
     }
 
     public function testSignedInAWrongMethodIs405WithAllow(): void
@@ -89,7 +92,11 @@ final class AccountRoutesTest extends RouteTestCase
     {
         $admin = $this->admin();
 
-        $answer = $this->addStaff($admin, ['email' => 'Sam@Example.test', 'password' => 'staff horse', 'name' => 'Sam']);
+        $answer = $this->addStaff($admin, [
+            'email' => 'Sam@Example.test',
+            'password' => 'staff horse',
+            'name' => 'Sam',
+        ]);
 
         self::assertSame(201, $answer->status);
         self::assertSame('sam@example.test', $answer->json()['email']);
@@ -105,7 +112,11 @@ final class AccountRoutesTest extends RouteTestCase
         self::db()->exec("UPDATE users SET role = 'staff' WHERE email = 'sam@example.test'");
 
         foreach ([$customer, $staff] as $token) {
-            $answer = $this->addStaff($token, ['email' => 'new@example.test', 'password' => 'staff horse', 'name' => 'New']);
+            $answer = $this->addStaff($token, [
+                'email' => 'new@example.test',
+                'password' => 'staff horse',
+                'name' => 'New',
+            ]);
 
             self::assertSame(403, $answer->status);
             self::assertSame("Your account can't do that.", $answer->json()['title']);
@@ -131,7 +142,11 @@ final class AccountRoutesTest extends RouteTestCase
     {
         $this->register('casey@example.test');
 
-        $answer = $this->addStaff($this->admin(), ['email' => 'casey@example.test', 'password' => 'staff horse', 'name' => 'Sam']);
+        $answer = $this->addStaff($this->admin(), [
+            'email' => 'casey@example.test',
+            'password' => 'staff horse',
+            'name' => 'Sam',
+        ]);
 
         self::assertSame(409, $answer->status);
     }
@@ -142,7 +157,10 @@ final class AccountRoutesTest extends RouteTestCase
         self::db()->prepare("INSERT INTO users (id, email, name, password_hash, role) VALUES (?, ?, 'Ada', ?, 'admin')")
             ->execute([$id, 'ada@example.test', Passwords::hash('admin horse')]);
 
-        return self::accessToken($this->post('/api/auth/login', ['email' => 'ada@example.test', 'password' => 'admin horse']));
+        return self::accessToken($this->post('/api/auth/login', [
+            'email' => 'ada@example.test',
+            'password' => 'admin horse',
+        ]));
     }
 
     /**

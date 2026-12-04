@@ -18,7 +18,8 @@ final class Passwords
      * This hash has the same settings as every stored one. Its password was random and was never
      * kept. Checking an unknown email against it takes as long as checking a known one.
      */
-    public const STAND_IN = '$argon2id$v=19$m=19456,t=2,p=1$WFU0RmFlWHVNakFIdS5scw$s8js2dK+qERRVnyZOu+2kGuoLb/4dL9kqLxgCA8NqH4';
+    public const STAND_IN = '$argon2id$v=19$m=19456,t=2,p=1$WFU0RmFlWHVNakFIdS5scw'
+        . '$s8js2dK+qERRVnyZOu+2kGuoLb/4dL9kqLxgCA8NqH4';
 
     public static function hash(#[SensitiveParameter] string $password): string
     {

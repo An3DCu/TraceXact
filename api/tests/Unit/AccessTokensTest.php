@@ -74,7 +74,12 @@ final class AccessTokensTest extends TestCase
     public function testAnotherIssuerIsRefused(): void
     {
         $token = JWT::encode(
-            ['iss' => 'elsewhere', 'sub' => UuidV7::toText($this->userId), 'iat' => 1_893_499_200, 'exp' => 1_893_500_100],
+            [
+                'iss' => 'elsewhere',
+                'sub' => UuidV7::toText($this->userId),
+                'iat' => 1_893_499_200,
+                'exp' => 1_893_500_100,
+            ],
             str_repeat("\0", 32),
             'HS256',
         );

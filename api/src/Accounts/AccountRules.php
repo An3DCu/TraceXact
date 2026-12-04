@@ -54,7 +54,11 @@ final class AccountRules
             $length = mb_strlen($password);
 
             if ($length < self::PASSWORD_MIN) {
-                $problems[] = self::problem('password', 'too_short', 'Use at least ' . self::PASSWORD_MIN . ' characters.');
+                $problems[] = self::problem(
+                    'password',
+                    'too_short',
+                    'Use at least ' . self::PASSWORD_MIN . ' characters.',
+                );
             } elseif ($length > self::PASSWORD_MAX) {
                 $problems[] = self::problem('password', 'too_long', self::atMost(self::PASSWORD_MAX));
             }
