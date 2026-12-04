@@ -52,7 +52,9 @@ final class LogOutTest extends RouteTestCase
     {
         $cookies = self::cookies($this->register());
 
-        self::assertSame(401, $this->send('POST', '/api/auth/logout', self::fromPage($cookies), cookies: $cookies)->status);
+        $answer = $this->send('POST', '/api/auth/logout', self::fromPage($cookies), cookies: $cookies);
+
+        self::assertSame(401, $answer->status);
         self::assertSame(200, $this->refresh($cookies)->status);
     }
 

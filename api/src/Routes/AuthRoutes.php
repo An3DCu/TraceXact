@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Routes;
 
 use flight\Engine;
+use OpenApi\Attributes as OA;
 use TraceXact\Accounts\AccountRules;
 use TraceXact\Accounts\Accounts;
 use TraceXact\Accounts\EmailTaken;
@@ -47,6 +48,32 @@ final readonly class AuthRoutes
         $this->app->route('POST /api/auth/logout', Reply::guarded($this->app, $this->logOut(...)));
     }
 
+    #[OA\Post(
+        path: '/api/auth/register',
+        operationId: 'register',
+        description: "The Origin header must be the shop's own address.",
+        summary: 'This makes a customer account and signs it in.',
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/NewAccount'),
+        ),
+        tags: ['Sign-in'],
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'The account is made and signed in.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+                content: new OA\JsonContent(ref: '#/components/schemas/SignedIn'),
+            ),
+            new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 409, ref: '#/components/responses/EmailTaken'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
     private function signUp(): void
     {
         $this->fromShop(false);
@@ -64,6 +91,29 @@ final readonly class AuthRoutes
         $this->signIn($user->id, $this->chains->start($user->id), 201);
     }
 
+    #[OA\Post(
+        path: '/api/auth/login',
+        operationId: 'logIn',
+        description: "The Origin header must be the shop's own address.",
+        summary: 'This signs in with an email and a password.',
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/LogIn')),
+        tags: ['Sign-in'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'The account is signed in.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+                content: new OA\JsonContent(ref: '#/components/schemas/SignedIn'),
+            ),
+            new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
+            new OA\Response(response: 401, ref: '#/components/responses/WrongLogIn'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
     private function logIn(): void
     {
         $this->fromShop(false);
@@ -82,6 +132,39 @@ final readonly class AuthRoutes
         $this->signIn($user->id, $this->chains->start($user->id), 200);
     }
 
+    #[OA\Post(
+        path: '/api/auth/refresh',
+        operationId: 'refresh',
+        description: "The Origin header must be the shop's own address.",
+        summary: 'This swaps the refresh cookie for a new access token.',
+        tags: ['Sign-in'],
+        parameters: [
+            new OA\CookieParameter(name: 'tx_refresh', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\CookieParameter(name: 'tx_csrf', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\HeaderParameter(name: 'X-CSRF-Token', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'The browser got a new access token.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+                content: new OA\JsonContent(ref: '#/components/schemas/SignedIn'),
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Sign in first.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+                content: new OA\MediaType(
+                    mediaType: 'application/problem+json',
+                    schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+                ),
+            ),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
     private function refresh(): void
     {
         $this->fromShop(true);
@@ -98,6 +181,30 @@ final readonly class AuthRoutes
         $this->signIn($rotation->userId, $rotation->token, 200);
     }
 
+    #[OA\Post(
+        path: '/api/auth/logout',
+        operationId: 'logOut',
+        description: "The Origin header must be the shop's own address.",
+        summary: "This ends the browser's sign-in.",
+        security: [['accessToken' => []]],
+        tags: ['Sign-in'],
+        parameters: [
+            new OA\CookieParameter(name: 'tx_refresh', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\CookieParameter(name: 'tx_csrf', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\HeaderParameter(name: 'X-CSRF-Token', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(
+                response: 204,
+                description: 'The browser is signed out.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+            ),
+            new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
     private function logOut(): void
     {
         $this->fromShop(true);

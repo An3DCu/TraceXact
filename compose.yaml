@@ -27,6 +27,7 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
     volumes:
       - ./api:/app
+      - ./docs:/docs
     depends_on:
       db:
         condition: service_healthy

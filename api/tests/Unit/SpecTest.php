@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
+use TraceXact\App;
+use TraceXact\Docs\SpecFile;
+use TraceXact\Http\Problem;
+use TraceXact\Security\OpenRoutes;
+use TraceXact\Tests\Support\Http;
+
+final class SpecTest extends TestCase
+{
+    public function testTheCommittedSpecMatchesTheCode(): void
+    {
+        $committed = (string) file_get_contents(SpecFile::path());
+
+        self::assertSame(
+            SpecFile::build(),
+            $committed,
+            'docs/openapi.yaml is behind the code. Run composer spec and commit the file.',
+        );
+    }
+
+    public function testTheSpecIsOpenApi32(): void
+    {
+        self::assertSame('3.2.0', self::spec()['openapi']);
+    }
+
+    public function testEveryRouteIsInTheSpecAndNothingElse(): void
+    {
+        $routes = [];
+
+        foreach (App::create(Http::settings())->engine->router()->getRoutes() as $route) {
+            // Flight adds HEAD and OPTIONS to every route by itself. The spec lists what each route names.
+            foreach (array_diff($route->methods, ['HEAD', 'OPTIONS']) as $method) {
+                $routes[] = "{$method} {$route->pattern}";
+            }
+        }
+
+        sort($routes);
+        self::assertSame($routes, self::operations());
+    }
+
+    public function testThePathsFollowTheTagsOrder(): void
+    {
+        self::assertSame([
+            '/api/health',
+            '/api/auth/register',
+            '/api/auth/login',
+            '/api/auth/refresh',
+            '/api/auth/logout',
+            '/api/me',
+            '/api/admin/staff',
+        ], array_keys(self::paths()));
+    }
+
+    public function testTheRoutesWithoutATokenAreTheOpenList(): void
+    {
+        $open = [];
+
+        foreach (self::paths() as $path => $methods) {
+            foreach ($methods as $method => $operation) {
+                if (!isset($operation['security'])) {
+                    $open[] = strtoupper($method) . ' ' . $path;
+                }
+            }
+        }
+
+        $list = OpenRoutes::LIST;
+        sort($open);
+        sort($list);
+        self::assertSame($list, $open);
+    }
+
+    public function testEveryErrorAnswerCarriesAnApprovedTitle(): void
+    {
+        $titles = [
+            ...array_values(Problem::TITLES),
+            Problem::WRONG_LOG_IN,
+            Problem::NOT_FROM_SHOP,
+        ];
+        $components = self::spec()['components'] ?? [];
+        self::assertIsArray($components);
+        $responses = $components['responses'] ?? [];
+        self::assertIsArray($responses);
+
+        foreach ($responses as $name => $response) {
+            self::assertIsArray($response);
+            self::assertContains($response['description'] ?? null, $titles, (string) $name);
+        }
+    }
+
+    /**
+     * @return list<string> Each operation as "METHOD /path", sorted.
+     */
+    private static function operations(): array
+    {
+        $operations = [];
+
+        foreach (self::paths() as $path => $methods) {
+            foreach (array_keys($methods) as $method) {
+                $operations[] = strtoupper((string) $method) . ' ' . $path;
+            }
+        }
+
+        sort($operations);
+
+        return $operations;
+    }
+
+    /**
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private static function paths(): array
+    {
+        $paths = self::spec()['paths'] ?? [];
+        self::assertIsArray($paths);
+
+        /** @var array<string, array<string, array<string, mixed>>> $paths */
+        return $paths;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function spec(): array
+    {
+        $spec = Yaml::parseFile(SpecFile::path());
+        self::assertIsArray($spec);
+
+        /** @var array<string, mixed> $spec */
+        return $spec;
+    }
+}

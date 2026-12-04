@@ -155,7 +155,11 @@ final class AccountRulesTest extends TestCase
     public function testTheDetailsNeverRepeatWhatWasSent(): void
     {
         try {
-            AccountRules::newAccount(['email' => 'secret-probe', 'password' => 'secret', 'name' => str_repeat('n', 61)]);
+            AccountRules::newAccount([
+                'email' => 'secret-probe',
+                'password' => 'secret',
+                'name' => str_repeat('n', 61),
+            ]);
             self::fail('Wrong fields went through.');
         } catch (Refusal $refusal) {
             $text = json_encode($refusal->problems, JSON_THROW_ON_ERROR);

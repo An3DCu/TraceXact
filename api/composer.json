@@ -13,7 +13,8 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "3.95.32",
         "phpstan/phpstan": "2.3.6",
-        "phpunit/phpunit": "13.4.7"
+        "phpunit/phpunit": "13.4.7",
+        "zircote/swagger-php": "7.8.0"
     },
     "autoload": {
         "psr-4": {
@@ -30,6 +31,7 @@
         "analyse": "phpstan analyse --no-progress",
         "test": "phpunit",
         "migrate": "php bin/migrate.php",
+        "spec": "php bin/spec.php",
         "check": ["@lint", "@analyse", "@test"]
     },
     "config": {

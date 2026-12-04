@@ -52,7 +52,9 @@ final class MigrationsTest extends DatabaseTestCase
 
     private static function tableExists(string $name): bool
     {
-        $query = self::db()->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+        $query = self::db()->prepare(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?',
+        );
         $query->execute([$name]);
 
         return (int) $query->fetchColumn() === 1;

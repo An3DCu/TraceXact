@@ -1,0 +1,480 @@
+openapi: 3.2.0
+info:
+  title: 'TraceXact API'
+  description: 'This is the API behind the TraceXact web shop.'
+  license:
+    name: MIT
+    identifier: MIT
+  version: 0.1.0
+servers:
+  -
+    url: 'http://localhost:8080'
+    description: 'Docker Compose on this machine.'
+paths:
+  /api/health:
+    get:
+      tags:
+        - Health
+      summary: 'This says whether the API can reach its database.'
+      operationId: health
+      responses:
+        '200':
+          description: 'The API reaches its database.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: "The API can't reach its database."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/register:
+    post:
+      tags:
+        - Sign-in
+      summary: 'This makes a customer account and signs it in.'
+      description: "The Origin header must be the shop's own address."
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAccount'
+      responses:
+        '201':
+          description: 'The account is made and signed in.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '409':
+          $ref: '#/components/responses/EmailTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/login:
+    post:
+      tags:
+        - Sign-in
+      summary: 'This signs in with an email and a password.'
+      description: "The Origin header must be the shop's own address."
+      operationId: logIn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogIn'
+      responses:
+        '200':
+          description: 'The account is signed in.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/WrongLogIn'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/refresh:
+    post:
+      tags:
+        - Sign-in
+      summary: 'This swaps the refresh cookie for a new access token.'
+      description: "The Origin header must be the shop's own address."
+      operationId: refresh
+      parameters:
+        -
+          name: tx_refresh
+          in: cookie
+          required: true
+          schema:
+            type: string
+        -
+          name: tx_csrf
+          in: cookie
+          required: true
+          schema:
+            type: string
+        -
+          name: X-CSRF-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 'The browser got a new access token.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedIn'
+        '401':
+          description: 'Sign in first.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/logout:
+    post:
+      tags:
+        - Sign-in
+      summary: "This ends the browser's sign-in."
+      description: "The Origin header must be the shop's own address."
+      operationId: logOut
+      parameters:
+        -
+          name: tx_refresh
+          in: cookie
+          required: false
+          schema:
+            type: string
+        -
+          name: tx_csrf
+          in: cookie
+          required: true
+          schema:
+            type: string
+        -
+          name: X-CSRF-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: 'The browser is signed out.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/me:
+    get:
+      tags:
+        - Accounts
+      summary: 'This reads your own account.'
+      operationId: me
+      responses:
+        '200':
+          description: 'This is your own account.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/admin/staff:
+    post:
+      tags:
+        - Accounts
+      summary: 'This makes a staff account.'
+      operationId: addStaff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAccount'
+      responses:
+        '201':
+          description: 'The staff account is made.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotAllowed'
+        '409':
+          $ref: '#/components/responses/EmailTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+components:
+  schemas:
+    Problem:
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          const: 'about:blank'
+        title:
+          type: string
+        status:
+          type: integer
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldProblem'
+      type: object
+    FieldProblem:
+      required:
+        - field
+        - code
+        - detail
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+          enum:
+            - missing
+            - invalid
+            - too_short
+            - too_long
+            - unknown
+        detail:
+          type: string
+      type: object
+    NewAccount:
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          description: 'Trimmed and lowercased. One @ with a dot after it.'
+          type: string
+          pattern: '^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+\.[^@\s\x00-\x1f\x7f-\x9f]+$'
+          maxLength: 254
+        password:
+          description: 'Never trimmed.'
+          type: string
+          maxLength: 128
+          minLength: 8
+        name:
+          description: 'Trimmed. Each run of spaces becomes one.'
+          type: string
+          maxLength: 60
+          minLength: 1
+      type: object
+      additionalProperties: false
+    LogIn:
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      type: object
+      additionalProperties: false
+    SignedIn:
+      required:
+        - access_token
+        - expires_in
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+          const: 900
+      type: object
+    Account:
+      required:
+        - id
+        - email
+        - name
+        - role
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+            - customer
+            - staff
+            - admin
+      type: object
+    Health:
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - UP
+            - DOWN
+      type: object
+  responses:
+    FieldProblems:
+      description: 'Some fields need a second look.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            fields:
+              value:
+                type: 'about:blank'
+                title: 'Some fields need a second look.'
+                status: 400
+            notJson:
+              value:
+                type: 'about:blank'
+                title: "The body isn't valid JSON."
+                status: 400
+            notAnObject:
+              value:
+                type: 'about:blank'
+                title: 'Send the fields as a JSON object.'
+                status: 400
+    SignInFirst:
+      description: 'Sign in first.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    WrongLogIn:
+      description: 'Wrong email or password.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFromShop:
+      description: "This request didn't come from the shop."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotAllowed:
+      description: "Your account can't do that."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    EmailTaken:
+      description: "That email can't be used."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooLarge:
+      description: 'The request is too large.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotJson:
+      description: 'Send the body as JSON.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyTries:
+      description: 'Too many tries.'
+      headers:
+        Retry-After:
+          required: true
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServerError:
+      description: 'Something went wrong on our side.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  securitySchemes:
+    accessToken:
+      type: http
+      bearerFormat: JWT
+      scheme: bearer
+tags:
+  -
+    name: Health
+  -
+    name: Sign-in
+  -
+    name: Accounts
