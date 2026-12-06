@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace TraceXact\Security;
 
-use TraceXact\Accounts\User;
+use TraceXact\Services\User;
 
 /**
  * This is the gate's answer. A request either goes through or gets a status to refuse with.

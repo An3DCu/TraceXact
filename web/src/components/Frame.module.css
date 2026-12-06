@@ -1,0 +1,43 @@
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bar);
+}
+
+/* Links in the header read as plain text. The mouse underlines them. */
+.header a {
+  text-decoration: none;
+}
+
+.header a:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+
+/* The current page keeps a thicker underline. */
+.header a[aria-current="page"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.siteName {
+  font-size: 18px;
+}
+
+.main {
+  padding: 16px 0;
+}
+
+.footer {
+  font-size: 12px;
+  color: var(--quiet);
+}

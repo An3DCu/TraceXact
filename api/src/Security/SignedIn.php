@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Security;
 
 use LogicException;
-use TraceXact\Accounts\User;
+use TraceXact\Services\User;
 
 /**
  * Holds the account the gate let through for this request. Closed routes read it from here.

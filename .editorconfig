@@ -10,3 +10,6 @@ indent_size = 4
 
 [*.{yml,yaml,json,md,conf}]
 indent_size = 2
+
+[web/**.{ts,tsx,js,css,html}]
+indent_size = 2

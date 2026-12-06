@@ -66,6 +66,7 @@ final readonly class Gate
     {
         $header = Request::getHeader('Authorization');
 
-        return preg_match('/^Bearer ([A-Za-z0-9_.-]+)$/D', $header, $match) === 1 ? $match[1] : '';
+        // RFC 9110 section 11.1 makes the scheme's name case-insensitive.
+        return preg_match('/^Bearer ([A-Za-z0-9_.-]+)$/Di', $header, $match) === 1 ? $match[1] : '';
     }
 }

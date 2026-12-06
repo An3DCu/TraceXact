@@ -47,7 +47,7 @@ final class HealthRoutes
                 $wait = $limiter->take([[Limit::Health, $app->request()->ip]]);
 
                 if ($wait === 0) {
-                    $db->pdo()->query('SELECT 1');
+                    $db->ping();
                 }
 
                 $up = true;

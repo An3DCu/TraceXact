@@ -36,6 +36,17 @@ final class AccountRoutesTest extends RouteTestCase
         self::assertSame(404, $answer->status);
     }
 
+    public function testTheSchemeNameWorksInAnyCase(): void
+    {
+        $token = self::accessToken($this->register());
+
+        foreach (['bearer', 'BEARER', 'bEaReR'] as $scheme) {
+            $answer = $this->send('GET', '/api/me', ['Authorization' => "{$scheme} {$token}"]);
+
+            self::assertSame(200, $answer->status, $scheme);
+        }
+    }
+
     public function testTheRoleComesFromTheDatabaseOnEveryRequest(): void
     {
         $token = self::accessToken($this->register());
