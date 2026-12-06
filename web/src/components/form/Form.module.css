@@ -1,0 +1,58 @@
+.form {
+  max-width: 360px;
+}
+
+.field {
+  margin: 0 0 12px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--problem);
+}
+
+.hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.problem {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--problem);
+}
+
+.formLine {
+  margin: 8px 0;
+  color: var(--problem);
+}
+
+.button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: progress;
+}

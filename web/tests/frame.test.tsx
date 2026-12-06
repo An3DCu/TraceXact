@@ -78,6 +78,9 @@ test("every page sits under the error line", () => {
   expect(pages?.errorElement).toEqual(<PageError />);
   expect(pages?.children?.map((route) => route.path ?? "index")).toEqual([
     "index",
+    "sign-in",
+    "register",
+    "account",
     "*",
   ]);
 });

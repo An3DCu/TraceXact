@@ -1,0 +1,15 @@
+/* Each value sits after a quiet label. */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+}
+
+.details dt {
+  color: var(--quiet);
+}
+
+.details dd {
+  margin: 0;
+}

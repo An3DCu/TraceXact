@@ -29,6 +29,10 @@
   text-underline-offset: 4px;
 }
 
+.header nav {
+  font-size: 13px;
+}
+
 .siteName {
   font-size: 18px;
 }
