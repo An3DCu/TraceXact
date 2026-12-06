@@ -10,7 +10,7 @@ use flight\net\Request;
 use flight\net\Route;
 use PDO;
 use Throwable;
-use TraceXact\Accounts\Accounts;
+use TraceXact\Services\Accounts;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\Settings;
 use TraceXact\Data\Connection;
@@ -76,9 +76,9 @@ final readonly class App
         $db = new Connection($connect ?? static fn(): PDO => Database::connect($settings->database));
         $clock ??= new SystemClock();
         $users = new Users($db);
-        $accounts = new Accounts($users);
         $tokens = new AccessTokens($settings->secret, $clock);
         $chains = new RefreshChains($db, new RefreshTokens($db), $clock);
+        $accounts = new Accounts($db, $users, $chains);
         $limiter = new RateLimiter(
             $db,
             new RateLimitBuckets($db),

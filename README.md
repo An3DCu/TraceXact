@@ -2,7 +2,7 @@
 
 A web shop for a made-up laser engraving studio. You buy ready-made pieces or send your own design for a quote. Every order shows where it is until it reaches you.
 
-This is version 0.1. Only the API exists so far. It has accounts, three roles and rate limits. The shop's pages come in version 0.2.
+This is version 0.2 in progress. The API has accounts, three roles and rate limits. The app has its header and footer. The shop's pages come next.
 
 ## Run it
 
@@ -22,16 +22,37 @@ docker compose up -d --wait
 
 The first start installs the PHP packages. That can take a few minutes. Until it ends, the API's routes answer 502. Then http://localhost:8080/api/health says UP.
 
+The first start also builds the app. Then http://localhost:8080 shows it.
+
 ## Make the first admin
 
 ```powershell
 docker compose exec api php bin/make-admin.php
 ```
 
+## Work on the app
+
+You need Node 26.13.1. Keep the stack running.
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Vite serves the app at http://localhost:5173. It passes every `/api` request to the stack at 8080. After a change, `docker compose up -d --build web` puts the new build at 8080.
+
 ## Test it
 
 ```powershell
 docker compose run --rm api composer check
+```
+
+The app has its own checks. They need `npm ci` first.
+
+```powershell
+cd web
+npm run check
 ```
 
 ## API

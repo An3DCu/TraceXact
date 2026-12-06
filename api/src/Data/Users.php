@@ -7,8 +7,8 @@ namespace TraceXact\Data;
 use PDO;
 use PDOException;
 use SensitiveParameter;
-use TraceXact\Accounts\EmailTaken;
-use TraceXact\Accounts\User;
+use TraceXact\Services\EmailTaken;
+use TraceXact\Services\User;
 
 /**
  * Reads and writes the users table.

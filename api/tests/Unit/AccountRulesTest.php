@@ -6,8 +6,8 @@ namespace TraceXact\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use TraceXact\Accounts\AccountRules;
-use TraceXact\Accounts\NewAccount;
+use TraceXact\Services\AccountRules;
+use TraceXact\Services\NewAccount;
 use TraceXact\Http\Refusal;
 
 final class AccountRulesTest extends TestCase

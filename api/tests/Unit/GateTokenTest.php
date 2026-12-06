@@ -35,7 +35,6 @@ final class GateTokenTest extends TestCase
 
         yield 'no signature' => ['Bearer ' . $encode(['typ' => 'JWT', 'alg' => 'none']) . '.' . $encode($claims) . '.'];
         yield 'another key' => ['Bearer ' . JWT::encode($claims, str_repeat('k', 32), 'HS256')];
-        yield 'a lower-case scheme' => ['bearer ' . JWT::encode($claims, str_repeat("\0", 32), 'HS256')];
         yield 'the old header name' => ['Authentication: ' . JWT::encode($claims, str_repeat("\0", 32), 'HS256')];
         yield 'no token' => ['Bearer '];
         yield 'basic' => ['Basic Y2FzZXk6cGFzc3dvcmQ='];

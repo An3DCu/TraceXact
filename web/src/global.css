@@ -1,0 +1,32 @@
+/* The page is gray. The header bar is a step darker. */
+:root {
+  --page: #f4f4f2;
+  --text: #1a1a1a;
+  --bar: #e6e5e1;
+  --quiet: #555555;
+  color: var(--text);
+  background: var(--page);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+/* A page's heading is the size of the drawing's, in regular weight. */
+h1 {
+  margin: 12px 0 8px;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+/* Keyboard focus shows a dark outline on every link and control. */
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

@@ -6,10 +6,10 @@ namespace TraceXact\Routes;
 
 use flight\Engine;
 use OpenApi\Attributes as OA;
-use TraceXact\Accounts\AccountRules;
-use TraceXact\Accounts\Accounts;
-use TraceXact\Accounts\EmailTaken;
-use TraceXact\Accounts\User;
+use TraceXact\Services\AccountRules;
+use TraceXact\Services\Accounts;
+use TraceXact\Services\EmailTaken;
+use TraceXact\Services\User;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;

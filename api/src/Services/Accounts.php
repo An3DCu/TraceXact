@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
-namespace TraceXact\Accounts;
+namespace TraceXact\Services;
 
 use SensitiveParameter;
+use TraceXact\Data\Connection;
 use TraceXact\Data\Users;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Security\Passwords;
+use TraceXact\Security\RefreshChains;
 
 /**
  * Makes accounts and checks passwords at log in.
@@ -15,7 +17,9 @@ use TraceXact\Security\Passwords;
 final readonly class Accounts
 {
     public function __construct(
+        private Connection $db,
         private Users $users,
+        private RefreshChains $chains,
     ) {}
 
     /**
@@ -31,6 +35,24 @@ final readonly class Accounts
         $this->users->insert($user, $hash);
 
         return $user;
+    }
+
+    /**
+     * Makes a customer's account and starts its first chain. Either both are stored or neither.
+     *
+     * @throws EmailTaken
+     */
+    public function register(NewAccount $account): Registration
+    {
+        // The hash comes before the transaction. No row stays locked while it runs.
+        $hash = Passwords::hash($account->password);
+        $user = new User(UuidV7::generate(), $account->email, $account->name, User::CUSTOMER);
+
+        return $this->db->transaction(function () use ($user, $hash): Registration {
+            $this->users->insert($user, $hash);
+
+            return new Registration($user, $this->chains->start($user->id));
+        });
     }
 
     /**

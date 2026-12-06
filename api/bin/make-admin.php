@@ -7,16 +7,19 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use TraceXact\Accounts\AccountRules;
-use TraceXact\Accounts\Accounts;
-use TraceXact\Accounts\EmailTaken;
-use TraceXact\Accounts\User;
+use TraceXact\Services\AccountRules;
+use TraceXact\Services\Accounts;
+use TraceXact\Services\EmailTaken;
+use TraceXact\Services\User;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\DatabaseSettings;
 use TraceXact\Data\Connection;
 use TraceXact\Data\Database;
+use TraceXact\Data\RefreshTokens;
 use TraceXact\Data\Users;
 use TraceXact\Http\Refusal;
+use TraceXact\Security\RefreshChains;
+use TraceXact\Time\SystemClock;
 
 function stop(string $message): never
 {
@@ -49,7 +52,8 @@ function ask(string $prompt, bool $hidden = false): string
 }
 
 try {
-    $users = new Users(new Connection(static fn(): PDO => Database::connect(DatabaseSettings::fromEnvironment())));
+    $db = new Connection(static fn(): PDO => Database::connect(DatabaseSettings::fromEnvironment()));
+    $users = new Users($db);
 
     if ($users->adminExists()) {
         stop("There's already an admin. Nothing changed.");
@@ -64,7 +68,8 @@ try {
     }
 
     $account = AccountRules::newAccount(['email' => $email, 'password' => $password, 'name' => $name]);
-    (new Accounts($users))->create($account, User::ADMIN);
+    $chains = new RefreshChains($db, new RefreshTokens($db), new SystemClock());
+    (new Accounts($db, $users, $chains))->create($account, User::ADMIN);
 
     echo "Admin {$account->email} is ready.\n";
 } catch (Refusal $refusal) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace TraceXact\Accounts;
+namespace TraceXact\Services;
 
 use TraceXact\Http\Refusal;
 

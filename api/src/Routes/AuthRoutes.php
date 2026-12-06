@@ -6,10 +6,10 @@ namespace TraceXact\Routes;
 
 use flight\Engine;
 use OpenApi\Attributes as OA;
-use TraceXact\Accounts\AccountRules;
-use TraceXact\Accounts\Accounts;
-use TraceXact\Accounts\EmailTaken;
-use TraceXact\Accounts\User;
+use TraceXact\Services\AccountRules;
+use TraceXact\Services\Accounts;
+use TraceXact\Services\EmailTaken;
+use TraceXact\Services\User;
 use TraceXact\Http\Cookies;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Problem;
@@ -83,12 +83,12 @@ final readonly class AuthRoutes
         $this->limit([[Limit::RegisterHour, $address], [Limit::RegisterDay, $address]]);
 
         try {
-            $user = $this->accounts->create($account, User::CUSTOMER);
+            $registration = $this->accounts->register($account);
         } catch (EmailTaken) {
             throw new Refusal(409);
         }
 
-        $this->signIn($user->id, $this->chains->start($user->id), 201);
+        $this->signIn($registration->user->id, $registration->refreshToken, 201);
     }
 
     #[OA\Post(

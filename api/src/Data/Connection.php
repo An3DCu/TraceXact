@@ -27,6 +27,14 @@ final class Connection
     }
 
     /**
+     * Asks the database for the smallest answer it can give. A failure throws PDOException.
+     */
+    public function ping(): void
+    {
+        $this->pdo()->query('SELECT 1');
+    }
+
+    /**
      * Runs the work in one transaction. Any exception rolls it back and goes on up.
      *
      * @template T
