@@ -2,7 +2,7 @@
 
 A web shop for a made-up laser engraving studio. You buy ready-made pieces or send your own design for a quote. Every order shows where it is until it reaches you.
 
-This is version 0.2 in progress. The API has accounts, three roles, rate limits and the shop's content. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account.
+This is version 0.2. The API has accounts, three roles, rate limits and the shop's content. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account.
 
 ## Run it
 
@@ -43,6 +43,8 @@ npm run dev
 Vite serves the app at http://localhost:5173. It passes every `/api` request to the stack at 8080. After a change, `docker compose up -d --build web` puts the new build at 8080.
 
 ## Test it
+
+Start from the repo's root.
 
 ```powershell
 docker compose run --rm api composer check

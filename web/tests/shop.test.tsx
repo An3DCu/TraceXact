@@ -284,7 +284,7 @@ test.each([
   expect(await screen.findByText(line)).toBeDefined();
 });
 
-test("team and about say what the approved words say", async () => {
+test("team and about say what the shop's words say", async () => {
   const api = fakeApi();
   api.on("GET /api/team", () => Response.json({ items: [] }));
   api.on("GET /api/about", () =>

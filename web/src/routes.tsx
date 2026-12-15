@@ -12,7 +12,7 @@ import { RegisterPage } from "./pages/register/RegisterPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
 import { TeamPage } from "./pages/team/TeamPage";
 
-// Each page gets its route in the PR that builds it. Any other address shows the not-found text.
+// Any address without a route shows the not-found text.
 // A page that throws shows PageError inside the frame. A broken frame shows the line alone.
 export const routes: RouteObject[] = [
   {
