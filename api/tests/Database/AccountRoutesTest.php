@@ -7,6 +7,7 @@ namespace TraceXact\Tests\Database;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Security\Passwords;
 use TraceXact\Tests\Support\Answer;
+use TraceXact\Tests\Support\Http;
 
 final class AccountRoutesTest extends RouteTestCase
 {
@@ -182,7 +183,7 @@ final class AccountRoutesTest extends RouteTestCase
         return $this->send(
             'POST',
             '/api/admin/staff',
-            ['Content-Type' => 'application/json', 'Authorization' => "Bearer {$token}"],
+            ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN, 'Authorization' => "Bearer {$token}"],
             json_encode($fields, JSON_THROW_ON_ERROR),
         );
     }

@@ -25,16 +25,16 @@ final class Reply
     }
 
     /**
-     * Wraps a route. A Refusal it throws becomes a problem answer.
+     * Wraps a route. A Refusal it throws becomes a problem answer. A path's params pass through.
      *
-     * @param Closure(): void $route
-     * @return Closure(): void
+     * @param Closure(string...): void $route
+     * @return Closure(string...): void
      */
     public static function guarded(Engine $app, Closure $route): Closure
     {
-        return static function () use ($app, $route): void {
+        return static function (string ...$params) use ($app, $route): void {
             try {
-                $route();
+                $route(...$params);
             } catch (Refusal $refusal) {
                 foreach ($refusal->headers as $name => $value) {
                     $app->response()->header([$name => $value]);

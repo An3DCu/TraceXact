@@ -13,6 +13,7 @@ use TraceXact\Services\User;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
+use TraceXact\Security\AdminWrites;
 use TraceXact\Security\SignedIn;
 
 /**
@@ -24,6 +25,7 @@ final readonly class AccountRoutes
         private Engine $app,
         private Accounts $accounts,
         private SignedIn $signedIn,
+        private AdminWrites $adminWrites,
     ) {}
 
     public function register(): void
@@ -74,19 +76,17 @@ final readonly class AccountRoutes
             ),
             new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
             new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
-            new OA\Response(response: 403, ref: '#/components/responses/NotAllowed'),
+            new OA\Response(response: 403, ref: '#/components/responses/AdminOnly'),
             new OA\Response(response: 409, ref: '#/components/responses/EmailTaken'),
             new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
             new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
             new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
         ],
     )]
     private function addStaff(): void
     {
-        if ($this->signedIn->user()->role !== User::ADMIN) {
-            throw new Refusal(403);
-        }
-
+        $this->adminWrites->allow();
         $account = AccountRules::newAccount(JsonBody::fields($this->app->request()));
 
         try {

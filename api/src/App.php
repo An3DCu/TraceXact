@@ -13,7 +13,10 @@ use Throwable;
 use TraceXact\Services\Accounts;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\Settings;
+use TraceXact\Data\About;
+use TraceXact\Data\Catalog;
 use TraceXact\Data\Connection;
+use TraceXact\Data\PositionedRecords;
 use TraceXact\Data\Database;
 use TraceXact\Data\RateLimitBuckets;
 use TraceXact\Data\RefreshTokens;
@@ -22,9 +25,12 @@ use TraceXact\Http\Cookies;
 use TraceXact\Http\Errors;
 use TraceXact\Http\Problem;
 use TraceXact\Routes\AccountRoutes;
+use TraceXact\Routes\AdminContentRoutes;
 use TraceXact\Routes\AuthRoutes;
 use TraceXact\Routes\HealthRoutes;
+use TraceXact\Routes\ShopRoutes;
 use TraceXact\Security\AccessTokens;
+use TraceXact\Security\AdminWrites;
 use TraceXact\Security\Gate;
 use TraceXact\Security\RateLimiter;
 use TraceXact\Security\RefreshChains;
@@ -87,6 +93,11 @@ final readonly class App
             $sweepNow ?? RateLimiter::sometimes(),
         );
         $signedIn = new SignedIn();
+        $origin = new SameOrigin($settings->appOrigin);
+        $catalog = new Catalog($db);
+        $portfolio = PositionedRecords::portfolio($db);
+        $team = PositionedRecords::team($db);
+        $about = new About($db);
 
         HealthRoutes::register($app, $db, $limiter);
         (new AuthRoutes(
@@ -95,11 +106,14 @@ final readonly class App
             $tokens,
             $chains,
             $limiter,
-            new SameOrigin($settings->appOrigin),
+            $origin,
             new Cookies($settings->secureCookies()),
             $signedIn,
         ))->register();
-        (new AccountRoutes($app, $accounts, $signedIn))->register();
+        $adminWrites = new AdminWrites($origin, $signedIn, $limiter);
+        (new AccountRoutes($app, $accounts, $signedIn, $adminWrites))->register();
+        (new ShopRoutes($app, $catalog, $portfolio, $team, $about, $limiter))->register();
+        (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);
     }

@@ -10,6 +10,7 @@ use TraceXact\App;
 use TraceXact\Docs\SpecFile;
 use TraceXact\Http\Problem;
 use TraceXact\Security\OpenRoutes;
+use TraceXact\Services\ContentRules;
 use TraceXact\Tests\Support\Http;
 
 final class SpecTest extends TestCase
@@ -36,8 +37,11 @@ final class SpecTest extends TestCase
 
         foreach (App::create(Http::settings())->engine->router()->getRoutes() as $route) {
             // Flight adds HEAD and OPTIONS to every route by itself. The spec lists what each route names.
+            // Flight names a path's param @id. OpenAPI names it {id}.
+            $path = (string) preg_replace('/@(\w+)/', '{$1}', $route->pattern);
+
             foreach (array_diff($route->methods, ['HEAD', 'OPTIONS']) as $method) {
-                $routes[] = "{$method} {$route->pattern}";
+                $routes[] = "{$method} {$path}";
             }
         }
 
@@ -55,6 +59,16 @@ final class SpecTest extends TestCase
             '/api/auth/logout',
             '/api/me',
             '/api/admin/staff',
+            '/api/catalog',
+            '/api/portfolio',
+            '/api/team',
+            '/api/about',
+            '/api/admin/catalog/{id}',
+            '/api/admin/portfolio',
+            '/api/admin/portfolio/{id}',
+            '/api/admin/team',
+            '/api/admin/team/{id}',
+            '/api/admin/about',
         ], array_keys(self::paths()));
     }
 
@@ -82,6 +96,7 @@ final class SpecTest extends TestCase
             ...array_values(Problem::TITLES),
             Problem::WRONG_LOG_IN,
             Problem::NOT_FROM_SHOP,
+            ContentRules::POSITION_TAKEN,
         ];
         $components = self::spec()['components'] ?? [];
         self::assertIsArray($components);

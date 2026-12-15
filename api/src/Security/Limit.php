@@ -18,6 +18,12 @@ enum Limit: string
     case LogInEmail = 'login-email';
     case Refresh = 'refresh-minute';
     case Health = 'health-minute';
+    case Catalog = 'catalog-minute';
+    case Portfolio = 'portfolio-minute';
+    case Team = 'team-minute';
+    case About = 'about-minute';
+    // An admin account's writes share this one. It counts per account.
+    case AdminWrite = 'admin-write-minute';
 
     public function tries(): int
     {
@@ -29,6 +35,8 @@ enum Limit: string
             self::LogInEmail => 5,
             self::Refresh => 10,
             self::Health => 60,
+            self::Catalog, self::Portfolio, self::Team, self::About => 120,
+            self::AdminWrite => 60,
         };
     }
 
@@ -37,7 +45,8 @@ enum Limit: string
         return match ($this) {
             self::RegisterHour, self::LogInHour => 3_600,
             self::RegisterDay => 86_400,
-            self::LogInMinute, self::Refresh, self::Health => 60,
+            self::LogInMinute, self::Refresh, self::Health,
+            self::Catalog, self::Portfolio, self::Team, self::About, self::AdminWrite => 60,
             self::LogInEmail => 900,
         };
     }
