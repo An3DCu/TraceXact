@@ -74,6 +74,17 @@ final readonly class RefreshTokens
         )->execute([Times::toSql($at), $familyId]);
     }
 
+    /**
+     * Ends every unused token in the chain made before the cutoff.
+     */
+    public function revokeUnusedBefore(string $familyId, DateTimeImmutable $cutoff, DateTimeImmutable $at): void
+    {
+        $this->db->pdo()->prepare(
+            'UPDATE refresh_tokens SET revoked_at = ?'
+            . ' WHERE family_id = ? AND used_at IS NULL AND revoked_at IS NULL AND created_at < ?',
+        )->execute([Times::toSql($at), $familyId, Times::toSql($cutoff)]);
+    }
+
     private static function text(mixed $value): string
     {
         if (!is_string($value)) {
