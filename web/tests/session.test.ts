@@ -6,6 +6,7 @@ import {
   currentState,
   currentToken,
   refresh,
+  signedOut,
   startSession,
 } from "../src/api/session";
 import {
@@ -242,7 +243,7 @@ describe("other tabs", () => {
     );
     withCsrfCookie();
     await startSession();
-    queryClient.setQueryData(["me"], { name: "The first account" });
+    queryClient.setQueryData(["account", "me"], { name: "The first account" });
     const otherTab = new BroadcastChannel("tracexact-session");
 
     otherTab.postMessage("signed-in");
@@ -250,7 +251,7 @@ describe("other tabs", () => {
     await vi.waitFor(() => {
       expect(currentToken()).toBe("token-2");
     });
-    expect(queryClient.getQueryData(["me"])).toBeUndefined();
+    expect(queryClient.getQueryData(["account", "me"])).toBeUndefined();
     otherTab.close();
   });
 
@@ -268,6 +269,43 @@ describe("other tabs", () => {
     });
     expect(currentToken()).toBeNull();
     otherTab.close();
+  });
+});
+
+describe("what a sign-out forgets", () => {
+  test("every key but the shop's goes", async () => {
+    const api = fakeApi();
+    api.on("POST /api/auth/refresh", () => signedInAnswer("token-1"));
+    withCsrfCookie();
+    await startSession();
+    queryClient.setQueryData(["shop", "catalog"], ["kept"]);
+    queryClient.setQueryData(["account", "me"], { name: "Casey" });
+    queryClient.setQueryData(["orders"], ["a key that forgot its prefix"]);
+
+    signedOut();
+
+    expect(queryClient.getQueryData(["shop", "catalog"])).toEqual(["kept"]);
+    expect(queryClient.getQueryData(["account", "me"])).toBeUndefined();
+    expect(queryClient.getQueryData(["orders"])).toBeUndefined();
+  });
+
+  test("every mutation goes, a long-kept one included", async () => {
+    const api = fakeApi();
+    api.on("POST /api/auth/refresh", () => signedInAnswer("token-1"));
+    withCsrfCookie();
+    await startSession();
+    await queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        mutationFn: (fields: { password: string }) => Promise.resolve(fields),
+        gcTime: Infinity,
+      })
+      .execute({ password: "a long enough password" });
+    expect(queryClient.getMutationCache().getAll()).toHaveLength(1);
+
+    signedOut();
+
+    expect(queryClient.getMutationCache().getAll()).toEqual([]);
   });
 });
 

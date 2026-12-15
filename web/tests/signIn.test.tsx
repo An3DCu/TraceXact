@@ -192,7 +192,7 @@ test("signing out ends the chain, empties the cache and lands on sign-in", async
   const logout = api.to("POST /api/auth/logout")[0];
   expect(logout?.headers.get("Authorization")).toBe("Bearer token-1");
   expect(logout?.headers.get("X-CSRF-Token")).toBe(csrf);
-  expect(queryClient.getQueryData(["me"])).toBeUndefined();
+  expect(queryClient.getQueryData(["account", "me"])).toBeUndefined();
   expect(screen.getByRole("link", { name: "Sign in" })).toBeDefined();
 });
 
@@ -241,7 +241,11 @@ test("the header's last link stays empty until the first refresh answers", async
   open("/no-such-page");
 
   const header = screen.getByRole("banner");
-  expect(within(header).getAllByRole("link")).toHaveLength(1);
+  expect(
+    within(header)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual(["TraceXact", "Catalog", "Portfolio", "Team", "About"]);
 
   await refreshed.reply(signedInAnswer("token-1"));
   await started;
@@ -385,3 +389,39 @@ test.each(["/sign-in", "/register"])(
     expect(screen.queryByRole("textbox")).toBeNull();
   },
 );
+
+test("no password stays in memory after a sign-in", async () => {
+  const api = fakeApi();
+  api.on("POST /api/auth/login", () => signedInAnswer("token-1"));
+  api.on("GET /api/me", () => accountAnswer());
+  await startSession();
+  open("/sign-in");
+
+  await fill("Email", "casey@example.test");
+  await fill("Password", "a long enough password");
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await screen.findByText("casey@example.test");
+
+  expect(queryClient.getMutationCache().getAll()).toEqual([]);
+});
+
+test("a wrong password leaves no mutation once the page is gone", async () => {
+  const api = fakeApi();
+  api.on("POST /api/auth/login", () =>
+    problemAnswer(401, "Wrong email or password."),
+  );
+  api.on("GET /api/catalog", () => Response.json({ items: [] }));
+  await startSession();
+  open("/sign-in");
+
+  await fill("Email", "casey@example.test");
+  await fill("Password", "not the right one");
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await screen.findByRole("alert");
+  await userEvent.click(screen.getByRole("link", { name: "Catalog" }));
+  await screen.findByRole("heading", { level: 1, name: "Catalog" });
+
+  await waitFor(() => {
+    expect(queryClient.getMutationCache().getAll()).toEqual([]);
+  });
+});

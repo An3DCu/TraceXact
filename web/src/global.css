@@ -6,6 +6,7 @@
   --quiet: #555555;
   --line: #d8d7d2;
   --problem: #a32d2d;
+  --box: #ecebe7;
   color: var(--text);
   background: var(--page);
   font-family: system-ui, sans-serif;

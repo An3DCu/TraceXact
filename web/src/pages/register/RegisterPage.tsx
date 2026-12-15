@@ -12,7 +12,8 @@ import { usePageTitle } from "../../components/pageTitle";
 export function RegisterPage() {
   usePageTitle("Register");
   const session = useSession();
-  const signUp = useMutation({ mutationFn: register });
+  // gcTime 0 drops the sent fields once the page is gone.
+  const signUp = useMutation({ mutationFn: register, gcTime: 0 });
 
   if (session === "signedIn") {
     return <Navigate to="/account" replace />;

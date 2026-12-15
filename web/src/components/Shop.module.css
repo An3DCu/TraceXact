@@ -1,0 +1,86 @@
+/* Cards on a gray page. Three a row, two under 720 px, one under 480 px. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+/* A card that is a link keeps the page's text color. The mouse darkens its border. */
+a.card {
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: var(--text);
+}
+
+/* The box a drawn preview fills later. */
+.box {
+  height: 120px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: var(--box);
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+/* A line break the admin typed starts a new line. */
+.text {
+  white-space: pre-line;
+}
+
+.name {
+  margin: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.item .box {
+  height: 260px;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.textBox {
+  max-width: 360px;
+}

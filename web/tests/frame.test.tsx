@@ -29,10 +29,20 @@ test("an unknown address shows the not-found text", () => {
   ).toBeDefined();
 });
 
-test("home shows no heading yet", () => {
+test("home shows its heading, its line and the way to the catalog", () => {
   open("/");
 
-  expect(screen.queryByRole("heading")).toBeNull();
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Laser engraving to order" }),
+  ).toBeDefined();
+  expect(
+    screen.getByText(
+      "Pick a piece and give it a line of your own. Ordering opens in a later version.",
+    ),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("link", { name: "See the catalog" }).getAttribute("href"),
+  ).toBe("/catalog");
 });
 
 test("the tab reads TraceXact", () => {
@@ -78,6 +88,11 @@ test("every page sits under the error line", () => {
   expect(pages?.errorElement).toEqual(<PageError />);
   expect(pages?.children?.map((route) => route.path ?? "index")).toEqual([
     "index",
+    "catalog",
+    "catalog/:id",
+    "portfolio",
+    "team",
+    "about",
     "sign-in",
     "register",
     "account",
