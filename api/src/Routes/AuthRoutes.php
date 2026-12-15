@@ -135,7 +135,10 @@ final readonly class AuthRoutes
     #[OA\Post(
         path: '/api/auth/refresh',
         operationId: 'refresh',
-        description: "The Origin header must be the shop's own address.",
+        description: "The Origin header must be the shop's own address. A refresh token works once."
+            . ' A used one that comes back within 10 seconds gets a new token.'
+            . ' Later, it ends every token in its chain. A refresh with an unused token ends the chain'
+            . "'s unused tokens made more than 10 seconds before it.",
         summary: 'This swaps the refresh cookie for a new access token.',
         tags: ['Sign-in'],
         parameters: [

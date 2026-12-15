@@ -13,12 +13,19 @@ use TraceXact\Time\Clock;
 /**
  * Hands out refresh tokens in chains. Each sign in starts a chain.
  *
- * A token works once. Using it gives the next token in its chain. A used token that comes back
- * ends the whole chain. Only each token's SHA-256 hash is stored.
+ * A token works once. Using it gives the next token in its chain. A page load can cut a refresh off
+ * before its answer arrives. The next load then sends the used token again. A used token that comes
+ * back within 10 seconds of its use gets a new token. Nothing else ends then. The browser may keep
+ * either answer. A refresh with an unused token ends the chain's unused tokens made more than 10
+ * seconds before it. A used token that comes back later ends the whole chain. An ended token that
+ * comes back ends the whole chain too. Only each token's SHA-256 hash is stored.
  */
 final readonly class RefreshChains
 {
     public const LIFETIME_SECONDS = 2_592_000;
+
+    /** A used token that comes back within this many seconds of its use gets a new token. */
+    public const REUSE_SECONDS = 10;
 
     /** A token is 32 random bytes in Base64url without padding. */
     private const SHAPE = '/^[A-Za-z0-9_-]{43}$/D';
@@ -44,21 +51,37 @@ final readonly class RefreshChains
         }
 
         return $this->db->transaction(function () use ($token): ?Rotation {
-            $now = $this->clock->now();
             $row = $this->tokens->lockByHash(self::hash($token));
+            // A request that waited for the lock reads the time after it.
+            $now = $this->clock->now();
 
-            if ($row === null || $row->revokedAt !== null || $row->expiresAt <= $now) {
+            if ($row === null || $row->expiresAt <= $now) {
                 return null;
             }
 
-            if ($row->usedAt !== null) {
-                // Someone kept a copy of this token. Nobody can tell which copy is the user's.
+            if ($row->revokedAt !== null) {
                 $this->tokens->revokeFamily($row->familyId, $now);
 
                 return null;
             }
 
+            $window = $now->modify('-' . self::REUSE_SECONDS . ' seconds');
+
+            if ($row->usedAt !== null) {
+                if ($row->usedAt < $window) {
+                    // This late it may be a copy. Nobody can tell which copy is the user's.
+                    $this->tokens->revokeFamily($row->familyId, $now);
+
+                    return null;
+                }
+
+                // The answer to its first use may never have reached the browser.
+                return new Rotation($row->userId, $this->add($row->userId, $row->familyId));
+            }
+
             $this->tokens->markUsed($row->id, $now);
+            // A browser that still holds one of these ends the whole chain when it sends it.
+            $this->tokens->revokeUnusedBefore($row->familyId, $window, $now);
 
             return new Rotation($row->userId, $this->add($row->userId, $row->familyId));
         });
