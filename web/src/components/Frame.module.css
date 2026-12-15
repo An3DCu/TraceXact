@@ -4,8 +4,11 @@
   padding: 16px;
 }
 
+/* On a narrow screen the links wrap under the site name. */
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   justify-content: space-between;
   align-items: baseline;
   padding: 8px 10px;
@@ -29,7 +32,10 @@
   text-underline-offset: 4px;
 }
 
-.header nav {
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 13px;
 }
 

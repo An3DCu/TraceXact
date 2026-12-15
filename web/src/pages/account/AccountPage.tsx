@@ -18,7 +18,7 @@ export function AccountPage() {
   usePageTitle("Your account");
   const session = useSession();
   const me = useQuery({
-    queryKey: ["me"],
+    queryKey: ["account", "me"],
     queryFn: fetchMe,
     enabled: session === "signedIn",
   });

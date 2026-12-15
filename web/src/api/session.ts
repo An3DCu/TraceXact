@@ -155,7 +155,7 @@ function withLock(
 /** Called after sign-in or register. Other tabs hear it and refresh. */
 export function signedIn(token: string): void {
   accessToken = token;
-  queryClient.clear();
+  forgetAccount();
   setState("signedIn");
   channel?.postMessage("signed-in");
 }
@@ -168,7 +168,7 @@ export function signedOut(): void {
 
 function endHere(): void {
   accessToken = null;
-  queryClient.clear();
+  forgetAccount();
   setState("signedOut");
 }
 
@@ -182,11 +182,23 @@ function listen(): void {
     if (event.data === "signed-out") {
       endHere();
     } else if (event.data === "signed-in") {
-      // Another tab may have signed in as someone else. Nothing cached here may show.
-      queryClient.clear();
+      // Another tab may have signed in as someone else. No account cached here may show.
+      forgetAccount();
       void refresh();
     }
   };
+}
+
+/**
+ * Drops everything cached about an account. Only the shop's content stays. Its keys start with
+ * "shop". Any other key goes, a key added later included. Every mutation goes too. A sign-in's
+ * mutation holds the email and the password it sent.
+ */
+function forgetAccount(): void {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== "shop",
+  });
+  queryClient.getMutationCache().clear();
 }
 
 /** Tests start each case from a fresh tab. */

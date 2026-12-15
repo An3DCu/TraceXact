@@ -3,7 +3,7 @@ import { useSession } from "../api/session";
 import styles from "./Frame.module.css";
 
 /**
- * The header and the footer around every page. Each page's link joins the header with its page.
+ * The header and the footer around every page. Catalog stays current on an item page.
  */
 export function Frame() {
   const session = useSession();
@@ -14,8 +14,12 @@ export function Frame() {
         <Link to="/" className={styles.siteName}>
           TraceXact
         </Link>
-        {/* The last link stays empty until the first refresh answers. */}
-        <nav>
+        <nav className={styles.links}>
+          <NavLink to="/catalog">Catalog</NavLink>
+          <NavLink to="/portfolio">Portfolio</NavLink>
+          <NavLink to="/team">Team</NavLink>
+          <NavLink to="/about">About</NavLink>
+          {/* The last link stays empty until the first refresh answers. */}
           {session === "signedIn" ? (
             <NavLink to="/account">Your account</NavLink>
           ) : null}

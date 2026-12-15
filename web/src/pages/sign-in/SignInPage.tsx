@@ -12,7 +12,8 @@ import { usePageTitle } from "../../components/pageTitle";
 export function SignInPage() {
   usePageTitle("Sign in");
   const session = useSession();
-  const signIn = useMutation({ mutationFn: logIn });
+  // gcTime 0 drops the sent email and password once the page is gone.
+  const signIn = useMutation({ mutationFn: logIn, gcTime: 0 });
 
   if (session === "signedIn") {
     return <Navigate to="/account" replace />;
