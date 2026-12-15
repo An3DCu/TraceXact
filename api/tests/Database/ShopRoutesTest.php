@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use TraceXact\Data\Migrator;
 
 /**
- * The four open routes read the seed. The texts and prices are typed from the approved words.
- * The ids come from the seed. Decision 108 made them once.
+ * The four open routes read the seed. The texts and prices are typed by hand from the shop's words.
+ * The ids come from the seed. They were made once with UuidV7.
  */
 final class ShopRoutesTest extends RouteTestCase
 {
