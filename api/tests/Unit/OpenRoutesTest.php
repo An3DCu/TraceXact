@@ -20,6 +20,10 @@ final class OpenRoutesTest extends TestCase
             'POST /api/auth/register',
             'POST /api/auth/login',
             'POST /api/auth/refresh',
+            'GET /api/catalog',
+            'GET /api/portfolio',
+            'GET /api/team',
+            'GET /api/about',
         ], OpenRoutes::LIST);
     }
 

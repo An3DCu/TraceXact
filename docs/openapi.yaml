@@ -257,13 +257,407 @@ paths:
         '401':
           $ref: '#/components/responses/SignInFirst'
         '403':
-          $ref: '#/components/responses/NotAllowed'
+          $ref: '#/components/responses/AdminOnly'
         '409':
           $ref: '#/components/responses/EmailTaken'
         '413':
           $ref: '#/components/responses/TooLarge'
         '415':
           $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/catalog:
+    get:
+      tags:
+        - Shop
+      summary: 'This lists the nine catalog items in full.'
+      operationId: listCatalog
+      responses:
+        '200':
+          description: 'These are the nine catalog items.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogList'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/portfolio:
+    get:
+      tags:
+        - Shop
+      summary: 'This lists the portfolio pieces.'
+      operationId: listPortfolio
+      responses:
+        '200':
+          description: 'These are the portfolio pieces.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioList'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/team:
+    get:
+      tags:
+        - Shop
+      summary: 'This lists the staff.'
+      operationId: listTeam
+      responses:
+        '200':
+          description: 'These are the staff.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffList'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/about:
+    get:
+      tags:
+        - Shop
+      summary: 'This reads the about text.'
+      operationId: readAbout
+      responses:
+        '200':
+          description: 'This is the about text.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/About'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  '/api/admin/catalog/{id}':
+    put:
+      tags:
+        - Admin
+      summary: 'This changes one catalog item.'
+      operationId: changeCatalogItem
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogChange'
+      responses:
+        '200':
+          description: 'This is the item as stored.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogItem'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/admin/portfolio:
+    post:
+      tags:
+        - Admin
+      summary: 'This adds a portfolio piece.'
+      operationId: addPortfolioPiece
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioFields'
+      responses:
+        '201':
+          description: 'This is the new portfolio piece.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioPiece'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '409':
+          $ref: '#/components/responses/PositionTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/admin/portfolio/{id}':
+    put:
+      tags:
+        - Admin
+      summary: 'This changes one portfolio piece.'
+      operationId: changePortfolioPiece
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioFields'
+      responses:
+        '200':
+          description: 'This is the portfolio piece as stored.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioPiece'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/PositionTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+    delete:
+      tags:
+        - Admin
+      summary: 'This removes one portfolio piece.'
+      operationId: removePortfolioPiece
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'The portfolio piece is removed.'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/admin/team:
+    post:
+      tags:
+        - Admin
+      summary: 'This adds a staff member.'
+      operationId: addStaffMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffFields'
+      responses:
+        '201':
+          description: 'This is the new staff member.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '409':
+          $ref: '#/components/responses/PositionTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/admin/team/{id}':
+    put:
+      tags:
+        - Admin
+      summary: 'This changes one staff member.'
+      operationId: changeStaffMember
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffFields'
+      responses:
+        '200':
+          description: 'This is the staff member as stored.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/PositionTaken'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+    delete:
+      tags:
+        - Admin
+      summary: 'This removes one staff member.'
+      operationId: removeStaffMember
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'The staff member is removed.'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/admin/about:
+    put:
+      tags:
+        - Admin
+      summary: 'This changes the about text.'
+      operationId: changeAbout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AboutFields'
+      responses:
+        '200':
+          description: 'This is the about text as stored.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/About'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
         '500':
           $ref: '#/components/responses/ServerError'
       security:
@@ -305,6 +699,7 @@ components:
             - too_short
             - too_long
             - unknown
+            - taken
         detail:
           type: string
       type: object
@@ -384,6 +779,220 @@ components:
             - UP
             - DOWN
       type: object
+    CatalogItem:
+      required:
+        - id
+        - name
+        - material
+        - price_cents
+        - description
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 40
+          minLength: 1
+        material:
+          type: string
+          enum:
+            - wood
+            - glass
+            - metal
+        price_cents:
+          description: 'Whole euro cents.'
+          type: integer
+          maximum: 100000
+          minimum: 1
+        description:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 400
+          minLength: 1
+      type: object
+    CatalogList:
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+      type: object
+    CatalogChange:
+      required:
+        - name
+        - description
+        - price_cents
+      properties:
+        name:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 40
+          minLength: 1
+        description:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 400
+          minLength: 1
+        price_cents:
+          description: 'Whole euro cents.'
+          type: integer
+          maximum: 100000
+          minimum: 1
+      type: object
+      additionalProperties: false
+    PortfolioPiece:
+      required:
+        - id
+        - title
+        - description
+        - position
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 1
+        description:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 400
+          minLength: 0
+        position:
+          description: 'No two records in the list share one.'
+          type: integer
+          maximum: 999
+          minimum: 1
+      type: object
+    PortfolioList:
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortfolioPiece'
+      type: object
+    PortfolioFields:
+      required:
+        - title
+        - description
+        - position
+      properties:
+        title:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 1
+        description:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 400
+          minLength: 0
+        position:
+          description: 'No two records in the list share one.'
+          type: integer
+          maximum: 999
+          minimum: 1
+      type: object
+      additionalProperties: false
+    StaffMember:
+      required:
+        - id
+        - name
+        - job
+        - about
+        - position
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 1
+        job:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 40
+          minLength: 1
+        about:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 300
+          minLength: 1
+        position:
+          description: 'No two records in the list share one.'
+          type: integer
+          maximum: 999
+          minimum: 1
+      type: object
+    StaffList:
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffMember'
+      type: object
+    StaffFields:
+      required:
+        - name
+        - job
+        - about
+        - position
+      properties:
+        name:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 1
+        job:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 40
+          minLength: 1
+        about:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 300
+          minLength: 1
+        position:
+          description: 'No two records in the list share one.'
+          type: integer
+          maximum: 999
+          minimum: 1
+      type: object
+      additionalProperties: false
+    About:
+      required:
+        - text
+      properties:
+        text:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 2000
+          minLength: 1
+      type: object
+    AboutFields:
+      required:
+        - text
+      properties:
+        text:
+          description: 'Trimmed. Line breaks stay.'
+          type: string
+          maxLength: 2000
+          minLength: 1
+      type: object
+      additionalProperties: false
   responses:
     FieldProblems:
       description: 'Some fields need a second look.'
@@ -425,12 +1034,6 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
-    NotAllowed:
-      description: "Your account can't do that."
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
     EmailTaken:
       description: "That email can't be used."
       content:
@@ -466,6 +1069,35 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    AdminOnly:
+      description: "Your account can't do that."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            notAdmin:
+              value:
+                type: 'about:blank'
+                title: "Your account can't do that."
+                status: 403
+            notFromShop:
+              value:
+                type: 'about:blank'
+                title: "This request didn't come from the shop."
+                status: 403
+    NotFound:
+      description: "There's nothing here."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PositionTaken:
+      description: 'That position is taken.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
   securitySchemes:
     accessToken:
       type: http
@@ -478,3 +1110,7 @@ tags:
     name: Sign-in
   -
     name: Accounts
+  -
+    name: Shop
+  -
+    name: Admin

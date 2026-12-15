@@ -41,6 +41,31 @@ abstract class DatabaseTestCase extends TestCase
         $db->exec('DELETE FROM refresh_tokens');
         $db->exec('DELETE FROM users');
         $db->exec('DELETE FROM rate_limits');
+
+        // The shop's content goes back to the seed. An admin test's edits never reach the next test.
+        foreach (['catalog_items', 'portfolio_pieces', 'staff_members', 'about_text'] as $table) {
+            $db->exec("DELETE FROM {$table}");
+        }
+
+        foreach (self::seed() as $insert) {
+            $db->exec($insert);
+        }
+    }
+
+    /**
+     * Returns the INSERT statements of migration 0004.
+     *
+     * @return list<string>
+     */
+    private static function seed(): array
+    {
+        $sql = file_get_contents(self::migrations() . '/0004_shop_content.sql');
+        self::assertIsString($sql);
+
+        return array_values(array_filter(
+            Migrator::statements($sql),
+            static fn(string $statement): bool => str_starts_with($statement, 'INSERT'),
+        ));
     }
 
     protected static function migrations(): string

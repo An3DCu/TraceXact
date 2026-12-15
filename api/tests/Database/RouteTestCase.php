@@ -76,6 +76,35 @@ abstract class RouteTestCase extends DatabaseTestCase
         return $this->post('/api/auth/register', ['email' => $email, 'password' => $password, 'name' => $name]);
     }
 
+    /**
+     * Registers a new account and gives it a role straight in the database.
+     */
+    protected function tokenFor(string $role): string
+    {
+        static $count = 0;
+        $count++;
+        $token = self::accessToken($this->register("{$role}{$count}@example.test"));
+        self::db()->prepare('UPDATE users SET role = ? WHERE email = ?')->execute([$role, "{$role}{$count}@example.test"]);
+
+        return $token;
+    }
+
+    /**
+     * Sends JSON with a token from the shop's own page.
+     *
+     * @param array<string, mixed>|null $fields Null sends no body.
+     * @param array<string, string> $headers
+     */
+    protected function asAccount(string $method, string $path, string $token, ?array $fields = null, array $headers = []): Answer
+    {
+        return $this->send(
+            $method,
+            $path,
+            $headers + ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN, 'Authorization' => "Bearer {$token}"],
+            $fields === null ? '' : json_encode($fields, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        );
+    }
+
     protected function newAddress(): string
     {
         // 198.51.100.0/24 is set aside for documentation by RFC 5737.

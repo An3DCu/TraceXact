@@ -28,6 +28,11 @@ final class LimitTest extends TestCase
             'login-email' => [5, 900],
             'refresh-minute' => [10, 60],
             'health-minute' => [60, 60],
+            'catalog-minute' => [120, 60],
+            'portfolio-minute' => [120, 60],
+            'team-minute' => [120, 60],
+            'about-minute' => [120, 60],
+            'admin-write-minute' => [60, 60],
         ], $table);
     }
 
