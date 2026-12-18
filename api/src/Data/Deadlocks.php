@@ -8,15 +8,15 @@ use Closure;
 use PDOException;
 
 /**
- * Runs work again when MySQL stops it to end a deadlock. Two requests can each hold a row the
- * other needs. MySQL then rolls one of them back with error 1213.
+ * This class runs work again when MySQL stops it to end a deadlock. Two requests can each hold a
+ * row the other needs. MySQL then rolls one of them back with error 1213.
  */
 final class Deadlocks
 {
     /** The work runs this many times at most. A deadlock on the last try reaches the caller. */
     public const TRIES = 3;
 
-    /** MySQL's error number for a transaction it rolled back to end a deadlock. */
+    /** This is MySQL's error number for a transaction it rolled back to end a deadlock. */
     private const DEADLOCK = 1213;
 
     /**

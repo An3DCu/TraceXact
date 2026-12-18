@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { queryClient } from "./queryClient";
 
 /**
- * The sign-in state of this tab. The access token lives in this module's memory only.
+ * This type is the sign-in state of this tab. The access token lives in this module's memory only.
  *
  * loading      the first refresh hasn't answered yet
  * signedIn     the tab holds an access token
@@ -12,7 +12,7 @@ import { queryClient } from "./queryClient";
 export type SessionState = "loading" | "signedIn" | "signedOut" | "unreachable";
 
 /**
- * How one refresh went.
+ * This type says how one refresh went.
  *
  * refreshed  a new access token came back
  * ended      the chain is dead or this tab can't refresh. The tab is signed out.
@@ -55,7 +55,7 @@ function setState(next: SessionState): void {
   });
 }
 
-/** Reads the CSRF cookie. The API set it next to the HttpOnly refresh cookie. */
+/** This function reads the CSRF cookie. The API set it next to the HttpOnly refresh cookie. */
 export function csrfToken(): string | null {
   for (const part of document.cookie.split("; ")) {
     const [name, ...value] = part.split("=");
@@ -71,7 +71,8 @@ export function csrfToken(): string | null {
 }
 
 /**
- * Runs once when the app starts. A visitor without the CSRF cookie is signed out without a request.
+ * This function runs once when the app starts. A visitor without the CSRF cookie is signed out
+ * without a request.
  */
 export async function startSession(): Promise<SessionState> {
   listen();
@@ -81,8 +82,8 @@ export async function startSession(): Promise<SessionState> {
 }
 
 /**
- * Swaps the refresh cookie for a new access token. Callers in this tab share one request.
- * Tabs take turns through a browser lock where the browser has one.
+ * This function swaps the refresh cookie for a new access token. Callers in this tab share one
+ * request. Tabs take turns through a browser lock where the browser has one.
  */
 export function refresh(): Promise<RefreshOutcome> {
   // Every outcome settles the state. A throw anywhere counts as no usable answer.
@@ -152,7 +153,7 @@ function withLock(
   return navigator.locks.request(lockName, work);
 }
 
-/** Called after sign-in or register. Other tabs hear it and refresh. */
+/** This function is called after sign-in or register. Other tabs hear it and refresh. */
 export function signedIn(token: string): void {
   accessToken = token;
   forgetAccount();
@@ -160,7 +161,7 @@ export function signedIn(token: string): void {
   channel?.postMessage("signed-in");
 }
 
-/** Called after sign-out. Other tabs hear it and drop their tokens. */
+/** This function is called after sign-out. Other tabs hear it and drop their tokens. */
 export function signedOut(): void {
   endHere();
   channel?.postMessage("signed-out");
@@ -190,9 +191,9 @@ function listen(): void {
 }
 
 /**
- * Drops everything cached about an account. Only the shop's content stays. Its keys start with
- * "shop". Any other key goes, a key added later included. Every mutation goes too. A sign-in's
- * mutation holds the email and the password it sent.
+ * This function drops everything cached about an account. Only the shop's content stays. Its
+ * keys start with "shop". Any other key goes. A key added later goes too. Every mutation goes
+ * too. A sign-in's mutation holds the email and the password it sent.
  */
 function forgetAccount(): void {
   queryClient.removeQueries({

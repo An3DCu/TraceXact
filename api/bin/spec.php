@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Writes docs/openapi.yaml from the attributes. composer spec runs this.
+// This script writes docs/openapi.yaml from the attributes. The composer spec command runs this.
 
 require __DIR__ . '/../vendor/autoload.php';
 

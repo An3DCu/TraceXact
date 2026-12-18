@@ -9,7 +9,7 @@ use DateTimeZone;
 use TraceXact\Time\Clock;
 
 /**
- * A clock that only moves when a test moves it.
+ * This class is a clock that only moves when a test moves it.
  */
 final class FakeClock implements Clock
 {

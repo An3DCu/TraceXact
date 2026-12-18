@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Data;
 
 /**
- * Reads and changes the About page's text. The table holds one row.
+ * This class reads and changes the About page's text. The table holds one row.
  */
 final readonly class About
 {

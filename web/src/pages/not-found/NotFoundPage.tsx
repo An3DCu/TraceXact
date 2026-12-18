@@ -1,7 +1,10 @@
 import { Link } from "react-router";
 import { usePageTitle } from "../../components/pageTitle";
 
-/** The not-found text. An address the app doesn't know and an unknown item both show it. */
+/**
+ * This component shows the not-found text. An address the app doesn't know and an unknown item
+ * both show it.
+ */
 export function NotFoundText() {
   return (
     <>

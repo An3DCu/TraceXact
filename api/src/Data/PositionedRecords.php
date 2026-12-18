@@ -10,7 +10,7 @@ use TraceXact\Ids\UuidV7;
 use TraceXact\Services\PositionTaken;
 
 /**
- * One list the admin orders by position. It holds portfolio pieces or staff members.
+ * This class is one list the admin orders by position. It holds portfolio pieces or staff members.
  *
  * Its table has an id, a unique position and the text columns named here. The names come from
  * this code. No request ever sets a table or a column.
@@ -20,7 +20,7 @@ final readonly class PositionedRecords
     private const DUPLICATE_KEY = 1062;
 
     /**
-     * @param non-empty-list<string> $columns The text columns, in the order a record shows them.
+     * @param non-empty-list<string> $columns A record shows these text columns in this order.
      */
     private function __construct(
         private Connection $db,
@@ -39,7 +39,7 @@ final readonly class PositionedRecords
     }
 
     /**
-     * @return list<array<string, string|int>> Each record with id, its text columns and position.
+     * @return list<array<string, string|int>> It holds each record's id, text columns and position.
      */
     public function all(): array
     {
@@ -50,7 +50,7 @@ final readonly class PositionedRecords
     }
 
     /**
-     * @param string $id 16 bytes.
+     * @param string $id It holds 16 bytes.
      * @return ?array<string, string|int>
      */
     public function find(string $id): ?array
@@ -63,8 +63,8 @@ final readonly class PositionedRecords
     }
 
     /**
-     * @param array<string, string|int> $fields The text columns and position.
-     * @return string The new record's id as 16 bytes.
+     * @param array<string, string|int> $fields It holds the text columns and the position.
+     * @return string It's the new record's id as 16 bytes.
      *
      * @throws PositionTaken
      */
@@ -83,8 +83,8 @@ final readonly class PositionedRecords
     }
 
     /**
-     * @param string $id 16 bytes.
-     * @param array<string, string|int> $fields The text columns and position.
+     * @param string $id It holds 16 bytes.
+     * @param array<string, string|int> $fields It holds the text columns and the position.
      *
      * @throws PositionTaken
      */
@@ -96,8 +96,8 @@ final readonly class PositionedRecords
     }
 
     /**
-     * @param string $id 16 bytes.
-     * @return bool Whether a record went.
+     * @param string $id It holds 16 bytes.
+     * @return bool It says whether a record went.
      */
     public function remove(string $id): bool
     {

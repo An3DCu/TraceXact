@@ -22,7 +22,7 @@ final readonly class Passage
     }
 
     /**
-     * @param ?User $user Null on an open route.
+     * @param ?User $user It's null on an open route.
      */
     public static function through(?User $user): self
     {

@@ -29,7 +29,7 @@ final readonly class Settings
     }
 
     /**
-     * Reads the shop's own address. It's a scheme and a host with no path.
+     * This method reads the shop's own address. It's a scheme and a host with no path.
      */
     public static function appOriginFromEnvironment(): string
     {

@@ -14,24 +14,26 @@ use TraceXact\Security\SigningSecret;
 use TraceXact\Time\Clock;
 
 /**
- * Sends one request through the API inside a test. It sets up the request as PHP-FPM would.
+ * This class sends one request through the API inside a test. It sets up the request as PHP-FPM
+ * would.
  */
 final class Http
 {
     /** This is the test secret from phpunit.xml. It's 32 zero bytes. */
     public const TEST_SECRET = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
-    /** The shop's address in the tests. It matches phpunit.xml. */
+    /** This is the shop's address in the tests. It matches phpunit.xml. */
     public const ORIGIN = 'http://localhost:8080';
 
-    /** A documentation address from RFC 5737. Each test that counts tries picks its own. */
+    /** This is a documentation address from RFC 5737. Each test that counts tries picks its own. */
     public const ADDRESS = '192.0.2.1';
 
     /**
      * @param array<string, string> $headers
      * @param array<string, string> $cookies
-     * @param ?Closure(): PDO $connect The database. Without one, every connection fails.
-     * @param ?Closure(): bool $sweepNow Whether a try deletes old rate limit rows. Never by default.
+     * @param ?Closure(): PDO $connect It opens the database. Without it, every connection fails.
+     * @param ?Closure(): bool $sweepNow It says whether a try deletes old rate limit rows. By
+     * default no try does.
      */
     public static function send(
         string $method,
@@ -85,7 +87,7 @@ final class Http
     }
 
     /**
-     * Sets the request the way PHP-FPM fills $_SERVER.
+     * This method sets the request the way PHP-FPM fills $_SERVER.
      *
      * @param array<string, string> $headers
      */

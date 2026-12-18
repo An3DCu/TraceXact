@@ -11,7 +11,8 @@ use TraceXact\Ids\UuidV7;
 final class UuidV7Test extends TestCase
 {
     /**
-     * RFC 9562's example time is 0x017F22E279B0 milliseconds. That's 22 February 2022 at 19:22:22 UTC.
+     * RFC 9562's example time is 0x017F22E279B0 milliseconds. That's February 22, 2022 at 19:22:22
+     * UTC.
      */
     public function testTheFirstSixBytesAreTheTime(): void
     {

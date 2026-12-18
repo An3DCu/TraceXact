@@ -31,7 +31,8 @@ final class RegistrationTest extends DatabaseTestCase
     public function testAFailedTokenLeavesNoAccountBehind(): void
     {
         // A token lives 30 days. From the last day of 9999 its expiry falls in the year 10000.
-        // MySQL's DATETIME stops at 9999, so the token's insert fails after the user's went in.
+        // MySQL's DATETIME stops at 9999. That makes the token's insert fail after the user's
+        // insert went in.
         $accounts = self::accounts(new FakeClock('9999-12-31 12:00:00.000'));
 
         try {

@@ -7,12 +7,12 @@ namespace TraceXact\Http;
 use RuntimeException;
 
 /**
- * Reads a request body without ever holding more than the limit and one byte.
+ * This class reads a request body without ever holding more than the limit and one byte.
  */
 final class RequestBody
 {
     /**
-     * @return ?string The body. Null means it's longer than the limit.
+     * @return ?string It's the body. Null means it's longer than the limit.
      */
     public static function read(string $stream, int $limit): ?string
     {

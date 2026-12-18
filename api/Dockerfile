@@ -10,7 +10,8 @@ RUN docker-php-ext-install pdo_mysql \
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY php/tracexact.ini $PHP_INI_DIR/conf.d/tracexact.ini
 
-# PHP-FPM listens for nginx on port 9000. A plain user can't switch to another user. The pool's user lines are commented out.
+# PHP-FPM listens for nginx on port 9000. A plain user can't switch to another user.
+# The pool's user lines are commented out.
 RUN sed -i -e 's/^user = /;user = /' -e 's/^group = /;group = /' /usr/local/etc/php-fpm.d/www.conf
 
 WORKDIR /app

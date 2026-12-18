@@ -7,7 +7,7 @@ namespace TraceXact\Http;
 use flight\Engine;
 
 /**
- * Sends an error as RFC 9457 problem details.
+ * This class sends an error as RFC 9457 problem details.
  *
  * An answer names what went wrong and never repeats what was sent.
  */
@@ -40,10 +40,11 @@ final class Problem
     public const NOT_FROM_SHOP = "This request didn't come from the shop.";
 
     /**
-     * Writes the problem and sends it at once. Outside a route nothing else would send it.
+     * This method writes the problem. It sends the problem at once. Outside a route nothing else
+     * would send it.
      *
      * @param list<array{field: string, code: string, detail: string}> $problems
-     * @param ?array<string, string> $debug Only sent when APP_DEBUG is 1.
+     * @param ?array<string, string> $debug It's only sent when APP_DEBUG is 1.
      */
     public static function send(
         Engine $app,
@@ -57,10 +58,10 @@ final class Problem
     }
 
     /**
-     * Writes the problem into the response. Inside a route Flight sends it afterwards.
+     * This method writes the problem into the response. Inside a route Flight sends it afterward.
      *
      * @param list<array{field: string, code: string, detail: string}> $problems
-     * @param ?array<string, string> $debug Only sent when APP_DEBUG is 1.
+     * @param ?array<string, string> $debug It's only sent when APP_DEBUG is 1.
      */
     public static function write(
         Engine $app,

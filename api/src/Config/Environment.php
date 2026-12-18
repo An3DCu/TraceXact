@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Config;
 
 /**
- * Reads settings from the environment. Compose passes them in from .env.
+ * This class reads settings from the environment. Compose passes them in from .env.
  */
 final class Environment
 {

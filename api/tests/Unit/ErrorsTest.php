@@ -70,7 +70,7 @@ final class ErrorsTest extends TestCase
     }
 
     /**
-     * A database step that breaks in a way the health check doesn't expect.
+     * This method returns a database step that breaks in a way the health check doesn't expect.
      *
      * @return \Closure(): PDO
      */

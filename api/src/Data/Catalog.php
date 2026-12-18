@@ -8,7 +8,7 @@ use PDO;
 use TraceXact\Ids\UuidV7;
 
 /**
- * Reads and changes the nine catalog items. Items are never added or removed.
+ * This class reads and changes the nine catalog items. Items are never added or removed.
  */
 final readonly class Catalog
 {
@@ -29,7 +29,7 @@ final readonly class Catalog
     }
 
     /**
-     * @param string $id 16 bytes.
+     * @param string $id It holds 16 bytes.
      * @return ?array{id: string, name: string, material: string, price_cents: int, description: string}
      */
     public function find(string $id): ?array
@@ -44,7 +44,7 @@ final readonly class Catalog
     }
 
     /**
-     * @param string $id 16 bytes.
+     * @param string $id It holds 16 bytes.
      * @param array{name: string, description: string, price_cents: int} $fields
      */
     public function change(string $id, array $fields): void

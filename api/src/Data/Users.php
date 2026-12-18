@@ -11,11 +11,11 @@ use TraceXact\Services\EmailTaken;
 use TraceXact\Services\User;
 
 /**
- * Reads and writes the users table.
+ * This class reads and writes the users table.
  */
 final readonly class Users
 {
-    /** MySQL's error number for a value that's already in a unique key. */
+    /** This is MySQL's error number for a value that's already in a unique key. */
     private const DUPLICATE_KEY = 1062;
 
     public function __construct(
@@ -51,7 +51,7 @@ final readonly class Users
     }
 
     /**
-     * Finds an account and its password hash for log in.
+     * This method finds an account and its password hash for log in.
      *
      * @return ?array{user: User, hash: string}
      */

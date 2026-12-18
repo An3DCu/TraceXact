@@ -15,7 +15,7 @@ use InvalidArgumentException;
 final class UuidV7
 {
     /**
-     * Makes a new id as 16 bytes. BINARY(16) stores that form.
+     * This method makes a new id as 16 bytes. BINARY(16) stores that form.
      */
     public static function generate(?int $unixMilliseconds = null): string
     {
@@ -28,7 +28,8 @@ final class UuidV7
         $time = substr(pack('J', $ms), 2);
         $random = random_bytes(10);
 
-        // Byte 6 holds the version in its high 4 bits. Byte 8 holds the variant 10 in its high 2 bits.
+        // Byte 6 holds the version in its high 4 bits.
+        // Byte 8 holds the variant 10 in its high 2 bits.
         $random[0] = chr((ord($random[0]) & 0x0F) | 0x70);
         $random[2] = chr((ord($random[2]) & 0x3F) | 0x80);
 
@@ -36,7 +37,8 @@ final class UuidV7
     }
 
     /**
-     * Returns the 36-character text form. An example is 017f22e2-79b0-7cc3-98c4-dc0c0c07398f.
+     * This method returns the 36-character text form. An example is
+     * 017f22e2-79b0-7cc3-98c4-dc0c0c07398f.
      */
     public static function toText(string $bytes): string
     {
@@ -51,7 +53,8 @@ final class UuidV7
     }
 
     /**
-     * Turns the 36-character text form back into 16 bytes. Capital letters are refused.
+     * This method turns the 36-character text form back into 16 bytes. Capital letters are
+     * refused.
      */
     public static function fromText(string $text): string
     {

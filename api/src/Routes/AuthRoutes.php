@@ -224,7 +224,7 @@ final readonly class AuthRoutes
     }
 
     /**
-     * Answers with a new access token and sets both cookies.
+     * This method answers with a new access token. It sets both cookies.
      */
     private function signIn(string $userId, string $refreshToken, int $status): void
     {
@@ -239,7 +239,7 @@ final readonly class AuthRoutes
     }
 
     /**
-     * @throws Refusal 403 when the request came from somewhere else.
+     * @throws Refusal The status is 403 when the request came from somewhere else.
      */
     private function fromShop(bool $withCsrf): void
     {
@@ -251,7 +251,7 @@ final readonly class AuthRoutes
     /**
      * @param list<array{Limit, string}> $tries
      *
-     * @throws Refusal 429 with the wait.
+     * @throws Refusal The status is 429. The refusal carries the wait.
      */
     private function limit(array $tries): void
     {
@@ -263,7 +263,7 @@ final readonly class AuthRoutes
     }
 
     /**
-     * The connection's own address. Forwarded headers are never read.
+     * This method returns the connection's own address. Forwarded headers are never read.
      */
     private function address(): string
     {

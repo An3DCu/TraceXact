@@ -15,7 +15,8 @@ use TraceXact\Security\Limit;
 use TraceXact\Security\RateLimiter;
 
 /**
- * The four open routes the shop's pages read. Each has a window of its own per address.
+ * This class holds the four open routes the shop's pages read. Each has a window of its own per
+ * address.
  */
 final readonly class ShopRoutes
 {
@@ -125,7 +126,7 @@ final readonly class ShopRoutes
     }
 
     /**
-     * @throws Refusal 429 with the wait.
+     * @throws Refusal The status is 429. The refusal carries the wait.
      */
     private function limit(Limit $limit): void
     {

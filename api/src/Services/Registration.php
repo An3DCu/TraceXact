@@ -7,7 +7,7 @@ namespace TraceXact\Services;
 use SensitiveParameter;
 
 /**
- * A new account and the refresh token that starts its first chain.
+ * This class holds a new account and the refresh token that starts its first chain.
  */
 final readonly class Registration
 {

@@ -7,7 +7,7 @@ namespace TraceXact\Security;
 use SensitiveParameter;
 
 /**
- * Hashes passwords with Argon2id at OWASP's 19 MiB and 2 passes.
+ * This class hashes passwords with Argon2id at OWASP's 19 MiB and 2 passes.
  */
 final class Passwords
 {
@@ -27,7 +27,7 @@ final class Passwords
     }
 
     /**
-     * @param ?string $hash Null when no account has the email.
+     * @param ?string $hash It's null when no account has the email.
      */
     public static function verify(#[SensitiveParameter] string $password, ?string $hash): bool
     {

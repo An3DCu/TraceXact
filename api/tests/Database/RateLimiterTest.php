@@ -14,7 +14,7 @@ use TraceXact\Tests\Support\FakeClock;
 use TraceXact\Tests\Support\Http;
 
 /**
- * Every wait here is worked out by hand from the limits in the plan.
+ * Every wait here is worked out by hand from the API's rate limits.
  */
 final class RateLimiterTest extends DatabaseTestCase
 {
@@ -166,7 +166,7 @@ final class RateLimiterTest extends DatabaseTestCase
 
     /**
      * @param list<array{Limit, string}> $tries
-     * @return list<int> The wait after each try.
+     * @return list<int> It holds the wait after each try.
      */
     private function times(int $count, array $tries): array
     {

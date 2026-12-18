@@ -8,7 +8,7 @@ use flight\net\Request;
 use JsonException;
 
 /**
- * Reads a request body as a JSON object.
+ * This class reads a request body as a JSON object.
  */
 final class JsonBody
 {
@@ -17,7 +17,8 @@ final class JsonBody
     /**
      * @return array<string, mixed>
      *
-     * @throws Refusal 415 for another content type. 400 for a body that isn't a JSON object.
+     * @throws Refusal The status is 415 for another content type. It's 400 for a body that isn't
+     * a JSON object.
      */
     public static function fields(Request $request): array
     {

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Makes the first admin account. It refuses when an admin exists.
-// Run it in the API container with docker compose exec api php bin/make-admin.php.
+// This script makes the first admin account. It refuses when an admin exists.
+// You run it in the API container with docker compose exec api php bin/make-admin.php.
 
 require __DIR__ . '/../vendor/autoload.php';
 

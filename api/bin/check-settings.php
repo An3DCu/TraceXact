@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Stops the container before PHP-FPM starts when TOKEN_SECRET or APP_ORIGIN is wrong.
+// This script stops the container before PHP-FPM starts when TOKEN_SECRET or APP_ORIGIN is wrong.
 
 require __DIR__ . '/../vendor/autoload.php';
 

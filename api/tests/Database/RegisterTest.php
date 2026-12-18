@@ -61,7 +61,7 @@ final class RegisterTest extends RouteTestCase
 
     public function testARoleInTheBodyIsRefusedAndNothingIsStored(): void
     {
-        // The old app let anyone sign up as admin this way.
+        // A role taken from the body would let anyone sign up as admin this way.
         $answer = $this->post('/api/auth/register', [
             'email' => 'mallory@example.test',
             'password' => 'correct horse',

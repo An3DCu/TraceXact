@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Tests\Database;
 
 /**
- * Runs bin/make-admin.php as its own process with the answers piped in.
+ * This class runs bin/make-admin.php as its own process. It pipes the answers in.
  */
 final class MakeAdminTest extends DatabaseTestCase
 {
@@ -52,7 +52,8 @@ final class MakeAdminTest extends DatabaseTestCase
     }
 
     /**
-     * @return array{int, string, string} The exit code, what it printed and its errors.
+     * @return array{int, string, string} It holds the exit code, what the script printed and the
+     * script's errors.
      */
     private static function makeAdmin(string $input): array
     {

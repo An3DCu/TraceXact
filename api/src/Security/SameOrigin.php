@@ -8,7 +8,7 @@ use flight\net\Request;
 use TraceXact\Http\Cookies;
 
 /**
- * Checks that a request about sign-in came from the shop's own pages.
+ * This class checks that a request about sign-in came from the shop's own pages.
  */
 final readonly class SameOrigin
 {

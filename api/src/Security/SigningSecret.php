@@ -9,7 +9,7 @@ use TraceXact\Config\ConfigError;
 use TraceXact\Config\Environment;
 
 /**
- * This is the key that signs access tokens. It comes only from TOKEN_SECRET and has no default.
+ * This is the key that signs access tokens. It comes only from TOKEN_SECRET. It has no default.
  */
 final readonly class SigningSecret
 {

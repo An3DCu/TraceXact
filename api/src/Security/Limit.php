@@ -52,7 +52,7 @@ enum Limit: string
     }
 
     /**
-     * Returns the longest window of any limit. A row is kept a day past it.
+     * This method returns the longest window of any limit. A row is kept a day past it.
      */
     public static function longestSeconds(): int
     {

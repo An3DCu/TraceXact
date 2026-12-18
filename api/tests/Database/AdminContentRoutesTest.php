@@ -15,7 +15,8 @@ final class AdminContentRoutesTest extends RouteTestCase
     private const UNKNOWN = '019b0a00-0000-7000-8000-0000000000ff';
 
     /**
-     * Every admin content route with a body that would pass. Typed by hand.
+     * This method lists every admin content route with a body that would pass. The list is typed by
+     * hand.
      *
      * @return array<string, array{string, string, array<string, mixed>|null}>
      */
@@ -282,7 +283,7 @@ final class AdminContentRoutesTest extends RouteTestCase
     {
         $text = str_repeat("\u{1F600}", 2000);
         $body = (string) json_encode(['text' => $text], JSON_UNESCAPED_UNICODE);
-        // {"text":" is 9 bytes, the text 8,000 and "} 2.
+        // {"text":" is 9 bytes. The text is 8,000 bytes. "} is 2 bytes.
         self::assertSame(8011, strlen($body));
 
         $answer = $this->send('PUT', '/api/admin/about', [

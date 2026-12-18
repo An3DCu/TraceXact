@@ -103,7 +103,8 @@ final class AccountRulesTest extends TestCase
 
     public function testAnEmailOf254CharactersPassesAnd255DoNot(): void
     {
-        // 241 letters and '@example.test' make 241 + 13 = 254 characters. One more letter makes 255.
+        // 241 letters and '@example.test' make 241 + 13 = 254 characters. One more letter makes
+        // 255.
         $local = str_repeat('a', 241);
 
         self::assertSame([], self::problems(['email' => $local . '@example.test'] + self::GOOD));
@@ -171,7 +172,7 @@ final class AccountRulesTest extends TestCase
 
     public function testARoleFieldIsRefusedByName(): void
     {
-        // The old app took the role from the register body.
+        // The role must never come from the register body.
         self::assertSame(['role' => 'unknown'], self::problems(['role' => 'admin'] + self::GOOD));
     }
 
@@ -205,7 +206,7 @@ final class AccountRulesTest extends TestCase
 
     /**
      * @param array<string, mixed> $fields
-     * @return array<string, string> Each wrong field with its code.
+     * @return array<string, string> It holds each wrong field with its code.
      */
     private static function problems(array $fields): array
     {

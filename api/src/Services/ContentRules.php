@@ -7,13 +7,11 @@ namespace TraceXact\Services;
 use TraceXact\Http\Refusal;
 
 /**
- * Checks the fields of the admin's content routes. Every wrong field is named at once.
+ * This class checks the fields of the admin's content routes. Every wrong field is named at once.
  *
  * Every text is trimmed. A one-line field turns each run of spaces, tabs and line breaks into one
- * space.
- * A long field keeps its line breaks and turns a tab into a space. Any other control character is
- * refused. No detail line
- * repeats what was sent.
+ * space. A long field keeps its line breaks. In it a tab becomes a space. Any other control
+ * character is refused. No detail line repeats what was sent.
  */
 final class ContentRules
 {
@@ -46,7 +44,7 @@ final class ContentRules
      * @param array<string, mixed> $fields
      * @return array{name: string, description: string, price_cents: int}
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function catalogChange(array $fields): array
     {
@@ -69,7 +67,7 @@ final class ContentRules
      * @param array<string, mixed> $fields
      * @return array{title: string, description: string, position: int}
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function portfolioFields(array $fields): array
     {
@@ -90,7 +88,7 @@ final class ContentRules
      * @param array<string, mixed> $fields
      * @return array{name: string, job: string, about: string, position: int}
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function staffFields(array $fields): array
     {
@@ -111,7 +109,7 @@ final class ContentRules
     /**
      * @param array<string, mixed> $fields
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function aboutText(array $fields): string
     {
@@ -182,7 +180,7 @@ final class ContentRules
             return null;
         }
 
-        // Every kind of line break is stored as one \n. A tab becomes a space.
+        // A CRLF or a lone CR is stored as one \n. A tab becomes a space.
         $value = str_replace(["\r\n", "\r", "\t"], ["\n", "\n", ' '], $value);
         $value = (string) preg_replace('/^\s+|\s+$/uD', '', $value);
 

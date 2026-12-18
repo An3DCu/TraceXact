@@ -11,8 +11,8 @@ import { NotFoundText } from "../not-found/NotFoundPage";
 const textLimit = 30;
 
 /**
- * One item, found in the catalog list. The id must match exactly. Any other text shows the
- * not-found text.
+ * This page shows one item. It finds the item in the catalog list. The id must match exactly. Any
+ * other text shows the not-found text.
  */
 export function ItemPage() {
   const { id } = useParams();

@@ -7,8 +7,8 @@ export const materialWords: Record<Material, string> = {
 };
 
 /**
- * Reads whole cents as euros. 1200 reads "12.00 EUR". 100000 reads "1,000.00 EUR". Only whole
- * numbers are used.
+ * This function reads whole cents as euros. 1200 reads "12.00 EUR". 100000 reads "1,000.00 EUR".
+ * Only whole numbers are used.
  */
 export function formatPrice(cents: number): string {
   const euros = Math.floor(cents / 100);
@@ -18,7 +18,7 @@ export function formatPrice(cents: number): string {
   return `${grouped}.${String(rest).padStart(2, "0")} EUR`;
 }
 
-/** Keeps the first characters of a text. An emoji counts as one character. */
+/** This function keeps the first characters of a text. An emoji counts as one character. */
 export function firstCharacters(text: string, count: number): string {
   return Array.from(text).slice(0, count).join("");
 }
