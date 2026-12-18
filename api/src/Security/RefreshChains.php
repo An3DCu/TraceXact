@@ -6,6 +6,7 @@ namespace TraceXact\Security;
 
 use SensitiveParameter;
 use TraceXact\Data\Connection;
+use TraceXact\Data\Deadlocks;
 use TraceXact\Data\RefreshTokens;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Time\Clock;
@@ -19,6 +20,8 @@ use TraceXact\Time\Clock;
  * either answer. A refresh with an unused token ends the chain's unused tokens made more than 10
  * seconds before it. A used token that comes back later ends the whole chain. An ended token that
  * comes back ends the whole chain too. Only each token's SHA-256 hash is stored.
+ *
+ * A swap or an end that MySQL stops for a deadlock runs again from the start.
  */
 final readonly class RefreshChains
 {
@@ -50,7 +53,7 @@ final readonly class RefreshChains
             return null;
         }
 
-        return $this->db->transaction(function () use ($token): ?Rotation {
+        return Deadlocks::retry(fn(): ?Rotation => $this->db->transaction(function () use ($token): ?Rotation {
             $row = $this->tokens->lockByHash(self::hash($token));
             // A request that waited for the lock reads the time after it.
             $now = $this->clock->now();
@@ -84,7 +87,7 @@ final readonly class RefreshChains
             $this->tokens->revokeUnusedBefore($row->familyId, $window, $now);
 
             return new Rotation($row->userId, $this->add($row->userId, $row->familyId));
-        });
+        }));
     }
 
     /**
@@ -96,13 +99,13 @@ final readonly class RefreshChains
             return;
         }
 
-        $this->db->transaction(function () use ($token, $userId): void {
+        Deadlocks::retry(fn() => $this->db->transaction(function () use ($token, $userId): void {
             $row = $this->tokens->lockByHash(self::hash($token));
 
             if ($row !== null && hash_equals($row->userId, $userId)) {
                 $this->tokens->revokeFamily($row->familyId, $this->clock->now());
             }
-        });
+        }));
     }
 
     public static function hash(#[SensitiveParameter] string $token): string
