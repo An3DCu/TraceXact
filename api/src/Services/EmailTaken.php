@@ -7,6 +7,6 @@ namespace TraceXact\Services;
 use RuntimeException;
 
 /**
- * Another account already uses this email.
+ * This exception means another account already uses this email.
  */
 final class EmailTaken extends RuntimeException {}

@@ -12,7 +12,7 @@ use TraceXact\Security\Passwords;
 use TraceXact\Security\RefreshChains;
 
 /**
- * Makes accounts and checks passwords at log in.
+ * This class makes accounts. It checks passwords at log in.
  */
 final readonly class Accounts
 {
@@ -38,7 +38,8 @@ final readonly class Accounts
     }
 
     /**
-     * Makes a customer's account and starts its first chain. Either both are stored or neither.
+     * This method makes a customer's account. It starts the account's first chain. Either both are
+     * stored or neither.
      *
      * @throws EmailTaken
      */
@@ -56,7 +57,7 @@ final readonly class Accounts
     }
 
     /**
-     * @return ?User Null for a wrong password and for an unknown email alike.
+     * @return ?User It's null for a wrong password and for an unknown email alike.
      */
     public function logIn(string $email, #[SensitiveParameter] string $password): ?User
     {

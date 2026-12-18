@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use PDO;
 
 /**
- * Reads and writes the refresh_tokens table. Each row holds a token's SHA-256 hash.
+ * This class reads and writes the refresh_tokens table. Each row holds a token's SHA-256 hash.
  *
  * The locking read and the changes after it belong in one transaction.
  */
@@ -33,7 +33,7 @@ final readonly class RefreshTokens
     }
 
     /**
-     * Reads a token's row and locks it until the transaction ends.
+     * This method reads a token's row. It locks the row until the transaction ends.
      */
     public function lockByHash(string $tokenHash): ?RefreshTokenRow
     {
@@ -65,7 +65,7 @@ final readonly class RefreshTokens
     }
 
     /**
-     * Ends every token in the chain that isn't ended yet.
+     * This method ends every token in the chain that isn't ended yet.
      */
     public function revokeFamily(string $familyId, DateTimeImmutable $at): void
     {
@@ -75,7 +75,7 @@ final readonly class RefreshTokens
     }
 
     /**
-     * Ends every unused token in the chain made before the cutoff.
+     * This method ends every unused token in the chain made before the cutoff.
      */
     public function revokeUnusedBefore(string $familyId, DateTimeImmutable $cutoff, DateTimeImmutable $at): void
     {

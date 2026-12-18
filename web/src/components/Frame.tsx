@@ -3,7 +3,8 @@ import { useSession } from "../api/session";
 import styles from "./Frame.module.css";
 
 /**
- * The header and the footer around every page. Catalog stays current on an item page.
+ * This component renders the header and the footer around every page. Catalog stays current on
+ * an item page.
  */
 export function Frame() {
   const session = useSession();

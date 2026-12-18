@@ -8,7 +8,8 @@ use PHPUnit\Framework\TestCase;
 use TraceXact\Tests\Support\Http;
 
 /**
- * Runs bin/check-settings.php as the start script does, with the settings it's given.
+ * The start script runs bin/check-settings.php. This class runs it the same way. Each run gets the
+ * settings its test gives it.
  */
 final class CheckSettingsTest extends TestCase
 {
@@ -34,7 +35,7 @@ final class CheckSettingsTest extends TestCase
     }
 
     /**
-     * @return array{int, string} The exit code and what it wrote to stderr.
+     * @return array{int, string} It holds the exit code and what the script wrote to stderr.
      */
     private static function check(string $secret, string $origin): array
     {

@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 /*
- * One side of a two-process test. It connects to the test database, waits for the given moment and
- * then swaps or ends a refresh token. It prints what happened and never the token.
+ * This script is one side of a two-process test. It connects to the test database. It waits for the
+ * given moment. Then it swaps or ends a refresh token. It prints what happened. It never prints the
+ * token.
  *
- * It takes four arguments. They are rotate or end, the token, the user's id in hex and the moment as
- * Unix seconds.
+ * It takes four arguments. They are rotate or end, the token, the user's id in hex and the moment
+ * as Unix seconds.
  */
 
 use TraceXact\Config\DatabaseSettings;

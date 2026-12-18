@@ -12,7 +12,7 @@ use TraceXact\Ids\UuidV7;
 use TraceXact\Time\Clock;
 
 /**
- * Hands out refresh tokens in chains. Each sign in starts a chain.
+ * This class hands out refresh tokens in chains. Each sign in starts a chain.
  *
  * A token works once. Using it gives the next token in its chain. A page load can cut a refresh off
  * before its answer arrives. The next load then sends the used token again. A used token that comes
@@ -45,7 +45,7 @@ final readonly class RefreshChains
     }
 
     /**
-     * Swaps a token for the next one in its chain.
+     * This method swaps a token for the next one in its chain.
      */
     public function rotate(#[SensitiveParameter] string $token): ?Rotation
     {
@@ -91,7 +91,8 @@ final readonly class RefreshChains
     }
 
     /**
-     * Ends the token's chain when the token belongs to this user. Anything else changes nothing.
+     * This method ends the token's chain when the token belongs to this user. Anything else changes
+     * nothing.
      */
     public function end(#[SensitiveParameter] string $token, string $userId): void
     {

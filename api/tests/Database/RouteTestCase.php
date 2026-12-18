@@ -10,7 +10,8 @@ use TraceXact\Tests\Support\FakeClock;
 use TraceXact\Tests\Support\Http;
 
 /**
- * Sends requests through the whole API against the test database. Each test moves its own clock.
+ * This class sends requests through the whole API against the test database. Each test moves its
+ * own clock.
  */
 abstract class RouteTestCase extends DatabaseTestCase
 {
@@ -49,7 +50,7 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
-     * Sends JSON from the shop's own page.
+     * This method sends JSON from the shop's own page.
      *
      * @param array<string, mixed> $fields
      * @param array<string, string> $headers
@@ -66,7 +67,8 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
-     * Registers from an address no other request used. Register's own limit stays out of the way.
+     * This method registers from an address no other request used. Register's own limit stays out
+     * of the way.
      */
     protected function register(
         string $email = 'casey@example.test',
@@ -77,7 +79,8 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
-     * Registers a new account and gives it a role straight in the database.
+     * This method registers a new account. Then it gives the account a role straight in the
+     * database.
      */
     protected function tokenFor(string $role): string
     {
@@ -90,7 +93,7 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
-     * Sends JSON with a token from the shop's own page.
+     * This method sends JSON with a token from the shop's own page.
      *
      * @param array<string, mixed>|null $fields Null sends no body.
      * @param array<string, string> $headers
@@ -120,7 +123,7 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
-     * @return array<string, string> Each cookie the answer set, by name.
+     * @return array<string, string> It holds each cookie the answer set. Each key is a name.
      */
     protected static function cookies(Answer $answer): array
     {
@@ -139,7 +142,8 @@ abstract class RouteTestCase extends DatabaseTestCase
 
     /**
      * @param array<string, string> $cookies
-     * @return array<string, string> The headers refresh and log out need from the shop's page.
+     * @return array<string, string> It holds the headers refresh and log out need from the shop's
+     * page.
      */
     protected static function fromPage(array $cookies, ?string $accessToken = null): array
     {

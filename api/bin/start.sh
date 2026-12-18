@@ -1,5 +1,6 @@
 #!/bin/sh
-# Starts the API in its container. A bad secret or a failed migration stops it before PHP-FPM.
+# This script starts the API in its container.
+# A bad secret or a failed migration stops it before PHP-FPM.
 set -e
 cd /app
 if [ ! -f vendor/autoload.php ]; then

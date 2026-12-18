@@ -8,7 +8,7 @@ use Closure;
 use flight\Engine;
 
 /**
- * Writes route answers.
+ * This class writes route answers.
  */
 final class Reply
 {
@@ -25,7 +25,8 @@ final class Reply
     }
 
     /**
-     * Wraps a route. A Refusal it throws becomes a problem answer. A path's params pass through.
+     * This method wraps a route. A Refusal it throws becomes a problem answer. A path's params pass
+     * through.
      *
      * @param Closure(string...): void $route
      * @return Closure(string...): void

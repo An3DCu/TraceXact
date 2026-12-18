@@ -36,7 +36,8 @@ final class SpecTest extends TestCase
         $routes = [];
 
         foreach (App::create(Http::settings())->engine->router()->getRoutes() as $route) {
-            // Flight adds HEAD and OPTIONS to every route by itself. The spec lists what each route names.
+            // Flight adds HEAD and OPTIONS to every route by itself. The spec lists what each route
+            // names.
             // Flight names a path's param @id. OpenAPI names it {id}.
             $path = (string) preg_replace('/@(\w+)/', '{$1}', $route->pattern);
 
@@ -90,7 +91,7 @@ final class SpecTest extends TestCase
         self::assertSame($list, $open);
     }
 
-    public function testEveryErrorAnswerCarriesAnApprovedTitle(): void
+    public function testEveryErrorAnswerCarriesAKnownTitle(): void
     {
         $titles = [
             ...array_values(Problem::TITLES),
@@ -110,7 +111,7 @@ final class SpecTest extends TestCase
     }
 
     /**
-     * @return list<string> Each operation as "METHOD /path", sorted.
+     * @return list<string> It holds each operation as "METHOD /path". The list is sorted.
      */
     private static function operations(): array
     {

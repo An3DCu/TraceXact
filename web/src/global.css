@@ -21,7 +21,7 @@ a {
   color: inherit;
 }
 
-/* A page's heading is the size of the drawing's, in regular weight. */
+/* A page's heading is 18 px. It uses regular weight. */
 h1 {
   margin: 12px 0 8px;
   font-size: 18px;

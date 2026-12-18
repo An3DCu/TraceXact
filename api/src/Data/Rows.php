@@ -7,7 +7,8 @@ namespace TraceXact\Data;
 use UnexpectedValueException;
 
 /**
- * Reads typed values out of a row PDO returned. A value of the wrong kind stops the request.
+ * This class reads typed values out of a row PDO returned. A value of the wrong kind stops the
+ * request.
  */
 final class Rows
 {

@@ -12,7 +12,7 @@ use TraceXact\Data\Times;
 use TraceXact\Time\Clock;
 
 /**
- * Counts tries in fixed windows kept in MySQL.
+ * This class counts tries in fixed windows kept in MySQL.
  *
  * A try needs room in every window it names. It counts in all of them only then. A try that's
  * turned away counts nowhere. Each row's key is an HMAC-SHA256 of the window and the address
@@ -24,7 +24,7 @@ final readonly class RateLimiter
     private const KEEP_SECONDS = 86_400;
 
     /**
-     * @param Closure(): bool $sweepNow Says whether this try also deletes old rows.
+     * @param Closure(): bool $sweepNow It says whether this try also deletes old rows.
      */
     public function __construct(
         private Connection $db,
@@ -43,10 +43,12 @@ final readonly class RateLimiter
     }
 
     /**
-     * Takes one try from every window named.
+     * This method takes one try from every window named.
      *
-     * @param list<array{Limit, string}> $tries Each window with the address or email it counts.
-     * @return int The seconds to wait, rounded up. 0 means the try went through.
+     * @param list<array{Limit, string}> $tries It lists each window with the address or email it
+     * counts.
+     * @return int It's the number of seconds to wait. The number is rounded up. 0 means the try
+     * went through.
      */
     public function take(array $tries): int
     {
@@ -59,7 +61,8 @@ final readonly class RateLimiter
             $windows[$this->bucket($limit, $subject)] = $limit;
         }
 
-        // Every try locks its rows in the same order. Two tries can't each hold a row the other waits on.
+        // Every try locks its rows in the same order.
+        // Two tries can't each hold a row the other waits on.
         ksort($windows, SORT_STRING);
         $keys = array_map(strval(...), array_keys($windows));
 

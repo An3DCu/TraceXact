@@ -11,7 +11,7 @@ interface FieldProps {
 }
 
 /**
- * One labelled field. Its hint and its problem from the API sit under it.
+ * This component renders one labeled field. Its hint and its problem from the API sit under it.
  */
 export function Field({
   name,

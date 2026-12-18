@@ -1,4 +1,4 @@
-/** One field's problem in the API's own words. */
+/** This interface holds one field's problem in the API's own words. */
 export interface FieldProblem {
   field: string;
   code: string;
@@ -8,7 +8,8 @@ export interface FieldProblem {
 export const UNREACHABLE = "The shop can't be reached. Try again in a moment.";
 
 /**
- * An answer from the API that wasn't a success. The title is null when the body held no problem.
+ * This class is an answer from the API that wasn't a success. The title is null when the body
+ * held no problem.
  */
 export class ApiError extends Error {
   constructor(
@@ -62,7 +63,10 @@ function isFieldProblem(value: unknown): value is FieldProblem {
   );
 }
 
-/** The line a form shows for a failure. The API's own title wins when it sent one. */
+/**
+ * This function gives the line a form shows for a failure. The API's own title wins when it sent
+ * one.
+ */
 export function failureLine(error: unknown): string {
   return error instanceof ApiError && error.title !== null
     ? error.title

@@ -11,7 +11,8 @@ use TraceXact\Data\Database;
 use TraceXact\Data\Migrator;
 
 /**
- * Tests against MySQL's test database. The first one in a run empties it and runs every migration.
+ * This class runs tests against MySQL's test database. The first test in a run empties it and runs
+ * every migration.
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -42,7 +43,8 @@ abstract class DatabaseTestCase extends TestCase
         $db->exec('DELETE FROM users');
         $db->exec('DELETE FROM rate_limits');
 
-        // The shop's content goes back to the seed. An admin test's edits never reach the next test.
+        // The shop's content goes back to the seed. An admin test's edits never reach the next
+        // test.
         foreach (['catalog_items', 'portfolio_pieces', 'staff_members', 'about_text'] as $table) {
             $db->exec("DELETE FROM {$table}");
         }
@@ -53,7 +55,7 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /**
-     * Returns the INSERT statements of migration 0004.
+     * This method returns the INSERT statements of migration 0004.
      *
      * @return list<string>
      */
@@ -74,7 +76,7 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /**
-     * Returns the first column of each row of a query.
+     * This method returns the first column of each row of a query.
      *
      * @return list<mixed>
      */
@@ -106,7 +108,7 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /**
-     * Returns a query's one number.
+     * This method returns a query's one number.
      */
     protected static function number(string $sql): int
     {

@@ -8,7 +8,7 @@ use flight\Engine;
 use Throwable;
 
 /**
- * Turns an exception into a 500 problem. The details go to the container's log.
+ * This class turns an exception into a 500 problem. The details go to the container's log.
  */
 final class Errors
 {
@@ -34,7 +34,7 @@ final class Errors
     }
 
     /**
-     * Returns a path inside the API folder without the folder itself.
+     * This method returns a path inside the API folder without the folder itself.
      */
     private static function place(string $file): string
     {

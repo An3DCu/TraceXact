@@ -9,7 +9,7 @@ use Pdo\Mysql;
 use TraceXact\Config\DatabaseSettings;
 
 /**
- * Opens the one connection a request uses.
+ * This class opens the one connection a request uses.
  */
 final class Database
 {

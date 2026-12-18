@@ -44,8 +44,8 @@ function withToken(init: RequestInit): RequestInit {
 }
 
 /**
- * Sends a request with the access token. A 401 gets one refresh and one retry. A refresh with
- * no usable answer stops there. The visitor stays signed in.
+ * This function sends a request with the access token. A 401 gets one refresh and one retry. A
+ * refresh with no usable answer stops there. The visitor stays signed in.
  */
 async function authed(path: string, init: RequestInit = {}): Promise<Response> {
   const response = await send(path, withToken(init));

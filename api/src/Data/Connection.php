@@ -8,7 +8,7 @@ use Closure;
 use PDO;
 
 /**
- * Opens the database on first use and hands the same connection to everything after.
+ * This class opens the database on first use. It hands the same connection to everything after.
  */
 final class Connection
 {
@@ -27,7 +27,8 @@ final class Connection
     }
 
     /**
-     * Asks the database for the smallest answer it can give. A failure throws PDOException.
+     * This method asks the database for the smallest answer it can give. A failure throws
+     * PDOException.
      */
     public function ping(): void
     {
@@ -35,7 +36,8 @@ final class Connection
     }
 
     /**
-     * Runs the work in one transaction. Any exception rolls it back and goes on up.
+     * This method runs the work in one transaction. Any exception rolls it back. The exception then
+     * goes on up.
      *
      * @template T
      * @param Closure(PDO): T $work

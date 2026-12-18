@@ -8,7 +8,8 @@ use DateTimeImmutable;
 use PDO;
 
 /**
- * Reads and writes the rate_limits table. The limiter calls these inside one transaction.
+ * This class reads and writes the rate_limits table. The limiter calls these inside one
+ * transaction.
  */
 final readonly class RateLimitBuckets
 {
@@ -17,9 +18,11 @@ final readonly class RateLimitBuckets
     ) {}
 
     /**
-     * Makes a row with no tries for each bucket that has none. A row that's there gets locked.
+     * This method makes a row with no tries for each bucket that has none. A row that's there gets
+     * locked.
      *
-     * @param list<string> $buckets Sorted. Every caller locks rows in the same order.
+     * @param list<string> $buckets The buckets come sorted. Every caller locks rows in the same
+     * order.
      */
     public function open(array $buckets, DateTimeImmutable $now): void
     {
@@ -70,7 +73,7 @@ final readonly class RateLimitBuckets
     }
 
     /**
-     * @return int How many rows went.
+     * @return int It's the number of rows that went.
      */
     public function deleteStartedBefore(DateTimeImmutable $time): int
     {

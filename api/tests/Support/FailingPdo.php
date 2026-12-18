@@ -10,11 +10,12 @@ use PDOStatement;
 use TraceXact\Config\DatabaseSettings;
 
 /**
- * A connection to the test database that fails one kind of statement a set number of times.
+ * This class is a connection to the test database. It fails one kind of statement a set number of
+ * times.
  */
 final class FailingPdo extends PDO
 {
-    /** How many statements it has refused so far. */
+    /** It holds how many statements the connection has refused so far. */
     public int $refused = 0;
 
     public function __construct(

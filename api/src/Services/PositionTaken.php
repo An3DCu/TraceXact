@@ -7,6 +7,6 @@ namespace TraceXact\Services;
 use RuntimeException;
 
 /**
- * Another record in the same list already holds this position.
+ * This exception means another record in the same list already holds this position.
  */
 final class PositionTaken extends RuntimeException {}

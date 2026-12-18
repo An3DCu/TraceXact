@@ -1,7 +1,7 @@
 import { usePageTitle } from "../../components/pageTitle";
 
 /**
- * Shows in place of a page that throws. The error's own text never reaches the page.
+ * This component shows in place of a page that throws. The error's own text never reaches the page.
  */
 export function PageError() {
   usePageTitle();

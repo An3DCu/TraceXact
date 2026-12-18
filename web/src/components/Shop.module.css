@@ -1,4 +1,5 @@
-/* Cards on a gray page. Three a row, two under 720 px, one under 480 px. */
+/* The cards sit on a gray page. A row holds three. It holds two under 720 px. It holds one under
+   480 px. */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -43,7 +44,7 @@ a.card:hover {
   border-color: var(--text);
 }
 
-/* The box a drawn preview fills later. */
+/* A drawn preview fills this box later. */
 .box {
   height: 120px;
   margin-bottom: 8px;

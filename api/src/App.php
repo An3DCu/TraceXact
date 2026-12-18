@@ -52,8 +52,8 @@ final readonly class App
     ) {}
 
     /**
-     * @param ?Closure(): PDO $connect Opens the database. Tests pass their own.
-     * @param ?Closure(): bool $sweepNow Says whether a try also deletes old rate limit rows.
+     * @param ?Closure(): PDO $connect It opens the database. Tests pass their own.
+     * @param ?Closure(): bool $sweepNow It says whether a try also deletes old rate limit rows.
      */
     public static function create(
         Settings $settings,
@@ -139,7 +139,7 @@ final readonly class App
     }
 
     /**
-     * Runs one request. The gate goes first and the route after it.
+     * This method runs one request. The gate goes first. The route comes after it.
      */
     public function handle(string $bodyStream = 'php://input'): void
     {

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 const siteName = "TraceXact";
 
 /**
- * Sets the tab's title. A page with a name reads like "Catalog · TraceXact".
+ * This hook sets the tab's title. A page with a name reads like "Catalog · TraceXact".
  */
 export function usePageTitle(pageName?: string): void {
   useEffect(() => {

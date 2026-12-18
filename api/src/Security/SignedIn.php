@@ -8,7 +8,8 @@ use LogicException;
 use TraceXact\Services\User;
 
 /**
- * Holds the account the gate let through for this request. Closed routes read it from here.
+ * This class holds the account the gate let through for this request. Closed routes read it from
+ * here.
  */
 final class SignedIn
 {

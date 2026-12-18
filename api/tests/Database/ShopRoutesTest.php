@@ -52,7 +52,7 @@ final class ShopRoutesTest extends RouteTestCase
         self::assertSame(['items' => []], $answer->json());
     }
 
-    public function testAboutReadsTheApprovedText(): void
+    public function testAboutReadsTheSeededText(): void
     {
         $answer = $this->send('GET', '/api/about');
 

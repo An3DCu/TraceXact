@@ -17,7 +17,10 @@ use TraceXact\Time\SystemClock;
  */
 final class ConcurrentChainsTest extends RouteTestCase
 {
-    /** Before the retry, two live tokens sent through the API got a 500 in 3 of 5 rounds. */
+    /**
+     * This is how many rounds each test here runs. In each round two children act on one chain at
+     * the same moment.
+     */
     private const ROUNDS = 8;
 
     public function testTwoLiveTokensOfOneChainAtOnceBothGetANewToken(): void
@@ -49,7 +52,7 @@ final class ConcurrentChainsTest extends RouteTestCase
     public function testALiveTokenAndALateCopyAtOnceEndTheChain(): void
     {
         for ($round = 1; $round <= self::ROUNDS; $round++) {
-            // The chain was made and its first token used 11 seconds ago.
+            // The chain was made 11 seconds ago. Its first token was used at that moment too.
             $then = new FakeClock(gmdate('Y-m-d H:i:s', time() - 11));
             $db = new Connection(static fn(): PDO => self::db());
             $chains = new RefreshChains($db, new RefreshTokens($db), $then);
@@ -70,7 +73,7 @@ final class ConcurrentChainsTest extends RouteTestCase
     }
 
     /**
-     * Makes a chain whose first token was used twice. Its two answers are both live.
+     * This method makes a chain whose first token was used twice. Its two answers are both live.
      *
      * @return array{string, string}
      */
@@ -113,11 +116,11 @@ final class ConcurrentChainsTest extends RouteTestCase
     }
 
     /**
-     * Starts both children, lets them connect and then has them act at one moment.
+     * This method starts both children. It lets them connect. Then it has them act at one moment.
      *
      * @param array{string, string} $left
      * @param array{string, string} $right
-     * @return array{string, string} What each child printed.
+     * @return array{string, string} It holds what each child printed.
      */
     private function atOnce(array $left, array $right): array
     {

@@ -7,7 +7,7 @@ namespace TraceXact\Time;
 use DateTimeImmutable;
 
 /**
- * Gives the time in UTC. Tests pass a clock they can move.
+ * This interface gives the time in UTC. Tests pass a clock they can move.
  */
 interface Clock
 {

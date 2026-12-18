@@ -14,7 +14,8 @@ use RuntimeException;
 use Stringable;
 
 /**
- * Builds docs/openapi.yaml from the attributes in src/. Only a dev install has swagger-php.
+ * This class builds docs/openapi.yaml from the attributes in src/. Only a dev install has
+ * swagger-php.
  */
 final class SpecFile
 {

@@ -14,8 +14,8 @@ use TypeError;
 use UnexpectedValueException;
 
 /**
- * Signs and checks the 15-minute access tokens. A token names the user's id and nothing else
- * about them.
+ * This class signs and checks the 15-minute access tokens. A token names the user's id and
+ * nothing else about them.
  */
 final readonly class AccessTokens
 {
@@ -42,7 +42,7 @@ final readonly class AccessTokens
     }
 
     /**
-     * @return ?string The user's id as 16 bytes. Null means the token doesn't hold.
+     * @return ?string It's the user's id as 16 bytes. Null means the token doesn't hold.
      */
     public function userId(string $token): ?string
     {

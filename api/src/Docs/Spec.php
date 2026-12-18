@@ -6,8 +6,8 @@ namespace TraceXact\Docs;
 
 use OpenApi\Attributes as OA;
 
-// Holds the parts of the OpenAPI spec that belong to no one route. Each route's own part sits on
-// the method that registers or serves it. A docblock here would end up in the spec.
+// This file holds the parts of the OpenAPI spec that belong to no one route. Each route's own part
+// sits on the method that registers or serves it. A docblock here would end up in the spec.
 #[OA\OpenApi(openapi: '3.2.0')]
 #[OA\Info(
     version: '0.2.0',

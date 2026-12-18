@@ -8,7 +8,7 @@ use PDO;
 use PDOException;
 
 /**
- * Runs the numbered SQL files in migrations/ once each, in order.
+ * This class runs the numbered SQL files in migrations/ once each. It runs them in order.
  *
  * Each file that runs gets a row in schema_migrations. A file whose name doesn't fit
  * the pattern is never run. Statements in a file end with a semicolon at the end of a line.
@@ -25,10 +25,10 @@ final class Migrator
     ) {}
 
     /**
-     * Applies every file that hasn't run yet.
+     * This method applies every file that hasn't run yet.
      *
-     * @param ?callable(string): void $applied Called with each file name once it has run.
-     * @return list<string> The files applied this time.
+     * @param ?callable(string): void $applied It's called with each file name once it has run.
+     * @return list<string> It lists the files applied this time.
      */
     public function migrate(?callable $applied = null): array
     {
@@ -66,7 +66,7 @@ final class Migrator
     }
 
     /**
-     * Returns the migration files in name order.
+     * This method returns the migration files in name order.
      *
      * @return list<string>
      */
@@ -88,7 +88,7 @@ final class Migrator
     }
 
     /**
-     * Splits a file into statements at each semicolon that ends a line.
+     * This method splits a file into statements at each semicolon that ends a line.
      *
      * @return list<string>
      */

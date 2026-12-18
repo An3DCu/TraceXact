@@ -10,7 +10,7 @@ use TraceXact\Ids\UuidV7;
 use TraceXact\Services\User;
 
 /**
- * Lets an admin's write through. Every admin route runs this before its own work.
+ * This class lets an admin's write through. Every admin route runs this before its own work.
  *
  * The gate has already wanted a live token (401). The Origin must be the shop's own (403). The
  * account must be the admin (403). The admin's writes share one window (429). Each check reveals
@@ -25,7 +25,7 @@ final readonly class AdminWrites
     ) {}
 
     /**
-     * @throws Refusal 403 or 429.
+     * @throws Refusal The status is 403 or 429.
      */
     public function allow(): void
     {

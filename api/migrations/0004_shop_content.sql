@@ -1,7 +1,9 @@
--- The shop's content. The admin changes it through the admin routes. The seed below runs once.
+-- These tables hold the shop's content. The admin changes it through the admin routes.
+-- The seed below runs once.
 -- Every text column counts characters. The routes check the same limits before a write.
 
--- The nine ready-made items. Position fixes their order. Only name, description and price change.
+-- This table holds the nine ready-made items. Position fixes their order.
+-- Only name, description and price change.
 CREATE TABLE catalog_items (
     id          BINARY(16)                      NOT NULL,
     position    TINYINT UNSIGNED                NOT NULL,
@@ -15,7 +17,7 @@ CREATE TABLE catalog_items (
     CONSTRAINT catalog_items_price CHECK (price_cents BETWEEN 1 AND 100000)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- Work from the bench. The seed adds none. Two pieces can't share a position.
+-- This table holds work from the bench. The seed adds none. Two pieces can't share a position.
 CREATE TABLE portfolio_pieces (
     id          BINARY(16)        NOT NULL,
     position    SMALLINT UNSIGNED NOT NULL,
@@ -28,7 +30,7 @@ CREATE TABLE portfolio_pieces (
     CONSTRAINT portfolio_pieces_position_range CHECK (position BETWEEN 1 AND 999)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- The made-up staff on the Team page. Two members can't share a position.
+-- This table holds the made-up staff on the Team page. Two members can't share a position.
 CREATE TABLE staff_members (
     id          BINARY(16)        NOT NULL,
     position    SMALLINT UNSIGNED NOT NULL,
@@ -42,7 +44,7 @@ CREATE TABLE staff_members (
     CONSTRAINT staff_members_position_range CHECK (position BETWEEN 1 AND 999)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- The About page's text. The table only ever holds the row with id 1.
+-- This table holds the About page's text. It only ever holds the row with id 1.
 CREATE TABLE about_text (
     id         TINYINT UNSIGNED NOT NULL,
     text       VARCHAR(2000)    NOT NULL,
@@ -51,7 +53,8 @@ CREATE TABLE about_text (
     CONSTRAINT about_text_one_row CHECK (id = 1)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
--- The seed. The ids are fixed so a shared item address keeps working after a reset.
+-- This section seeds the content. The ids are fixed. A shared item address then keeps working
+-- after a reset.
 INSERT INTO catalog_items (id, position, name, material, price_cents, description) VALUES
     (X'01a27b6fed017e3bb15b842ca7b32ff6', 1, 'Coaster', 'wood', 1200, 'It''s oak, 10 cm across. Your line goes across the middle.'),
     (X'01a27b6fed0371bfb6a3e7a9b29880d0', 2, 'Cutting board', 'wood', 3400, 'It''s beech, 30 by 20 cm. Your line runs along the bottom edge.'),

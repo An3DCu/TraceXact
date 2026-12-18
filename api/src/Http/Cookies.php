@@ -8,7 +8,7 @@ use SensitiveParameter;
 use TraceXact\Security\RefreshChains;
 
 /**
- * Writes the two sign-in cookies.
+ * This class writes the two sign-in cookies.
  *
  * The refresh cookie is HttpOnly and only goes to /api/auth. The page can read the CSRF cookie.
  * Both are SameSite=Strict. Both are Secure when the shop's address is HTTPS.
@@ -26,7 +26,7 @@ final readonly class Cookies
     ) {}
 
     /**
-     * @return list<string> One Set-Cookie value per cookie.
+     * @return list<string> It holds one Set-Cookie value per cookie.
      */
     public function signIn(#[SensitiveParameter] string $refreshToken, #[SensitiveParameter] string $csrfToken): array
     {
@@ -48,7 +48,7 @@ final readonly class Cookies
     }
 
     /**
-     * Makes a new CSRF token of 32 random bytes in Base64url.
+     * This method makes a new CSRF token of 32 random bytes in Base64url.
      */
     public static function newCsrfToken(): string
     {

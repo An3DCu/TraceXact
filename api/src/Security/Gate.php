@@ -9,7 +9,7 @@ use TraceXact\Data\Users;
 use TraceXact\Http\RequestBody;
 
 /**
- * Checks every request before any route runs.
+ * This class checks every request before any route runs.
  *
  * A body over the limit is turned away first. A route on the open list goes through. Any other
  * route needs a valid access token for an account that still exists.

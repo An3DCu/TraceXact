@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-// Applies the migrations that haven't run yet. The container runs this before PHP-FPM starts.
+// This script applies the migrations that haven't run yet.
+// The container runs this before PHP-FPM starts.
 
 require __DIR__ . '/../vendor/autoload.php';
 

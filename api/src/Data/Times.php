@@ -9,7 +9,7 @@ use DateTimeZone;
 use UnexpectedValueException;
 
 /**
- * Turns times into DATETIME(3) text and back. Every stored time is UTC.
+ * This class turns times into DATETIME(3) text and back. Every stored time is UTC.
  */
 final class Times
 {
@@ -32,7 +32,7 @@ final class Times
     }
 
     /**
-     * Returns the Unix time in whole milliseconds. Anything finer is dropped.
+     * This method returns the Unix time in whole milliseconds. Anything finer is dropped.
      */
     public static function toMilliseconds(DateTimeImmutable $time): int
     {

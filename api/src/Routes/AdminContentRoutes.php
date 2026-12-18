@@ -20,7 +20,7 @@ use TraceXact\Services\ContentRules;
 use TraceXact\Services\PositionTaken;
 
 /**
- * The admin's routes for the shop's content.
+ * This class holds the admin's routes for the shop's content.
  *
  * The gate wants a live token first (401). AdminWrites runs next (403, 403, 429). Then the body
  * is checked (400). An unknown id comes last (404).
@@ -295,9 +295,9 @@ final readonly class AdminContentRoutes
     }
 
     /**
-     * Runs the admin checks before the route's own work.
+     * This method runs the admin checks before the route's own work.
      *
-     * @param Closure $handler A route method. It takes the path's id or nothing.
+     * @param Closure $handler It's a route method. It takes the path's id or nothing.
      * @return Closure(string...): void
      */
     private function asAdmin(Closure $handler): Closure
@@ -309,7 +309,7 @@ final readonly class AdminContentRoutes
     }
 
     /**
-     * Turns the path's id into 16 bytes. A malformed or unknown id gets 404.
+     * This method turns the path's id into 16 bytes. A malformed or unknown id gets 404.
      *
      * @param Closure(string): (array<string, mixed>|null) $find
      */

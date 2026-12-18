@@ -15,10 +15,10 @@ use TraceXact\Tests\Support\Http;
 
 final class RefreshDeadlockTest extends RouteTestCase
 {
-    /** MySQL's error number for a deadlock. */
+    /** This is MySQL's error number for a deadlock. */
     private const DEADLOCK = 1213;
 
-    /** MySQL's error number for a lock that waited too long. */
+    /** This is MySQL's error number for a lock that waited too long. */
     private const LOCK_WAIT = 1205;
 
     private string $token;

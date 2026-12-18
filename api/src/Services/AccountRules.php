@@ -7,7 +7,8 @@ namespace TraceXact\Services;
 use TraceXact\Http\Refusal;
 
 /**
- * Checks the fields of register, log in and new staff accounts. Every wrong field is named at once.
+ * This class checks the fields of register, log in and new staff accounts. Every wrong field is
+ * named at once.
  *
  * No detail line repeats what was sent.
  */
@@ -32,7 +33,7 @@ final class AccountRules
     /**
      * @param array<string, mixed> $fields
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function newAccount(array $fields): NewAccount
     {
@@ -88,7 +89,7 @@ final class AccountRules
      * @param array<string, mixed> $fields
      * @return array{email: string, password: string}
      *
-     * @throws Refusal 400 naming every wrong field.
+     * @throws Refusal The status is 400. The refusal names every wrong field.
      */
     public static function logIn(array $fields): array
     {
@@ -105,8 +106,8 @@ final class AccountRules
     }
 
     /**
-     * Reads a text field. An email is lowercased. Spaces at either end go. Inside a name, each
-     * run of spaces becomes one.
+     * This method reads a text field. An email is lowercased. Spaces at either end go. Inside a
+     * name each run of spaces becomes one.
      *
      * @param array<string, mixed> $fields
      * @param list<array{field: string, code: string, detail: string}> $problems
