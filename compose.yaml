@@ -6,6 +6,7 @@ services:
     # The image holds the built app. web/Dockerfile pins both of its images by digest.
     build:
       context: ./web
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8080:80"
     volumes:
@@ -17,6 +18,7 @@ services:
     build:
       context: ./api
       target: dev
+    restart: unless-stopped
     user: "${API_UID:-10001}:999"
     environment:
       DB_HOST: db
@@ -33,9 +35,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # The start script can stop the API. This check then makes `up --wait` fail.
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5m
+      start_interval: 1s
 
   db:
     image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${DB_NAME:-tracexact}
       MYSQL_USER: ${DB_USER:-tracexact}
@@ -56,6 +67,7 @@ services:
 
   mail:
     image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
 

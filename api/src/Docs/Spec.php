@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
 // sits on the method that registers or serves it. A docblock here would end up in the spec.
 #[OA\OpenApi(openapi: '3.2.0')]
 #[OA\Info(
-    version: '0.2.0',
+    version: '0.3.0-dev',
     description: 'This is the API behind the TraceXact web shop.',
     title: 'TraceXact API',
     license: new OA\License(name: 'MIT', identifier: 'MIT'),
