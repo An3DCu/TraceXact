@@ -20,7 +20,7 @@ Fill in the three empty values in `.env`. Its comments give a command that makes
 docker compose up -d --wait
 ```
 
-The first start installs the PHP packages. That can take a few minutes. Until it ends, the API's routes answer 502. Then http://localhost:8080/api/health says UP.
+The first start installs the PHP packages. That can take a few minutes. The command waits for them. Then http://localhost:8080/api/health says UP.
 
 The first start also builds the app. Then http://localhost:8080 shows it.
 
