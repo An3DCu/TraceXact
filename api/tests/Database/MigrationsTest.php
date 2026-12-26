@@ -21,6 +21,7 @@ final class MigrationsTest extends DatabaseTestCase
             '0004_shop_content.sql',
             '0005_shop.sql',
             '0006_cart_moves.sql',
+            '0007_about_text.sql',
         ], $names);
     }
 
@@ -34,9 +35,7 @@ final class MigrationsTest extends DatabaseTestCase
         $db = self::db();
         $user = UuidV7::generate();
         $move = UuidV7::generate();
-        $sql = file_get_contents(self::migrations() . '/0006_cart_moves.sql');
-        self::assertIsString($sql);
-        $statements = Migrator::statements($sql);
+        $statements = self::statementsOf('0006_cart_moves.sql');
 
         try {
             // The carts table goes back to what 0005 made.
@@ -58,6 +57,15 @@ final class MigrationsTest extends DatabaseTestCase
                 $db->exec($statements[0]);
             }
         }
+    }
+
+    public function testTheAboutMigrationKeepsATextTheAdminChanged(): void
+    {
+        $db = self::db();
+        $db->exec("UPDATE about_text SET text = 'My own words.'");
+        array_map($db->exec(...), self::statementsOf('0007_about_text.sql'));
+
+        self::assertSame(['My own words.'], self::column('SELECT text FROM about_text'));
     }
 
     public function testAFailedMigrationStopsAndNamesItsFile(): void

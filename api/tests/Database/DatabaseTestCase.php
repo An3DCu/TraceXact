@@ -55,19 +55,30 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /**
-     * This method returns the INSERT statements of migration 0004.
+     * This method returns the INSERT statements of migration 0004. The statement of migration 0007
+     * follows them.
      *
      * @return list<string>
      */
     private static function seed(): array
     {
-        $sql = file_get_contents(self::migrations() . '/0004_shop_content.sql');
+        $inserts = array_filter(
+            self::statementsOf('0004_shop_content.sql'),
+            static fn(string $statement): bool => str_starts_with($statement, 'INSERT'),
+        );
+
+        return [...array_values($inserts), ...self::statementsOf('0007_about_text.sql')];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected static function statementsOf(string $migration): array
+    {
+        $sql = file_get_contents(self::migrations() . "/{$migration}");
         self::assertIsString($sql);
 
-        return array_values(array_filter(
-            Migrator::statements($sql),
-            static fn(string $statement): bool => str_starts_with($statement, 'INSERT'),
-        ));
+        return Migrator::statements($sql);
     }
 
     protected static function migrations(): string

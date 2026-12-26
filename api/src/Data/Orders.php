@@ -91,16 +91,17 @@ final readonly class Orders
 
     /**
      * This method turns the account's pending orders expired when their mock session has run out.
-     * Stripe tells the shop about its own sessions.
+     * Stripe tells the shop about its own sessions. No transaction is open around this call. A
+     * deadlock runs the update again.
      *
      * @param string $userId It holds 16 bytes.
      */
     public function expireRunOut(string $userId, DateTimeImmutable $now): void
     {
-        $this->db->pdo()->prepare(
+        Deadlocks::retry(fn(): bool => $this->db->pdo()->prepare(
             "UPDATE orders SET status = 'expired'"
             . " WHERE user_id = ? AND status = 'pending' AND provider = 'mock' AND expires_at < ?",
-        )->execute([$userId, Times::toSql($now)]);
+        )->execute([$userId, Times::toSql($now)]));
     }
 
     /**

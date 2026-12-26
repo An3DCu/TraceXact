@@ -57,7 +57,13 @@ final class ShopRoutesTest extends RouteTestCase
         $answer = $this->send('GET', '/api/about');
 
         self::assertSame(200, $answer->status);
-        self::assertSame(['text' => 'TraceXact engraves wood, glass and metal to order. Each piece takes a line of your own. Ordering, quotes for your own design and order tracking come in later versions. The shop and its staff are made up. This site is a portfolio project.'], $answer->json());
+        self::assertSame(
+            ['text' => 'TraceXact engraves wood, glass and metal to order. Each piece takes a line of your own.'
+                . ' You can buy one through a test checkout. No money moves. Quotes for your own design and order'
+                . ' tracking come in later versions. The shop and its staff are made up. This site is a portfolio'
+                . ' project.'],
+            $answer->json(),
+        );
     }
 
     /**
