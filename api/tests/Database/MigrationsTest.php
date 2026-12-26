@@ -6,6 +6,7 @@ namespace TraceXact\Tests\Database;
 
 use TraceXact\Data\MigrationFailed;
 use TraceXact\Data\Migrator;
+use TraceXact\Ids\UuidV7;
 
 final class MigrationsTest extends DatabaseTestCase
 {
@@ -19,12 +20,44 @@ final class MigrationsTest extends DatabaseTestCase
             '0003_rate_limits.sql',
             '0004_shop_content.sql',
             '0005_shop.sql',
+            '0006_cart_moves.sql',
         ], $names);
     }
 
     public function testASecondRunAppliesNothing(): void
     {
         self::assertSame([], (new Migrator(self::db(), self::migrations()))->migrate());
+    }
+
+    public function testTheMovesMigrationKeepsAKeyStoredBeforeIt(): void
+    {
+        $db = self::db();
+        $user = UuidV7::generate();
+        $move = UuidV7::generate();
+        $sql = file_get_contents(self::migrations() . '/0006_cart_moves.sql');
+        self::assertIsString($sql);
+        $statements = Migrator::statements($sql);
+
+        try {
+            // The carts table goes back to what 0005 made.
+            $db->exec('DROP TABLE cart_moves');
+            $db->exec('ALTER TABLE carts ADD COLUMN last_move BINARY(16) NULL');
+            $db->prepare('INSERT INTO users (id, email, name, password_hash) VALUES (?, ?, ?, ?)')
+                ->execute([$user, 'casey@example.test', 'Casey Demo', 'not a hash']);
+            $db->prepare('INSERT INTO carts (id, user_id, last_move) VALUES (?, ?, ?)')
+                ->execute([UuidV7::generate(), $user, $move]);
+            array_map($db->exec(...), $statements);
+
+            self::assertSame([$move], self::column('SELECT move_id FROM cart_moves'));
+            self::assertNotContains('last_move', self::column('SHOW COLUMNS FROM carts'));
+        } finally {
+            // A failure halfway leaves the old column. The next tests need the new tables.
+            if (in_array('last_move', self::column('SHOW COLUMNS FROM carts'), true)) {
+                $db->exec('DROP TABLE IF EXISTS cart_moves');
+                $db->exec('ALTER TABLE carts DROP COLUMN last_move');
+                $db->exec($statements[0]);
+            }
+        }
     }
 
     public function testAFailedMigrationStopsAndNamesItsFile(): void

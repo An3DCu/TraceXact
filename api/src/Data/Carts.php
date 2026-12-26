@@ -11,8 +11,8 @@ use TraceXact\Services\CartLine;
 use TraceXact\Services\UnknownItem;
 
 /**
- * This class reads and writes the carts and cart_lines tables. Every query names the account,
- * its locked cart or a line of that cart.
+ * This class reads and writes the carts, cart_lines and cart_moves tables. Every query names the
+ * account, its locked cart or a line of that cart.
  */
 final readonly class Carts
 {
@@ -46,11 +46,11 @@ final readonly class Carts
     /**
      * @param string $cartId It holds 16 bytes.
      * @param string $key It holds 16 bytes.
-     * @return bool It says whether the last move into the cart had this key.
+     * @return bool It says whether a move with this key is in the cart already.
      */
-    public function movedLast(string $cartId, string $key): bool
+    public function hasMove(string $cartId, string $key): bool
     {
-        $statement = $this->db->pdo()->prepare('SELECT id FROM carts WHERE id = ? AND last_move = ?');
+        $statement = $this->db->pdo()->prepare('SELECT move_id FROM cart_moves WHERE cart_id = ? AND move_id = ?');
         $statement->execute([$cartId, $key]);
 
         return $statement->fetch() !== false;
@@ -62,7 +62,8 @@ final readonly class Carts
      */
     public function keepMove(string $cartId, string $key): void
     {
-        $this->db->pdo()->prepare('UPDATE carts SET last_move = ? WHERE id = ?')->execute([$key, $cartId]);
+        $this->db->pdo()->prepare('INSERT INTO cart_moves (cart_id, move_id) VALUES (?, ?)')
+            ->execute([$cartId, $key]);
     }
 
     /**

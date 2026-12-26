@@ -80,7 +80,7 @@ final readonly class Cart
     public function move(string $userId, GuestMove $move): void
     {
         $this->change($userId, function (string $cartId) use ($move): void {
-            if ($this->carts->movedLast($cartId, $move->key)) {
+            if ($this->carts->hasMove($cartId, $move->key)) {
                 return;
             }
 

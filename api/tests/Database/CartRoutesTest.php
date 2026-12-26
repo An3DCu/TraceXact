@@ -294,6 +294,18 @@ final class CartRoutesTest extends RouteTestCase
         self::assertSame([['Happy 30', 4]], self::textsAndQuantities($this->merge($lines)));
     }
 
+    public function testAnotherDevicesMoveDoesntMakeALateRetryCountTwice(): void
+    {
+        $laptop = [[self::COASTER, 'Happy 30', 2]];
+        $this->merge($laptop, self::MOVE);
+        $this->merge([[self::PLAQUE, 'Room 4', 1]]);
+
+        $again = $this->merge($laptop, self::MOVE);
+
+        self::assertSame(200, $again->status);
+        self::assertSame([['Happy 30', 2], ['Room 4', 1]], self::textsAndQuantities($again));
+    }
+
     public function testARefusedMoveCanUseItsKeyAgain(): void
     {
         $this->fill(20);
