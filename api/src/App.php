@@ -14,6 +14,7 @@ use Throwable;
 use TraceXact\Services\Accounts;
 use TraceXact\Services\Cart;
 use TraceXact\Services\Checkout;
+use TraceXact\Services\CustomerOrders;
 use TraceXact\Services\MockPayments;
 use TraceXact\Services\PaymentEvents;
 use TraceXact\Config\ConfigError;
@@ -42,6 +43,7 @@ use TraceXact\Routes\AdminContentRoutes;
 use TraceXact\Routes\AuthRoutes;
 use TraceXact\Routes\CartRoutes;
 use TraceXact\Routes\HealthRoutes;
+use TraceXact\Routes\OrderRoutes;
 use TraceXact\Routes\PaymentRoutes;
 use TraceXact\Routes\ShopRoutes;
 use TraceXact\Security\AccessTokens;
@@ -108,6 +110,7 @@ final readonly class App
             $settings->secret,
             $clock,
             $sweepNow ?? RateLimiter::sometimes(),
+            $settings->rateLimits,
         );
         $signedIn = new SignedIn();
         $origin = new SameOrigin($settings->appOrigin);
@@ -153,6 +156,8 @@ final readonly class App
             $signedIn,
             $origin,
         ))->register();
+        (new OrderRoutes($app, new CustomerOrders($orders, $provider, $clock), $limiter, $signedIn))
+            ->register();
         (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);

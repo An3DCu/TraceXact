@@ -104,6 +104,7 @@ test("every page sits under the error line", () => {
     "cart",
     "checkout",
     "thanks",
+    "orders",
     "sign-in",
     "register",
     "account",

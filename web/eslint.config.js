@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", "test-results"]),
   {
     files: ["**/*.{ts,tsx,js}"],
     extends: [
@@ -16,9 +16,13 @@ export default defineConfig(
     ],
     languageOptions: {
       parserOptions: {
-        // tsconfig.json covers the app and its tests. vite.config.ts runs in Node.
+        // tsconfig.json covers the app and its tests. The files named here run in Node.
         projectService: {
-          allowDefaultProject: ["vite.config.ts"],
+          allowDefaultProject: [
+            "vite.config.ts",
+            "playwright.config.ts",
+            "e2e/*.ts",
+          ],
           defaultProject: "tsconfig.node.json",
         },
         tsconfigRootDir: import.meta.dirname,

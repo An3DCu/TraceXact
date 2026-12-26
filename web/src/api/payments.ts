@@ -78,3 +78,13 @@ export function useMockButton(id: string) {
     },
   });
 }
+
+/**
+ * This function gives the path of a payment page of this app. The mock's page is one. Null means
+ * the page has an address of its own.
+ */
+export function pathHere(url: string): string | null {
+  const page = new URL(url);
+
+  return page.origin === window.location.origin ? page.pathname : null;
+}

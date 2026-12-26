@@ -34,6 +34,7 @@ final class LimitTest extends TestCase
             'about-minute' => [120, 60],
             'admin-write-minute' => [60, 60],
             'checkout-hour' => [20, 3_600],
+            'orders-minute' => [60, 60],
             'webhook-minute' => [60, 60],
         ], $table);
     }

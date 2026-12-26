@@ -47,7 +47,12 @@ final readonly class MockProvider implements PaymentProvider
         $this->sessions->insert($id, $order->id, $order->expiresAt);
         $text = UuidV7::toText($id);
 
-        return new PaymentPage($text, "{$this->appOrigin}/pay/{$text}");
+        return new PaymentPage($text, $this->pageOf($text));
+    }
+
+    public function pageOf(string $sessionId): string
+    {
+        return "{$this->appOrigin}/pay/{$sessionId}";
     }
 
     /**

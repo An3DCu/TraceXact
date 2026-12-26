@@ -83,3 +83,39 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  # This job runs the browser tests in Chromium. The shop runs on the stack from compose.e2e.yaml.
+  browser:
+    name: Browser flow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The secrets are new in each run. They open nothing outside this job.
+      - name: Make the settings
+        working-directory: .
+        run: |
+          {
+            echo "API_UID=$(id -u)"
+            for name in DB_PASSWORD DB_ROOT_PASSWORD TOKEN_SECRET MOCK_WEBHOOK_SECRET; do
+              echo "$name=$(openssl rand -base64 32)"
+            done
+          } > .env
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: web/.nvmrc
+      - name: Start the shop
+        run: npm run e2e:up
+      - name: Install
+        run: npm ci --no-fund
+      - name: Install Chromium
+        run: npx playwright install chromium --only-shell --with-deps
+      - name: Browser tests
+        run: npm run e2e
+      - name: Show the API's log
+        if: failure()
+        working-directory: .
+        run: docker compose -f compose.yaml -f compose.e2e.yaml logs api

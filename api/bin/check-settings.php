@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // This script stops the container before PHP-FPM starts when a secret, the
-// shop's address or the payment provider is wrong.
+// shop's address, the payment provider or the rate limits' switch is wrong.
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -16,6 +16,7 @@ try {
     SigningSecret::fromEnvironment();
     Settings::appOriginFromEnvironment();
     PaymentSettings::fromEnvironment();
+    Settings::rateLimitsFromEnvironment();
 } catch (ConfigError $e) {
     fwrite(STDERR, $e->getMessage() . " The API won't start.\n");
     exit(1);

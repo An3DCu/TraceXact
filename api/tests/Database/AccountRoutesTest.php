@@ -71,7 +71,7 @@ final class AccountRoutesTest extends RouteTestCase
     {
         $token = self::accessToken($this->register());
 
-        $answer = $this->send('GET', '/api/orders', ['Authorization' => "Bearer {$token}"]);
+        $answer = $this->send('GET', '/api/nothing', ['Authorization' => "Bearer {$token}"]);
 
         self::assertSame(404, $answer->status);
         self::assertSame(

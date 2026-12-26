@@ -209,13 +209,22 @@ final class RateLimiterTest extends DatabaseTestCase
         return [[Limit::LogInMinute, $address], [Limit::LogInHour, $address], [Limit::LogInEmail, $email]];
     }
 
+    public function testALimiterThatIsOffCountsNothing(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            self::assertSame(0, $this->limiter(false)->take(self::register('192.0.2.9')));
+        }
+
+        self::assertSame(0, self::rowCount('rate_limits'));
+    }
+
     private function insertRow(string $name, string $start): void
     {
         self::db()->prepare('INSERT INTO rate_limits (bucket, window_start, tries) VALUES (?, ?, 1)')
             ->execute([hash('sha256', $name, true), $start]);
     }
 
-    private function limiter(): RateLimiter
+    private function limiter(bool $isOn = true): RateLimiter
     {
         $db = new Connection(static fn(): PDO => self::db());
 
@@ -225,6 +234,7 @@ final class RateLimiterTest extends DatabaseTestCase
             SigningSecret::fromBase64(Http::TEST_SECRET),
             $this->clock,
             fn(): bool => $this->sweep,
+            $isOn,
         );
     }
 }

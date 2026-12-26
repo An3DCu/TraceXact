@@ -45,6 +45,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
+    // CI runs in UTC. A page that showed UTC in place of the visitor's zone would pass there.
+    env: { TZ: "Asia/Tokyo" },
     provide: repoFiles(),
   },
 });

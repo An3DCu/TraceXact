@@ -13,6 +13,9 @@
     "format": "prettier --write .",
     "types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
+    "e2e:up": "docker compose -p tracexact-e2e -f ../compose.yaml -f ../compose.e2e.yaml up -d --build --wait",
+    "e2e": "playwright test",
+    "e2e:down": "docker compose -p tracexact-e2e -f ../compose.yaml -f ../compose.e2e.yaml down -v --rmi local",
     "check": "npm run lint && npm run types && npm run test"
   },
   "dependencies": {
@@ -23,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.13",

@@ -9,6 +9,7 @@ import { HomePage } from "./pages/home/HomePage";
 import { ItemPage } from "./pages/item/ItemPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { PageError } from "./pages/page-error/PageError";
+import { OrdersPage } from "./pages/orders/OrdersPage";
 import { PayPage } from "./pages/pay/PayPage";
 import { PortfolioPage } from "./pages/portfolio/PortfolioPage";
 import { RegisterPage } from "./pages/register/RegisterPage";
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
           { path: "cart", element: <CartPage /> },
           { path: "checkout", element: <CheckoutPage /> },
           { path: "thanks", element: <ThanksPage /> },
+          { path: "orders", element: <OrdersPage /> },
           { path: "sign-in", element: <SignInPage /> },
           { path: "register", element: <RegisterPage /> },
           { path: "account", element: <AccountPage /> },

@@ -7,6 +7,7 @@ import {
 } from "../../api/payments";
 import { ApiError, UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
+import { Amounts } from "../../components/Amounts";
 import { Field } from "../../components/form/Field";
 import { FormLine } from "../../components/form/FormLine";
 import formStyles from "../../components/form/Form.module.css";
@@ -101,17 +102,13 @@ function PayForm({ payment }: { payment: MockPayment }) {
   return (
     <>
       <p>This is a test page. No money moves.</p>
-      <dl className={styles.amounts}>
-        {payment.lines.map((line, place) => (
-          <Amount
-            key={place}
-            what={`${line.name} "${line.text}" x${String(line.quantity)}`}
-            cents={line.price_cents * line.quantity}
-          />
-        ))}
-        <Amount what="Delivery" cents={payment.delivery_cents} />
-        <Amount what="Total" cents={payment.total_cents} />
-      </dl>
+      <div className={styles.order}>
+        <Amounts
+          lines={payment.lines}
+          deliveryCents={payment.delivery_cents}
+          totalCents={payment.total_cents}
+        />
+      </div>
       <form
         noValidate
         onSubmit={(event) => {
@@ -155,15 +152,6 @@ function PayForm({ payment }: { payment: MockPayment }) {
           </button>
         </div>
       </form>
-    </>
-  );
-}
-
-function Amount({ what, cents }: { what: string; cents: number }) {
-  return (
-    <>
-      <dt>{what}</dt>
-      <dd>{formatPrice(cents)}</dd>
     </>
   );
 }

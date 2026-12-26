@@ -105,6 +105,14 @@ final readonly class StripeProvider implements PaymentProvider
         return new PaymentPage($session->id, $session->url);
     }
 
+    /**
+     * The shop doesn't store the address of Stripe's page.
+     */
+    public function pageOf(string $sessionId): ?string
+    {
+        return null;
+    }
+
     public function close(string $sessionId): void
     {
         try {

@@ -24,8 +24,9 @@ enum Limit: string
     case About = 'about-minute';
     // An admin account's writes share this one. It counts per account.
     case AdminWrite = 'admin-write-minute';
-    // This one counts per account too.
+    // These two count per account too. Both order routes share the second.
     case Checkout = 'checkout-hour';
+    case Orders = 'orders-minute';
     case Webhook = 'webhook-minute';
 
     public function tries(): int
@@ -39,7 +40,7 @@ enum Limit: string
             self::Refresh => 10,
             self::Health => 60,
             self::Catalog, self::Portfolio, self::Team, self::About => 120,
-            self::AdminWrite, self::Webhook => 60,
+            self::AdminWrite, self::Webhook, self::Orders => 60,
             self::Checkout => 20,
         };
     }
@@ -50,7 +51,8 @@ enum Limit: string
             self::RegisterHour, self::LogInHour, self::Checkout => 3_600,
             self::RegisterDay => 86_400,
             self::LogInMinute, self::Refresh, self::Health,
-            self::Catalog, self::Portfolio, self::Team, self::About, self::AdminWrite, self::Webhook => 60,
+            self::Catalog, self::Portfolio, self::Team, self::About,
+            self::AdminWrite, self::Webhook, self::Orders => 60,
             self::LogInEmail => 900,
         };
     }

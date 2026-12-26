@@ -34,14 +34,17 @@ export function wasDeclined(state: unknown): boolean {
   );
 }
 
+/** This is what the orders page carries to sign-in. */
+export const fromOrders = { from: "orders" };
+
 /** This is what the test payment page carries to sign-in. */
 export function fromPayment(id: string) {
   return { from: "payment", id };
 }
 
 /**
- * This function gives the page that follows sign-in or register. A customer who came from the cart
- * or from a payment goes back to it.
+ * This function gives the page that follows sign-in or register. A customer who came from the cart,
+ * the orders or a payment goes back to it.
  */
 export function afterSignIn(state: unknown): string {
   if (typeof state !== "object" || state === null) {
@@ -52,6 +55,10 @@ export function afterSignIn(state: unknown): string {
 
   if (from === "payment" && typeof id === "string") {
     return `/pay/${encodeURIComponent(id)}`;
+  }
+
+  if (from === fromOrders.from) {
+    return "/orders";
   }
 
   return from === fromCart.from ? "/cart" : "/account";

@@ -50,6 +50,23 @@ final class CheckSettingsTest extends TestCase
         );
     }
 
+    public function testTheRateLimitsStayOnForTheShopsDatabase(): void
+    {
+        $line = "RATE_LIMITS=off only works with DB_NAME=tracexact_test. The API won't start.\n";
+        $check = static fn(string $value, string $database): array => self::check(
+            Http::TEST_SECRET,
+            'http://localhost:8080',
+            ['RATE_LIMITS' => $value, 'DB_NAME' => $database],
+        );
+
+        self::assertSame([1, $line], $check('off', 'tracexact'));
+        self::assertSame([1, $line], $check('off', ''));
+        self::assertSame([0, ''], $check('off', 'tracexact_test'));
+        self::assertSame([0, ''], $check('on', 'tracexact'));
+        self::assertSame([0, ''], $check('', 'tracexact'));
+        self::assertSame([1, "RATE_LIMITS must be on or off. The API won't start.\n"], $check('0', 'tracexact_test'));
+    }
+
     /**
      * @param array<string, string> $more
      * @return array{int, string} It holds the exit code and what the script wrote to stderr.

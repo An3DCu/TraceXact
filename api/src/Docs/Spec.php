@@ -22,6 +22,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Shop')]
 #[OA\Tag(name: 'Cart')]
 #[OA\Tag(name: 'Payments')]
+#[OA\Tag(name: 'Orders')]
 #[OA\Tag(name: 'Admin')]
 #[OA\SecurityScheme(securityScheme: 'accessToken', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
 #[OA\Schema(
@@ -654,6 +655,67 @@ use OpenApi\Attributes as OA;
         ),
     ],
     type: 'object',
+)]
+#[OA\Schema(
+    schema: 'Order',
+    required: ['id', 'status', 'created_at', 'lines', 'delivery_cents', 'total_cents', 'payment_url'],
+    properties: [
+        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+        new OA\Property(property: 'status', type: 'string', enum: ['pending', 'paid', 'failed', 'expired']),
+        new OA\Property(
+            property: 'created_at',
+            description: 'This is when you checked out.',
+            type: 'string',
+            format: 'date-time',
+        ),
+        new OA\Property(
+            property: 'lines',
+            type: 'array',
+            items: new OA\Items(
+                required: ['name', 'text', 'quantity', 'price_cents'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string'),
+                    new OA\Property(property: 'text', type: 'string'),
+                    new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
+                    new OA\Property(property: 'price_cents', type: 'integer'),
+                ],
+                type: 'object',
+            ),
+        ),
+        new OA\Property(property: 'delivery_cents', type: 'integer'),
+        new OA\Property(property: 'total_cents', type: 'integer'),
+        new OA\Property(
+            property: 'payment_url',
+            description: 'A pending test order can be paid here. It is null for any other order.',
+            type: ['string', 'null'],
+            format: 'uri',
+        ),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'OrderList',
+    required: ['items'],
+    properties: [
+        new OA\Property(
+            property: 'items',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/Order'),
+            maxItems: 50,
+        ),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'OrderWithAddress',
+    allOf: [
+        new OA\Schema(ref: '#/components/schemas/Order'),
+        new OA\Schema(
+            required: ['address'],
+            properties: [new OA\Property(property: 'address', ref: '#/components/schemas/Address')],
+            type: 'object',
+        ),
+    ],
 )]
 #[OA\Schema(
     schema: 'PaymentResult',

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate } from "react-router";
 import { useCart } from "../../api/cart";
-import { checkOut } from "../../api/payments";
+import { checkOut, pathHere } from "../../api/payments";
 import { UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { Field } from "../../components/form/Field";
@@ -25,13 +25,12 @@ export function CheckoutPage() {
     mutationFn: checkOut,
     gcTime: 0,
     onSuccess: async (url) => {
-      const page = new URL(url);
+      const path = pathHere(url);
 
-      // The mock's page is a page of this app. Any other provider has its own address.
-      if (page.origin === window.location.origin) {
-        await navigate(page.pathname);
-      } else {
+      if (path === null) {
         leave(url);
+      } else {
+        await navigate(path);
       }
     },
   });
