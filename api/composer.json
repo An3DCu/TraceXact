@@ -9,6 +9,7 @@
         "ext-pdo_mysql": "*",
         "firebase/php-jwt": "7.2.2",
         "flightphp/core": "3.19.5",
+        "stripe/stripe-php": "23.1.0",
         "symfony/polyfill-intl-normalizer": "1.43.0"
     },
     "require-dev": {
@@ -29,7 +30,7 @@
     },
     "scripts": {
         "lint": "php-cs-fixer check --diff",
-        "analyse": "phpstan analyse --no-progress",
+        "analyse": "phpstan analyse --no-progress --memory-limit=512M",
         "test": "phpunit",
         "migrate": "php bin/migrate.php",
         "spec": "php bin/spec.php",

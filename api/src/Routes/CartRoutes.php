@@ -77,6 +77,7 @@ final readonly class CartRoutes
         path: '/api/cart/lines',
         operationId: 'addCartLine',
         summary: 'This adds a line to your cart.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -118,6 +119,7 @@ final readonly class CartRoutes
         path: '/api/cart/lines/{id}',
         operationId: 'changeCartLine',
         summary: "This changes a line's quantity.",
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -158,6 +160,7 @@ final readonly class CartRoutes
         path: '/api/cart/lines/{id}',
         operationId: 'removeCartLine',
         summary: 'This takes a line out of your cart.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         tags: ['Cart'],
         parameters: [
@@ -191,6 +194,7 @@ final readonly class CartRoutes
         path: '/api/cart/merge',
         operationId: 'mergeGuestCart',
         summary: "This moves a guest's lines into your cart.",
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,

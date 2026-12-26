@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Services;
+
+use DateInterval;
+use TraceXact\Data\Carts;
+use TraceXact\Data\Connection;
+use TraceXact\Data\Deadlocks;
+use TraceXact\Data\Orders;
+use TraceXact\Ids\UuidV7;
+use TraceXact\Payments\PaymentPage;
+use TraceXact\Payments\PaymentPageClosed;
+use TraceXact\Payments\PaymentProvider;
+use TraceXact\Time\Clock;
+
+/**
+ * This class turns a cart into a pending order and opens its payment page.
+ *
+ * An account has one pending order at most. The provider is never asked while a transaction is
+ * open.
+ */
+final readonly class Checkout
+{
+    public function __construct(
+        private Connection $db,
+        private Cart $cart,
+        private Carts $carts,
+        private Orders $orders,
+        private PaymentProvider $provider,
+        private Clock $clock,
+    ) {}
+
+    /**
+     * The cart stays as it is. The ordered lines leave it when the order is paid.
+     *
+     * @param string $userId It holds 16 bytes.
+     * @return array{Order, PaymentPage}
+     *
+     * @throws EmptyCart
+     * @throws PaymentPageClosed
+     * @throws PaymentOver The account started another checkout in the meantime.
+     */
+    public function start(string $userId, Address $address): array
+    {
+        [$order, $oldSessions] = Deadlocks::retry(fn(): array => $this->db->transaction(
+            fn(): array => $this->place($userId, $address),
+        ));
+
+        foreach ($oldSessions as $session) {
+            $this->provider->close($session);
+        }
+
+        try {
+            $page = $this->provider->open($order);
+        } catch (PaymentPageClosed $e) {
+            $this->orders->setStatus($order->id, OrderStatus::Expired);
+
+            throw $e;
+        }
+
+        if (!$this->orders->setSession($order->id, $page->sessionId)) {
+            $this->provider->close($page->sessionId);
+
+            throw new PaymentOver('Another checkout took this one\'s place.');
+        }
+
+        return [$order, $page];
+    }
+
+    /**
+     * @param string $userId It holds 16 bytes.
+     * @return array{Order, list<string>} It holds the new order and the sessions to close.
+     */
+    private function place(string $userId, Address $address): array
+    {
+        $this->carts->lock($userId);
+        $cart = $this->cart->read($userId);
+
+        if ($cart['lines'] === []) {
+            throw new EmptyCart('The cart has no line.');
+        }
+
+        $order = new Order(
+            UuidV7::generate(),
+            $userId,
+            OrderStatus::Pending,
+            array_map(static fn(array $line): array => [
+                'item_id' => UuidV7::fromText($line['item']['id']),
+                'name' => $line['item']['name'],
+                'text' => $line['text'],
+                'quantity' => $line['quantity'],
+                'price_cents' => $line['item']['price_cents'],
+            ], $cart['lines']),
+            $cart['delivery_cents'],
+            $cart['total_cents'],
+            $this->clock->now()->add(new DateInterval("PT{$this->provider->lifetime()}S")),
+        );
+        $oldSessions = $this->orders->expirePending($userId, $this->provider->name());
+        $this->orders->insert($order, $address, $this->provider->name());
+
+        return [$order, $oldSessions];
+    }
+}

@@ -68,6 +68,11 @@ final class SpecTest extends TestCase
             '/api/cart/lines',
             '/api/cart/lines/{id}',
             '/api/cart/merge',
+            '/api/checkout',
+            '/api/payments/mock/{id}',
+            '/api/payments/mock/{id}/pay',
+            '/api/payments/mock/{id}/decline',
+            '/api/payments/webhook',
             '/api/admin/catalog/{id}',
             '/api/admin/portfolio',
             '/api/admin/portfolio/{id}',
@@ -101,6 +106,9 @@ final class SpecTest extends TestCase
             ...array_values(Problem::TITLES),
             Problem::WRONG_LOG_IN,
             Problem::NOT_FROM_SHOP,
+            Problem::PAYMENT_OVER,
+            Problem::NO_PAYMENT_PAGE,
+            Problem::BAD_SIGNATURE,
             ContentRules::POSITION_TAKEN,
         ];
         $components = self::spec()['components'] ?? [];

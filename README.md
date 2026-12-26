@@ -2,7 +2,7 @@
 
 A web shop for a made-up laser engraving studio. You buy ready-made pieces or send your own design for a quote. Every order shows where it is until it reaches you.
 
-This is version 0.3 in progress. The API has accounts, three roles, rate limits, the shop's content and a cart for each account. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account. Anyone can fill a cart.
+This is version 0.3 in progress. The API has accounts, three roles, rate limits, the shop's content, a cart for each account and checkout. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account. Anyone can fill a cart. A test provider takes the payment. No money moves.
 
 ## Run it
 
@@ -14,7 +14,7 @@ cd TraceXact
 Copy-Item .env.example .env
 ```
 
-Fill in the three empty values in `.env`. Its comments give a command that makes `TOKEN_SECRET`. On macOS or Linux, use `cp .env.example .env` in place of `Copy-Item`. On Linux, also set API_UID in .env to the number `id -u` prints.
+Fill in the four empty values in `.env`. Its comments give a command that makes `TOKEN_SECRET` and `MOCK_WEBHOOK_SECRET`. On macOS or Linux, use `cp .env.example .env` in place of `Copy-Item`. On Linux, also set API_UID in .env to the number `id -u` prints.
 
 ```powershell
 docker compose up -d --wait
@@ -60,6 +60,8 @@ npm run check
 ## API
 
 The routes are described in [docs/openapi.yaml](docs/openapi.yaml).
+
+The payment providers are described in [api/src/Payments/README.md](api/src/Payments/README.md).
 
 ## License
 

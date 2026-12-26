@@ -9,15 +9,23 @@ use flight\Engine;
 use flight\net\Request;
 use flight\net\Route;
 use PDO;
+use Stripe\HttpClient\ClientInterface;
 use Throwable;
 use TraceXact\Services\Accounts;
 use TraceXact\Services\Cart;
+use TraceXact\Services\Checkout;
+use TraceXact\Services\MockPayments;
+use TraceXact\Services\PaymentEvents;
 use TraceXact\Config\ConfigError;
+use TraceXact\Config\PaymentSettings;
 use TraceXact\Config\Settings;
 use TraceXact\Data\About;
 use TraceXact\Data\Carts;
 use TraceXact\Data\Catalog;
 use TraceXact\Data\Connection;
+use TraceXact\Data\HandledEvents;
+use TraceXact\Data\MockSessions;
+use TraceXact\Data\Orders;
 use TraceXact\Data\PositionedRecords;
 use TraceXact\Data\Database;
 use TraceXact\Data\RateLimitBuckets;
@@ -26,11 +34,15 @@ use TraceXact\Data\Users;
 use TraceXact\Http\Cookies;
 use TraceXact\Http\Errors;
 use TraceXact\Http\Problem;
+use TraceXact\Payments\MockProvider;
+use TraceXact\Payments\MockSignature;
+use TraceXact\Payments\StripeProvider;
 use TraceXact\Routes\AccountRoutes;
 use TraceXact\Routes\AdminContentRoutes;
 use TraceXact\Routes\AuthRoutes;
 use TraceXact\Routes\CartRoutes;
 use TraceXact\Routes\HealthRoutes;
+use TraceXact\Routes\PaymentRoutes;
 use TraceXact\Routes\ShopRoutes;
 use TraceXact\Security\AccessTokens;
 use TraceXact\Security\AdminWrites;
@@ -57,12 +69,14 @@ final readonly class App
     /**
      * @param ?Closure(): PDO $connect It opens the database. Tests pass their own.
      * @param ?Closure(): bool $sweepNow It says whether a try also deletes old rate limit rows.
+     * @param ?ClientInterface $stripeHttp It sends the requests to Stripe. Tests pass their own.
      */
     public static function create(
         Settings $settings,
         ?Closure $connect = null,
         ?Clock $clock = null,
         ?Closure $sweepNow = null,
+        ?ClientInterface $stripeHttp = null,
     ): self {
         $app = new Engine();
 
@@ -116,7 +130,29 @@ final readonly class App
         $adminWrites = new AdminWrites($origin, $signedIn, $limiter);
         (new AccountRoutes($app, $accounts, $signedIn, $adminWrites))->register();
         (new ShopRoutes($app, $catalog, $portfolio, $team, $about, $limiter))->register();
-        (new CartRoutes($app, new Cart($db, new Carts($db)), $signedIn, $origin))->register();
+        $carts = new Carts($db);
+        $cart = new Cart($db, $carts);
+        (new CartRoutes($app, $cart, $signedIn, $origin))->register();
+        $orders = new Orders($db);
+        $mock = $settings->payments->provider === PaymentSettings::MOCK
+            ? new MockProvider(
+                new MockSessions($db),
+                new MockSignature($settings->payments->webhookSecret, $clock),
+                $settings->appOrigin,
+            )
+            : null;
+        $provider = $mock ?? new StripeProvider($settings->payments, $settings->appOrigin, $stripeHttp);
+        $events = new PaymentEvents($db, $carts, $orders, new HandledEvents($db), $provider, $clock);
+        (new PaymentRoutes(
+            $app,
+            new Checkout($db, $cart, $carts, $orders, $provider, $clock),
+            $events,
+            $provider,
+            $mock === null ? null : new MockPayments($mock, $orders, $events, $clock),
+            $limiter,
+            $signedIn,
+            $origin,
+        ))->register();
         (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);

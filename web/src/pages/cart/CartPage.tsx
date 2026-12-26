@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import {
   useCart,
   useGuestLinesWait,
@@ -8,7 +8,8 @@ import {
 } from "../../api/cart";
 import { useSession } from "../../api/session";
 import { FormLine } from "../../components/form/FormLine";
-import { fromCart } from "../../components/form/forms";
+import formStyles from "../../components/form/Form.module.css";
+import { fromCart, wasDeclined } from "../../components/form/forms";
 import { QuantityList } from "../../components/form/QuantityList";
 import { usePageTitle } from "../../components/pageTitle";
 import { Waiting } from "../../components/Waiting";
@@ -18,6 +19,7 @@ import styles from "./CartPage.module.css";
 export function CartPage() {
   usePageTitle("Your cart");
   const session = useSession();
+  const isDeclined = wasDeclined(useLocation().state);
   const { cart, error } = useCart();
   const guestLinesWait = useGuestLinesWait();
   const setQuantity = useSetQuantity();
@@ -46,6 +48,9 @@ export function CartPage() {
   return (
     <>
       <h1>Your cart</h1>
+      {isDeclined ? (
+        <p>The payment was declined. Your cart is still here.</p>
+      ) : null}
       {guestLinesWait ? (
         <p>
           The lines you picked before you signed in don&apos;t fit in your cart
@@ -78,7 +83,11 @@ export function CartPage() {
         </dl>
       </div>
       <FormLine error={setQuantity.error ?? remove.error} />
-      {session === "signedIn" ? null : (
+      {session === "signedIn" ? (
+        <Link to="/checkout" className={formStyles.button}>
+          Continue to delivery
+        </Link>
+      ) : (
         <p>
           <Link to="/sign-in" state={fromCart}>
             Sign in

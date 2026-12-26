@@ -36,6 +36,18 @@ final class Problem
     /** Log in answers this for a wrong password and for an unknown email alike. */
     public const WRONG_LOG_IN = 'Wrong email or password.';
 
+    /** Checkout answers this with a 400 for a cart without a line. */
+    public const CART_EMPTY = 'Your cart is empty.';
+
+    /** Checkout answers this with a 503 when the provider opens no page. */
+    public const NO_PAYMENT_PAGE = "The payment page can't be opened. Try again in a moment.";
+
+    /** A payment that can't go through any more gets a 409 with this. */
+    public const PAYMENT_OVER = 'This payment is over.';
+
+    /** The webhook answers this with a 400. */
+    public const BAD_SIGNATURE = "The signature doesn't match.";
+
     /** This is the title for a 403 when the Origin or the CSRF token is wrong. */
     public const NOT_FROM_SHOP = "This request didn't come from the shop.";
 

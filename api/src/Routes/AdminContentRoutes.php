@@ -58,6 +58,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/catalog/{id}',
         operationId: 'changeCatalogItem',
         summary: 'This changes one catalog item.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -94,6 +95,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/portfolio',
         operationId: 'addPortfolioPiece',
         summary: 'This adds a portfolio piece.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -125,6 +127,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/portfolio/{id}',
         operationId: 'changePortfolioPiece',
         summary: 'This changes one portfolio piece.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -158,6 +161,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/portfolio/{id}',
         operationId: 'removePortfolioPiece',
         summary: 'This removes one portfolio piece.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         tags: ['Admin'],
         parameters: [new OA\PathParameter(name: 'id', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
@@ -180,6 +184,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/team',
         operationId: 'addStaffMember',
         summary: 'This adds a staff member.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -211,6 +216,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/team/{id}',
         operationId: 'changeStaffMember',
         summary: 'This changes one staff member.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -244,6 +250,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/team/{id}',
         operationId: 'removeStaffMember',
         summary: 'This removes one staff member.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         tags: ['Admin'],
         parameters: [new OA\PathParameter(name: 'id', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
@@ -266,6 +273,7 @@ final readonly class AdminContentRoutes
         path: '/api/admin/about',
         operationId: 'changeAbout',
         summary: 'This changes the about text.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,

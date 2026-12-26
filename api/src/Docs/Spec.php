@@ -21,6 +21,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Accounts')]
 #[OA\Tag(name: 'Shop')]
 #[OA\Tag(name: 'Cart')]
+#[OA\Tag(name: 'Payments')]
 #[OA\Tag(name: 'Admin')]
 #[OA\SecurityScheme(securityScheme: 'accessToken', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
 #[OA\Schema(
@@ -562,6 +563,152 @@ use OpenApi\Attributes as OA;
                 value: ['type' => 'about:blank', 'title' => 'Send the fields as a JSON object.', 'status' => 400],
             ),
         ],
+    ),
+)]
+#[OA\Schema(
+    schema: 'Address',
+    required: ['name', 'street', 'postal_code', 'city', 'country', 'phone'],
+    properties: [
+        new OA\Property(
+            property: 'name',
+            description: 'Trimmed to one line.',
+            type: 'string',
+            maxLength: 80,
+            minLength: 2,
+        ),
+        new OA\Property(
+            property: 'street',
+            description: 'Trimmed to one line.',
+            type: 'string',
+            maxLength: 100,
+            minLength: 2,
+        ),
+        new OA\Property(
+            property: 'postal_code',
+            description: 'Trimmed to one line.',
+            type: 'string',
+            maxLength: 12,
+            minLength: 2,
+        ),
+        new OA\Property(
+            property: 'city',
+            description: 'Trimmed to one line.',
+            type: 'string',
+            maxLength: 60,
+            minLength: 2,
+        ),
+        new OA\Property(
+            property: 'country',
+            description: 'Trimmed to one line.',
+            type: 'string',
+            maxLength: 60,
+            minLength: 2,
+        ),
+        new OA\Property(
+            property: 'phone',
+            description: 'Digits and spaces only. A + may come first.',
+            type: 'string',
+            maxLength: 20,
+            minLength: 6,
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
+    schema: 'CheckoutStarted',
+    required: ['order_id', 'payment_url'],
+    properties: [
+        new OA\Property(property: 'order_id', type: 'string', format: 'uuid'),
+        new OA\Property(property: 'payment_url', type: 'string', format: 'uri'),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'MockPayment',
+    required: ['id', 'status', 'lines', 'delivery_cents', 'total_cents', 'expires_at'],
+    properties: [
+        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+        new OA\Property(property: 'status', type: 'string', enum: ['pending', 'paid', 'failed', 'expired']),
+        new OA\Property(
+            property: 'lines',
+            type: 'array',
+            items: new OA\Items(
+                required: ['name', 'text', 'quantity', 'price_cents'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string'),
+                    new OA\Property(property: 'text', type: 'string'),
+                    new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
+                    new OA\Property(property: 'price_cents', type: 'integer'),
+                ],
+                type: 'object',
+            ),
+        ),
+        new OA\Property(property: 'delivery_cents', type: 'integer'),
+        new OA\Property(property: 'total_cents', type: 'integer'),
+        new OA\Property(
+            property: 'expires_at',
+            description: 'A payment after this moment is refused.',
+            type: 'string',
+            format: 'date-time',
+        ),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'PaymentResult',
+    required: ['status'],
+    properties: [new OA\Property(property: 'status', type: 'string', enum: ['paid', 'failed'])],
+    type: 'object',
+)]
+#[OA\Response(
+    response: 'CheckoutProblems',
+    description: 'Some fields need a second look.',
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+        examples: [
+            new OA\Examples(
+                example: 'fields',
+                value: ['type' => 'about:blank', 'title' => 'Some fields need a second look.', 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'empty',
+                value: ['type' => 'about:blank', 'title' => 'Your cart is empty.', 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'notJson',
+                value: ['type' => 'about:blank', 'title' => "The body isn't valid JSON.", 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'notAnObject',
+                value: ['type' => 'about:blank', 'title' => 'Send the fields as a JSON object.', 'status' => 400],
+            ),
+        ],
+    ),
+)]
+#[OA\Response(
+    response: 'PaymentOver',
+    description: 'This payment is over.',
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+    ),
+)]
+#[OA\Response(
+    response: 'NoPaymentPage',
+    description: "The payment page can't be opened. Try again in a moment.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+    ),
+)]
+#[OA\Response(
+    response: 'BadSignature',
+    description: "The signature doesn't match.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
     ),
 )]
 final class Spec {}

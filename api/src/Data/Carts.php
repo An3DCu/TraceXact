@@ -189,6 +189,24 @@ final readonly class Carts
     }
 
     /**
+     * This method takes a paid quantity out of the cart. A line with a higher quantity keeps the
+     * rest.
+     *
+     * @param string $cartId It holds 16 bytes.
+     * @param string $itemId It holds 16 bytes.
+     */
+    public function takeOut(string $cartId, string $itemId, string $text, int $quantity): void
+    {
+        $line = [$cartId, $itemId, $text, $quantity];
+        $this->db->pdo()->prepare(
+            'DELETE FROM cart_lines WHERE cart_id = ? AND item_id = ? AND text = ? AND quantity <= ?',
+        )->execute($line);
+        $this->db->pdo()->prepare(
+            'UPDATE cart_lines SET quantity = quantity - ? WHERE cart_id = ? AND item_id = ? AND text = ?',
+        )->execute([$quantity, $cartId, $itemId, $text]);
+    }
+
+    /**
      * @param array<mixed> $row
      * @return array{id: string, item: array{id: string, name: string, price_cents: int}, text: string, quantity: int}
      */

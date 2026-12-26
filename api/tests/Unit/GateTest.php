@@ -60,6 +60,28 @@ final class GateTest extends TestCase
         self::assertSame('The request is too large.', $answer->json()['title']);
     }
 
+    public function testOnlyTheWebhookTakes64KiB(): void
+    {
+        $send = static fn(string $method, string $path, int $length): int => Http::send(
+            $method,
+            $path,
+            ['Content-Length' => (string) $length],
+        )->status;
+
+        // With no database an answer past the gate is a 500.
+        self::assertSame(500, $send('POST', '/api/payments/webhook', 65_536));
+        self::assertSame(413, $send('POST', '/api/payments/webhook', 65_537));
+        self::assertSame(413, $send('GET', '/api/payments/webhook', 8_193));
+        self::assertSame(413, $send('POST', '/api/payments/webhook/', 8_193));
+        self::assertSame(413, $send('POST', '/api/checkout', 8_193));
+    }
+
+    public function testTheWebhooksBodyIsMeasuredWithoutALength(): void
+    {
+        self::assertSame(500, Http::send('POST', '/api/payments/webhook', [], str_repeat('a', 65_536))->status);
+        self::assertSame(413, Http::send('POST', '/api/payments/webhook', [], str_repeat('a', 65_537))->status);
+    }
+
     public function testTheLimitComesBeforeTheSignInCheck(): void
     {
         self::assertSame(413, Http::send('POST', '/api/orders', ['Content-Length' => '100000'])->status);

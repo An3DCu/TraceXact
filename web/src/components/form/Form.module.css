@@ -44,12 +44,14 @@
 }
 
 .button {
+  display: inline-block;
   padding: 6px 14px;
   border: 0;
   border-radius: 6px;
   background: var(--text);
   color: #ffffff;
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 

@@ -61,6 +61,11 @@ async function change(path: string, init: RequestInit): Promise<void> {
   }
 }
 
+/** This function makes the app read the account's cart again. A payment changes it on the server. */
+export function forgetCart(): Promise<void> {
+  return queryClient.invalidateQueries({ queryKey: cartKey });
+}
+
 function useAccountCart(fresh: boolean) {
   return useQuery({
     queryKey: cartKey,

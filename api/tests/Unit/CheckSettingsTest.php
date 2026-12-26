@@ -34,14 +34,32 @@ final class CheckSettingsTest extends TestCase
         self::assertStringStartsWith('TOKEN_SECRET must be at least 32 bytes', $error);
     }
 
+    public function testTheStartStopsWithoutTheProvidersSecret(): void
+    {
+        self::assertSame(
+            [1, "MOCK_WEBHOOK_SECRET is empty. Copy .env.example to .env and fill it in. The API won't start.\n"],
+            self::check(Http::TEST_SECRET, 'http://localhost:8080', ['MOCK_WEBHOOK_SECRET' => '']),
+        );
+        self::assertSame(
+            [1, "STRIPE_SECRET_KEY must be a sandbox key. The API won't start.\n"],
+            self::check(Http::TEST_SECRET, 'http://localhost:8080', [
+                'PAYMENT_PROVIDER' => 'stripe',
+                'STRIPE_SECRET_KEY' => 'sk_live_' . 'one',
+                'STRIPE_WEBHOOK_SECRET' => 'whsec_' . 'two',
+            ]),
+        );
+    }
+
     /**
+     * @param array<string, string> $more
      * @return array{int, string} It holds the exit code and what the script wrote to stderr.
      */
-    private static function check(string $secret, string $origin): array
+    private static function check(string $secret, string $origin, array $more = []): array
     {
         $environment = getenv();
         $environment['TOKEN_SECRET'] = $secret;
         $environment['APP_ORIGIN'] = $origin;
+        $environment = $more + $environment;
 
         $process = proc_open(
             [PHP_BINARY, dirname(__DIR__, 2) . '/bin/check-settings.php'],
