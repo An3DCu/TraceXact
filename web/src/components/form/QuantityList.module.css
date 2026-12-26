@@ -1,0 +1,8 @@
+.list {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+}

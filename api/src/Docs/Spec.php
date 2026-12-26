@@ -20,6 +20,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Sign-in')]
 #[OA\Tag(name: 'Accounts')]
 #[OA\Tag(name: 'Shop')]
+#[OA\Tag(name: 'Cart')]
 #[OA\Tag(name: 'Admin')]
 #[OA\SecurityScheme(securityScheme: 'accessToken', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
 #[OA\Schema(
@@ -441,6 +442,126 @@ use OpenApi\Attributes as OA;
     content: new OA\MediaType(
         mediaType: 'application/problem+json',
         schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+    ),
+)]
+#[OA\Schema(
+    schema: 'Cart',
+    required: ['lines', 'delivery_cents', 'total_cents'],
+    properties: [
+        new OA\Property(
+            property: 'lines',
+            description: 'The lines stand in the order they were added.',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/CartLine'),
+            maxItems: 20,
+        ),
+        new OA\Property(
+            property: 'delivery_cents',
+            description: 'Whole euro cents. It is 0 for an empty cart.',
+            type: 'integer',
+            enum: [0, 500],
+        ),
+        new OA\Property(
+            property: 'total_cents',
+            description: 'Whole euro cents. Delivery is in it.',
+            type: 'integer',
+            minimum: 0,
+        ),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'CartLine',
+    required: ['id', 'item', 'text', 'quantity'],
+    properties: [
+        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+        new OA\Property(
+            property: 'item',
+            required: ['id', 'name', 'price_cents'],
+            properties: [
+                new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                new OA\Property(property: 'name', type: 'string'),
+                new OA\Property(
+                    property: 'price_cents',
+                    description: "This is today's price of one in whole euro cents.",
+                    type: 'integer',
+                ),
+            ],
+            type: 'object',
+        ),
+        new OA\Property(property: 'text', type: 'string'),
+        new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'CartLineFields',
+    required: ['item_id', 'text', 'quantity'],
+    properties: [
+        new OA\Property(property: 'item_id', type: 'string', format: 'uuid'),
+        new OA\Property(
+            property: 'text',
+            description: "Latin letters, digits, spaces and . , ' - & ! ? only. Curly apostrophes become straight."
+                . ' Trimmed to one line.',
+            type: 'string',
+            maxLength: 30,
+            minLength: 1,
+        ),
+        new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
+    schema: 'CartQuantity',
+    required: ['quantity'],
+    properties: [new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1)],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
+    schema: 'GuestCart',
+    required: ['key', 'lines'],
+    properties: [
+        new OA\Property(property: 'key', type: 'string', format: 'uuid'),
+        new OA\Property(
+            property: 'lines',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/CartLineFields'),
+            maxItems: 20,
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Response(
+    response: 'CartProblems',
+    description: 'Some fields need a second look.',
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+        examples: [
+            new OA\Examples(
+                example: 'fields',
+                value: ['type' => 'about:blank', 'title' => 'Some fields need a second look.', 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'full',
+                value: ['type' => 'about:blank', 'title' => 'Your cart is full.', 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'noRoom',
+                value: ['type' => 'about:blank', 'title' => "Those lines don't fit in your cart.", 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'notJson',
+                value: ['type' => 'about:blank', 'title' => "The body isn't valid JSON.", 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'notAnObject',
+                value: ['type' => 'about:blank', 'title' => 'Send the fields as a JSON object.', 'status' => 400],
+            ),
+        ],
     ),
 )]
 final class Spec {}

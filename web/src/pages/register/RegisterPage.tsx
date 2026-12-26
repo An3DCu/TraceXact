@@ -1,22 +1,23 @@
 import { useMutation } from "@tanstack/react-query";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { register } from "../../api/account";
 import { ApiError, UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { Field } from "../../components/form/Field";
 import { FormLine } from "../../components/form/FormLine";
 import styles from "../../components/form/Form.module.css";
-import { problemFor, text } from "../../components/form/forms";
+import { afterSignIn, problemFor, text } from "../../components/form/forms";
 import { usePageTitle } from "../../components/pageTitle";
 
 export function RegisterPage() {
   usePageTitle("Register");
   const session = useSession();
+  const state: unknown = useLocation().state;
   // gcTime 0 drops the sent fields once the page is gone.
   const signUp = useMutation({ mutationFn: register, gcTime: 0 });
 
   if (session === "signedIn") {
-    return <Navigate to="/account" replace />;
+    return <Navigate to={afterSignIn(state)} replace />;
   }
 
   if (session === "loading") {
@@ -87,7 +88,9 @@ export function RegisterPage() {
         </button>
       </form>
       <p>
-        <Link to="/sign-in">Sign in instead</Link>
+        <Link to="/sign-in" state={state}>
+          Sign in instead
+        </Link>
       </p>
     </>
   );

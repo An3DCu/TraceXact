@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router";
+import { useCartCount, useGuestCartMove } from "../api/cart";
 import { useSession } from "../api/session";
 import styles from "./Frame.module.css";
 
@@ -8,6 +9,8 @@ import styles from "./Frame.module.css";
  */
 export function Frame() {
   const session = useSession();
+  const count = useCartCount();
+  useGuestCartMove();
 
   return (
     <div className={styles.page}>
@@ -20,6 +23,9 @@ export function Frame() {
           <NavLink to="/portfolio">Portfolio</NavLink>
           <NavLink to="/team">Team</NavLink>
           <NavLink to="/about">About</NavLink>
+          <NavLink to="/cart">
+            {count === 0 ? "Cart" : `Cart (${String(count)})`}
+          </NavLink>
           {/* The last link stays empty until the first refresh answers. */}
           {session === "signedIn" ? (
             <NavLink to="/account">Your account</NavLink>

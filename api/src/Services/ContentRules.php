@@ -180,8 +180,8 @@ final class ContentRules
             return null;
         }
 
-        // A CRLF or a lone CR is stored as one \n. A tab becomes a space.
-        $value = str_replace(["\r\n", "\r", "\t"], ["\n", "\n", ' '], $value);
+        // A CRLF, a lone CR, U+2028 and U+2029 are each stored as one \n. A tab becomes a space.
+        $value = str_replace(["\r\n", "\r", "\u{2028}", "\u{2029}", "\t"], ["\n", "\n", "\n", "\n", ' '], $value);
         $value = (string) preg_replace('/^\s+|\s+$/uD', '', $value);
 
         if ($value === '' && !$mayBeEmpty) {

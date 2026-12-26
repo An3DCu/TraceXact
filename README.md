@@ -2,7 +2,7 @@
 
 A web shop for a made-up laser engraving studio. You buy ready-made pieces or send your own design for a quote. Every order shows where it is until it reaches you.
 
-This is version 0.2. The API has accounts, three roles, rate limits and the shop's content. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account.
+This is version 0.3 in progress. The API has accounts, three roles, rate limits, the shop's content and a cart for each account. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account. Anyone can fill a cart.
 
 ## Run it
 

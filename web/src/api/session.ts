@@ -25,6 +25,7 @@ const lockName = "tracexact-refresh";
 const channelName = "tracexact-session";
 
 let accessToken: string | null = null;
+let accountTurn = 0;
 let state: SessionState = "loading";
 let inFlight: Promise<RefreshOutcome> | null = null;
 let channel: BroadcastChannel | null = null;
@@ -40,6 +41,14 @@ export function currentState(): SessionState {
 
 export function currentToken(): string | null {
   return accessToken;
+}
+
+/**
+ * This function gives a number that changes at each sign-in and sign-out. A late answer for an
+ * earlier account is known by its old number.
+ */
+export function currentTurn(): number {
+  return accountTurn;
 }
 
 function subscribe(listener: () => void): () => void {
@@ -196,6 +205,7 @@ function listen(): void {
  * too. A sign-in's mutation holds the email and the password it sent.
  */
 function forgetAccount(): void {
+  accountTurn++;
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] !== "shop",
   });

@@ -8,7 +8,8 @@
         "php": "~8.5.0",
         "ext-pdo_mysql": "*",
         "firebase/php-jwt": "7.2.2",
-        "flightphp/core": "3.19.5"
+        "flightphp/core": "3.19.5",
+        "symfony/polyfill-intl-normalizer": "1.43.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "3.95.32",

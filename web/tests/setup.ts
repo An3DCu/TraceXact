@@ -1,5 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+import { resetCart } from "../src/api/cart";
 import { queryClient } from "../src/api/queryClient";
 import { resetSession } from "../src/api/session";
 
@@ -7,6 +8,7 @@ import { resetSession } from "../src/api/session";
 afterEach(() => {
   cleanup();
   resetSession();
+  resetCart();
   queryClient.clear();
   vi.unstubAllGlobals();
   document.cookie = "tx_csrf=; path=/; max-age=0";

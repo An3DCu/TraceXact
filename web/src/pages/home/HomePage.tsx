@@ -7,10 +7,7 @@ export function HomePage() {
   return (
     <>
       <h1>Laser engraving to order</h1>
-      <p>
-        Pick a piece and give it a line of your own. Ordering opens in a later
-        version.
-      </p>
+      <p>Pick a piece and give it a line of your own.</p>
       <p>
         <Link to="/catalog">See the catalog</Link>
       </p>
