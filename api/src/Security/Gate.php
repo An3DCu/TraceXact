@@ -18,6 +18,8 @@ final readonly class Gate
 {
     public const BODY_LIMIT = 8192;
 
+    /** A payment provider's event can be larger than a form. This route takes 64 KiB. */
+    private const LARGER_BODIES = ['POST /api/payments/webhook' => 65_536];
     private const METHODS_WITH_BODY = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
     public function __construct(
@@ -27,11 +29,14 @@ final readonly class Gate
 
     public function check(Request $request, string $bodyStream): Passage
     {
-        if ($request->length > self::BODY_LIMIT) {
+        $path = parse_url($request->url, PHP_URL_PATH);
+        $limit = is_string($path)
+            ? self::LARGER_BODIES[$request->method . ' ' . $path] ?? self::BODY_LIMIT
+            : self::BODY_LIMIT;
+
+        if ($request->length > $limit) {
             return Passage::refuse(413);
         }
-
-        $path = parse_url($request->url, PHP_URL_PATH);
 
         if (!is_string($path)) {
             return Passage::refuse(401);
@@ -49,7 +54,7 @@ final readonly class Gate
         }
 
         if (in_array($request->method, self::METHODS_WITH_BODY, true)) {
-            $body = RequestBody::read($bodyStream, self::BODY_LIMIT);
+            $body = RequestBody::read($bodyStream, $limit);
 
             if ($body === null) {
                 return Passage::refuse(413);

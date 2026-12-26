@@ -238,6 +238,7 @@ paths:
       tags:
         - Accounts
       summary: 'This makes a staff account.'
+      description: "The Origin header must be the shop's own address."
       operationId: addStaff
       requestBody:
         required: true
@@ -374,6 +375,7 @@ paths:
       tags:
         - Cart
       summary: 'This adds a line to your cart.'
+      description: "The Origin header must be the shop's own address."
       operationId: addCartLine
       requestBody:
         required: true
@@ -408,6 +410,7 @@ paths:
       tags:
         - Cart
       summary: 'This takes a line out of your cart.'
+      description: "The Origin header must be the shop's own address."
       operationId: removeCartLine
       parameters:
         -
@@ -441,6 +444,7 @@ paths:
       tags:
         - Cart
       summary: "This changes a line's quantity."
+      description: "The Origin header must be the shop's own address."
       operationId: changeCartLine
       parameters:
         -
@@ -485,6 +489,7 @@ paths:
       tags:
         - Cart
       summary: "This moves a guest's lines into your cart."
+      description: "The Origin header must be the shop's own address."
       operationId: mergeGuestCart
       requestBody:
         required: true
@@ -514,11 +519,195 @@ paths:
       security:
         -
           accessToken: []
+  /api/checkout:
+    post:
+      tags:
+        - Payments
+      summary: 'This turns your cart into an order and starts its payment.'
+      description: "The Origin header must be the shop's own address."
+      operationId: checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+      responses:
+        '201':
+          description: 'The order is made. Its payment page waits at payment_url.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutStarted'
+        '400':
+          $ref: '#/components/responses/CheckoutProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '409':
+          $ref: '#/components/responses/PaymentOver'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/NoPaymentPage'
+      security:
+        -
+          accessToken: []
+  '/api/payments/mock/{id}':
+    get:
+      tags:
+        - Payments
+      summary: 'This reads a test payment.'
+      operationId: mockPayment
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "This is the test payment with its order's lines."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockPayment'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/payments/mock/{id}/pay':
+    post:
+      tags:
+        - Payments
+      summary: 'This pays a test payment.'
+      description: "The Origin header must be the shop's own address."
+      operationId: payMock
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The order is paid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResult'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/PaymentOver'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/payments/mock/{id}/decline':
+    post:
+      tags:
+        - Payments
+      summary: 'This declines a test payment.'
+      description: "The Origin header must be the shop's own address."
+      operationId: declineMock
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The order is declined. A paid order stays paid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResult'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/PaymentOver'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/payments/webhook:
+    post:
+      tags:
+        - Payments
+      summary: 'This takes a signed payment event.'
+      description: "The active provider's header is needed."
+      operationId: paymentWebhook
+      parameters:
+        -
+          name: Mock-Signature
+          in: header
+          schema:
+            type: string
+        -
+          name: Stripe-Signature
+          in: header
+          schema:
+            type: string
+      requestBody:
+        description: "This is the provider's event as it was signed."
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '204':
+          description: 'The event is taken.'
+        '400':
+          $ref: '#/components/responses/BadSignature'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
   '/api/admin/catalog/{id}':
     put:
       tags:
         - Admin
       summary: 'This changes one catalog item.'
+      description: "The Origin header must be the shop's own address."
       operationId: changeCatalogItem
       parameters:
         -
@@ -565,6 +754,7 @@ paths:
       tags:
         - Admin
       summary: 'This adds a portfolio piece.'
+      description: "The Origin header must be the shop's own address."
       operationId: addPortfolioPiece
       requestBody:
         required: true
@@ -603,6 +793,7 @@ paths:
       tags:
         - Admin
       summary: 'This changes one portfolio piece.'
+      description: "The Origin header must be the shop's own address."
       operationId: changePortfolioPiece
       parameters:
         -
@@ -650,6 +841,7 @@ paths:
       tags:
         - Admin
       summary: 'This removes one portfolio piece.'
+      description: "The Origin header must be the shop's own address."
       operationId: removePortfolioPiece
       parameters:
         -
@@ -682,6 +874,7 @@ paths:
       tags:
         - Admin
       summary: 'This adds a staff member.'
+      description: "The Origin header must be the shop's own address."
       operationId: addStaffMember
       requestBody:
         required: true
@@ -720,6 +913,7 @@ paths:
       tags:
         - Admin
       summary: 'This changes one staff member.'
+      description: "The Origin header must be the shop's own address."
       operationId: changeStaffMember
       parameters:
         -
@@ -767,6 +961,7 @@ paths:
       tags:
         - Admin
       summary: 'This removes one staff member.'
+      description: "The Origin header must be the shop's own address."
       operationId: removeStaffMember
       parameters:
         -
@@ -799,6 +994,7 @@ paths:
       tags:
         - Admin
       summary: 'This changes the about text.'
+      description: "The Origin header must be the shop's own address."
       operationId: changeAbout
       requestBody:
         required: true
@@ -1260,6 +1456,117 @@ components:
           maxItems: 20
       type: object
       additionalProperties: false
+    Address:
+      required:
+        - name
+        - street
+        - postal_code
+        - city
+        - country
+        - phone
+      properties:
+        name:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 80
+          minLength: 2
+        street:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 100
+          minLength: 2
+        postal_code:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 12
+          minLength: 2
+        city:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 2
+        country:
+          description: 'Trimmed to one line.'
+          type: string
+          maxLength: 60
+          minLength: 2
+        phone:
+          description: 'Digits and spaces only. A + may come first.'
+          type: string
+          maxLength: 20
+          minLength: 6
+      type: object
+      additionalProperties: false
+    CheckoutStarted:
+      required:
+        - order_id
+        - payment_url
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        payment_url:
+          type: string
+          format: uri
+      type: object
+    MockPayment:
+      required:
+        - id
+        - status
+        - lines
+        - delivery_cents
+        - total_cents
+        - expires_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+            - expired
+        lines:
+          type: array
+          items:
+            required:
+              - name
+              - text
+              - quantity
+              - price_cents
+            properties:
+              name:
+                type: string
+              text:
+                type: string
+              quantity:
+                type: integer
+                maximum: 10
+                minimum: 1
+              price_cents:
+                type: integer
+            type: object
+        delivery_cents:
+          type: integer
+        total_cents:
+          type: integer
+        expires_at:
+          description: 'A payment after this moment is refused.'
+          type: string
+          format: date-time
+      type: object
+    PaymentResult:
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - paid
+            - failed
+      type: object
   responses:
     FieldProblems:
       description: 'Some fields need a second look.'
@@ -1397,6 +1704,51 @@ components:
                 type: 'about:blank'
                 title: 'Send the fields as a JSON object.'
                 status: 400
+    CheckoutProblems:
+      description: 'Some fields need a second look.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            fields:
+              value:
+                type: 'about:blank'
+                title: 'Some fields need a second look.'
+                status: 400
+            empty:
+              value:
+                type: 'about:blank'
+                title: 'Your cart is empty.'
+                status: 400
+            notJson:
+              value:
+                type: 'about:blank'
+                title: "The body isn't valid JSON."
+                status: 400
+            notAnObject:
+              value:
+                type: 'about:blank'
+                title: 'Send the fields as a JSON object.'
+                status: 400
+    PaymentOver:
+      description: 'This payment is over.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NoPaymentPage:
+      description: "The payment page can't be opened. Try again in a moment."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    BadSignature:
+      description: "The signature doesn't match."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
   securitySchemes:
     accessToken:
       type: http
@@ -1413,5 +1765,7 @@ tags:
     name: Shop
   -
     name: Cart
+  -
+    name: Payments
   -
     name: Admin

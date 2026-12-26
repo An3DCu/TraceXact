@@ -24,6 +24,7 @@ final class OpenRoutesTest extends TestCase
             'GET /api/portfolio',
             'GET /api/team',
             'GET /api/about',
+            'POST /api/payments/webhook',
         ], OpenRoutes::LIST);
     }
 

@@ -62,6 +62,7 @@ final readonly class AccountRoutes
         path: '/api/admin/staff',
         operationId: 'addStaff',
         summary: 'This makes a staff account.',
+        description: "The Origin header must be the shop's own address.",
         security: [['accessToken' => []]],
         requestBody: new OA\RequestBody(
             required: true,

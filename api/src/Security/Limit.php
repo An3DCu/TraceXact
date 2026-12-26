@@ -24,6 +24,9 @@ enum Limit: string
     case About = 'about-minute';
     // An admin account's writes share this one. It counts per account.
     case AdminWrite = 'admin-write-minute';
+    // This one counts per account too.
+    case Checkout = 'checkout-hour';
+    case Webhook = 'webhook-minute';
 
     public function tries(): int
     {
@@ -36,17 +39,18 @@ enum Limit: string
             self::Refresh => 10,
             self::Health => 60,
             self::Catalog, self::Portfolio, self::Team, self::About => 120,
-            self::AdminWrite => 60,
+            self::AdminWrite, self::Webhook => 60,
+            self::Checkout => 20,
         };
     }
 
     public function seconds(): int
     {
         return match ($this) {
-            self::RegisterHour, self::LogInHour => 3_600,
+            self::RegisterHour, self::LogInHour, self::Checkout => 3_600,
             self::RegisterDay => 86_400,
             self::LogInMinute, self::Refresh, self::Health,
-            self::Catalog, self::Portfolio, self::Team, self::About, self::AdminWrite => 60,
+            self::Catalog, self::Portfolio, self::Team, self::About, self::AdminWrite, self::Webhook => 60,
             self::LogInEmail => 900,
         };
     }

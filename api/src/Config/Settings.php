@@ -16,6 +16,7 @@ final readonly class Settings
         public SigningSecret $secret,
         public bool $debug,
         public string $appOrigin,
+        public PaymentSettings $payments,
     ) {}
 
     public static function fromEnvironment(): self
@@ -25,6 +26,7 @@ final readonly class Settings
             SigningSecret::fromEnvironment(),
             Environment::optional('APP_DEBUG', '0') === '1',
             self::appOriginFromEnvironment(),
+            PaymentSettings::fromEnvironment(),
         );
     }
 

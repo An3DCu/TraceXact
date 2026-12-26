@@ -6,6 +6,7 @@ interface FieldProps {
   label: string;
   type: InputHTMLAttributes<HTMLInputElement>["type"];
   autoComplete: string;
+  inputMode?: "numeric";
   hint?: string;
   problem?: string | undefined;
 }
@@ -18,6 +19,7 @@ export function Field({
   label,
   type,
   autoComplete,
+  inputMode,
   hint,
   problem,
 }: FieldProps) {
@@ -39,6 +41,7 @@ export function Field({
         name={name}
         type={type}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         aria-invalid={problem === undefined ? undefined : true}
         aria-describedby={describedBy === "" ? undefined : describedBy}
       />

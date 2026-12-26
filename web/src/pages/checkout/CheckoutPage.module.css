@@ -1,0 +1,16 @@
+.form {
+  max-width: 480px;
+}
+
+/* On a laptop the last four fields stand in pairs. */
+@media (min-width: 721px) {
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+
+  .fields > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}

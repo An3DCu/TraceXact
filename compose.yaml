@@ -29,6 +29,11 @@ services:
       TOKEN_SECRET: ${TOKEN_SECRET:?Set TOKEN_SECRET in .env}
       APP_DEBUG: ${APP_DEBUG:-0}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      # The start script checks that the chosen provider has its secrets.
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     volumes:
       - ./api:/app
       - ./docs:/docs
@@ -70,6 +75,20 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
+
+  # This service sends a Stripe sandbox's events to the shop. It only starts with --profile stripe.
+  # Without a key it stops at once.
+  stripe:
+    image: stripe/stripe-cli:v1.55.20@sha256:467aa61ecadb987e8903e6c0be3c14a78d08ab2b65ee345f9d4be52d5975cf39
+    profiles: [stripe]
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    command:
+      - listen
+      - --forward-to=http://web/api/payments/webhook
+      - --events=checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired
+    depends_on:
+      - web
 
 volumes:
   db-data:

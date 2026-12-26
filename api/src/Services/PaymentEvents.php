@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace TraceXact\Services;
+
+use TraceXact\Data\Carts;
+use TraceXact\Data\Connection;
+use TraceXact\Data\Deadlocks;
+use TraceXact\Data\HandledEvents;
+use TraceXact\Data\Orders;
+use TraceXact\Ids\UuidV7;
+use TraceXact\Payments\BadSignature;
+use TraceXact\Payments\PaymentEvent;
+use TraceXact\Payments\PaymentProvider;
+use TraceXact\Time\Clock;
+
+/**
+ * This class handles a provider's signed events. The webhook route and the mock's own buttons both
+ * end here.
+ */
+final readonly class PaymentEvents
+{
+    public function __construct(
+        private Connection $db,
+        private Carts $carts,
+        private Orders $orders,
+        private HandledEvents $handled,
+        private PaymentProvider $provider,
+        private Clock $clock,
+    ) {}
+
+    /**
+     * An event about an unknown session changes nothing. The same goes for a repeat.
+     *
+     * @throws BadSignature
+     */
+    public function handle(string $body, string $signature): void
+    {
+        $event = $this->provider->event($body, $signature);
+
+        if ($event === null) {
+            return;
+        }
+
+        Deadlocks::retry(fn(): mixed => $this->db->transaction(function () use ($event): true {
+            $this->settle($event);
+
+            return true;
+        }));
+    }
+
+    private function settle(PaymentEvent $event): void
+    {
+        $owner = $this->orders->ownerOf($this->provider->name(), $event->sessionId);
+
+        if ($owner === null) {
+            return;
+        }
+
+        // Checkout locks the cart first too. The two then wait for each other in one order.
+        $cartId = $this->carts->lock($owner);
+        $order = $this->orders->lockBySession($this->provider->name(), $event->sessionId);
+
+        if ($order === null || !$this->handled->add($this->provider->name(), $event->id)) {
+            return;
+        }
+
+        $next = $order->status->after($event->status);
+
+        if ($next === $order->status) {
+            return;
+        }
+
+        if ($event->amountCents !== $order->totalCents || $event->currency !== 'eur') {
+            error_log('An event for order ' . UuidV7::toText($order->id) . ' has the wrong amount or currency.');
+
+            return;
+        }
+
+        if ($next !== OrderStatus::Paid) {
+            $this->orders->setStatus($order->id, $next);
+
+            return;
+        }
+
+        $this->orders->setPaid($order->id, $this->clock->now());
+
+        foreach ($order->lines as $line) {
+            $this->carts->takeOut($cartId, $line['item_id'], $line['text'], $line['quantity']);
+        }
+    }
+}

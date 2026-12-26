@@ -7,8 +7,10 @@ namespace TraceXact\Tests\Support;
 use Closure;
 use PDO;
 use PDOException;
+use Stripe\HttpClient\ClientInterface;
 use TraceXact\App;
 use TraceXact\Config\DatabaseSettings;
+use TraceXact\Config\PaymentSettings;
 use TraceXact\Config\Settings;
 use TraceXact\Security\SigningSecret;
 use TraceXact\Time\Clock;
@@ -21,6 +23,9 @@ final class Http
 {
     /** This is the test secret from phpunit.xml. It's 32 zero bytes. */
     public const TEST_SECRET = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+
+    /** This is the mock provider's test secret from phpunit.xml. It's 32 bytes of 1. */
+    public const MOCK_SECRET = 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=';
 
     /** This is the shop's address in the tests. It matches phpunit.xml. */
     public const ORIGIN = 'http://localhost:8080';
@@ -47,6 +52,8 @@ final class Http
         string $address = self::ADDRESS,
         string $origin = self::ORIGIN,
         ?Closure $sweepNow = null,
+        ?PaymentSettings $payments = null,
+        ?ClientInterface $stripeHttp = null,
     ): Answer {
         self::setServer($method, $uri, $headers, $address);
         $_COOKIE = $cookies;
@@ -55,7 +62,13 @@ final class Http
         file_put_contents((string) $stream, $body);
 
         $connect ??= static fn(): PDO => throw new PDOException('No database in this test.');
-        $app = App::create(self::settings($debug, $origin), $connect, $clock, $sweepNow ?? static fn(): bool => false);
+        $app = App::create(
+            self::settings($debug, $origin, $payments),
+            $connect,
+            $clock,
+            $sweepNow ?? static fn(): bool => false,
+            $stripeHttp,
+        );
 
         ob_start();
 
@@ -76,13 +89,17 @@ final class Http
         return new Answer(is_int($status) ? $status : 0, $sent, $response->getBody());
     }
 
-    public static function settings(bool $debug = false, string $origin = self::ORIGIN): Settings
-    {
+    public static function settings(
+        bool $debug = false,
+        string $origin = self::ORIGIN,
+        ?PaymentSettings $payments = null,
+    ): Settings {
         return new Settings(
             new DatabaseSettings('127.0.0.1', 1, 'none', 'none', 'none'),
             SigningSecret::fromBase64(self::TEST_SECRET),
             $debug,
             $origin,
+            $payments ?? PaymentSettings::mock(self::MOCK_SECRET),
         );
     }
 

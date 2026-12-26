@@ -22,6 +22,9 @@
         <env name="TOKEN_SECRET" value="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" force="true"/>
         <env name="APP_DEBUG" value="0" force="true"/>
         <env name="APP_ORIGIN" value="http://localhost:8080" force="true"/>
+        <env name="PAYMENT_PROVIDER" value="mock" force="true"/>
+        <!-- This one is 32 bytes of 1. It signs the tests' mock events. -->
+        <env name="MOCK_WEBHOOK_SECRET" value="AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=" force="true"/>
     </php>
     <source>
         <include>

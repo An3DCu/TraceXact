@@ -21,16 +21,38 @@ export function problemFor(error: unknown, field: string): string | undefined {
 /** This is what the cart page's links to sign-in and register carry. */
 export const fromCart = { from: "cart" };
 
-/**
- * This function gives the page that follows sign-in or register. A customer who came from the cart
- * goes back to it.
- */
-export function afterSignIn(state: unknown): string {
-  const cameFromCart =
+/** This is what the test payment page carries to the cart after a decline. */
+export const declined = { payment: "declined" };
+
+/** This function says whether the customer came to the cart from a declined payment. */
+export function wasDeclined(state: unknown): boolean {
+  return (
     typeof state === "object" &&
     state !== null &&
-    "from" in state &&
-    state.from === fromCart.from;
+    "payment" in state &&
+    state.payment === declined.payment
+  );
+}
 
-  return cameFromCart ? "/cart" : "/account";
+/** This is what the test payment page carries to sign-in. */
+export function fromPayment(id: string) {
+  return { from: "payment", id };
+}
+
+/**
+ * This function gives the page that follows sign-in or register. A customer who came from the cart
+ * or from a payment goes back to it.
+ */
+export function afterSignIn(state: unknown): string {
+  if (typeof state !== "object" || state === null) {
+    return "/account";
+  }
+
+  const { from, id } = state as { from?: unknown; id?: unknown };
+
+  if (from === "payment" && typeof id === "string") {
+    return `/pay/${encodeURIComponent(id)}`;
+  }
+
+  return from === fromCart.from ? "/cart" : "/account";
 }

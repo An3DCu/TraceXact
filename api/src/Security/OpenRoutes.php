@@ -21,6 +21,7 @@ final class OpenRoutes
         'GET /api/portfolio',
         'GET /api/team',
         'GET /api/about',
+        'POST /api/payments/webhook',
     ];
 
     public static function isOpen(string $method, string $path): bool

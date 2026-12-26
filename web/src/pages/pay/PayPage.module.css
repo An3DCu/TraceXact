@@ -1,0 +1,54 @@
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.bar {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bar);
+}
+
+.bar h1 {
+  margin: 0;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.amounts dt {
+  overflow-wrap: anywhere;
+}
+
+.amounts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.decline {
+  padding: 5px 13px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.decline:disabled {
+  cursor: progress;
+}

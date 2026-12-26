@@ -39,8 +39,8 @@ export function Frame() {
         <Outlet />
       </main>
       <footer className={styles.footer}>
-        TraceXact is a made-up shop for a portfolio project. Nothing here is for
-        sale.
+        TraceXact is a made-up shop for a portfolio project. Its checkout takes
+        no money.
       </footer>
     </div>
   );

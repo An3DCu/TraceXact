@@ -9,7 +9,7 @@ import { PageError } from "../src/pages/page-error/PageError";
 import { routes } from "../src/routes";
 
 const footer =
-  "TraceXact is a made-up shop for a portfolio project. Nothing here is for sale.";
+  "TraceXact is a made-up shop for a portfolio project. Its checkout takes no money.";
 
 function show(router: ComponentProps<typeof RouterProvider>["router"]): void {
   render(
@@ -102,11 +102,15 @@ test("every page sits under the error line", () => {
     "team",
     "about",
     "cart",
+    "checkout",
+    "thanks",
     "sign-in",
     "register",
     "account",
     "*",
   ]);
+  expect(routes.map((route) => route.path)).toEqual(["/", "/pay/:id"]);
+  expect(routes[1]?.errorElement).toEqual(<PageError />);
 });
 
 test("a broken frame shows the line without the error's text", () => {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace TraceXact\Security;
 
 use SensitiveParameter;
-use TraceXact\Config\ConfigError;
+use TraceXact\Config\Base64Key;
 use TraceXact\Config\Environment;
 
 /**
@@ -13,8 +13,6 @@ use TraceXact\Config\Environment;
  */
 final readonly class SigningSecret
 {
-    public const MIN_BYTES = 32;
-
     private function __construct(
         #[SensitiveParameter]
         private string $bytes,
@@ -27,17 +25,7 @@ final readonly class SigningSecret
 
     public static function fromBase64(#[SensitiveParameter] string $value): self
     {
-        $bytes = base64_decode($value, true);
-
-        if ($bytes === false) {
-            throw new ConfigError("TOKEN_SECRET isn't valid Base64.");
-        }
-
-        if (strlen($bytes) < self::MIN_BYTES) {
-            throw new ConfigError('TOKEN_SECRET must be at least 32 bytes in Base64.');
-        }
-
-        return new self($bytes);
+        return new self(Base64Key::decode('TOKEN_SECRET', $value));
     }
 
     public function bytes(): string
