@@ -64,8 +64,34 @@ export function accountAnswer(
   });
 }
 
+/** This interface is one line in the shape of CartLine. */
+export interface FakeLine {
+  id: string;
+  item: { id: string; name: string; price_cents: number };
+  text: string;
+  quantity: number;
+}
+
+/** This function builds an answer in the shape of Cart. It adds the total up like the API. */
+export function cartAnswer(lines: FakeLine[] = []): Response {
+  const delivery = lines.length === 0 ? 0 : 500;
+
+  return Response.json({
+    lines,
+    delivery_cents: delivery,
+    total_cents: lines.reduce(
+      (sum, line) => sum + line.item.price_cents * line.quantity,
+      delivery,
+    ),
+  });
+}
+
+/** The header reads the cart on every page. An account's cart is empty unless a test says more. */
 export function fakeApi() {
   const answers = new Map<string, Answer[]>();
+  const defaults: Record<string, Answer> = {
+    "GET /api/cart": () => cartAnswer(),
+  };
   const calls: Call[] = [];
 
   async function fakeFetch(
@@ -88,7 +114,9 @@ export function fakeApi() {
     });
 
     const queue = answers.get(`${request.method} ${path}`) ?? [];
-    const next = queue.length > 1 ? queue.shift() : queue[0];
+    const next =
+      (queue.length > 1 ? queue.shift() : queue[0]) ??
+      defaults[`${request.method} ${path}`];
 
     if (next === undefined) {
       throw new Error(`The fake has no answer for ${request.method} ${path}.`);

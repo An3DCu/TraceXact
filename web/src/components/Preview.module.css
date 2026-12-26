@@ -1,0 +1,32 @@
+/* The drawing fills its box and keeps its shape. */
+.preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.preview text {
+  fill: var(--text);
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.wood {
+  fill: #faeeda;
+  stroke: #854f0b;
+}
+
+.glass {
+  fill: #e6f1fb;
+  stroke: #185fa5;
+}
+
+.metal {
+  fill: #efefef;
+  stroke: #5e5e5e;
+}
+
+.hole {
+  fill: none;
+}

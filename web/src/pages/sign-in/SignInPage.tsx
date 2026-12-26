@@ -1,22 +1,23 @@
 import { useMutation } from "@tanstack/react-query";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { logIn } from "../../api/account";
 import { UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { Field } from "../../components/form/Field";
 import { FormLine } from "../../components/form/FormLine";
 import styles from "../../components/form/Form.module.css";
-import { problemFor, text } from "../../components/form/forms";
+import { afterSignIn, problemFor, text } from "../../components/form/forms";
 import { usePageTitle } from "../../components/pageTitle";
 
 export function SignInPage() {
   usePageTitle("Sign in");
   const session = useSession();
+  const state: unknown = useLocation().state;
   // gcTime 0 drops the sent email and password once the page is gone.
   const signIn = useMutation({ mutationFn: logIn, gcTime: 0 });
 
   if (session === "signedIn") {
-    return <Navigate to="/account" replace />;
+    return <Navigate to={afterSignIn(state)} replace />;
   }
 
   if (session === "loading") {
@@ -71,7 +72,9 @@ export function SignInPage() {
         </button>
       </form>
       <p>
-        <Link to="/register">Make an account</Link>
+        <Link to="/register" state={state}>
+          Make an account
+        </Link>
       </p>
     </>
   );

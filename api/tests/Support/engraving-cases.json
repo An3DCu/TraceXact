@@ -1,0 +1,218 @@
+[
+  {
+    "name": "one letter",
+    "sent": "a",
+    "stored": "a",
+    "problem": null
+  },
+  {
+    "name": "one digit",
+    "sent": "7",
+    "stored": "7",
+    "problem": null
+  },
+  {
+    "name": "every mark",
+    "sent": "a.b,c'd-e&f!g?",
+    "stored": "a.b,c'd-e&f!g?",
+    "problem": null
+  },
+  {
+    "name": "30 characters",
+    "sent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "stored": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "problem": null
+  },
+  {
+    "name": "31 characters",
+    "sent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "stored": null,
+    "problem": "Use at most 30 characters."
+  },
+  {
+    "name": "30 letters of two bytes",
+    "sent": "\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161",
+    "stored": "\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161\u0161",
+    "problem": null
+  },
+  {
+    "name": "Bosnian letters",
+    "sent": "\u0160\u0107epan \u010duva \u0111ak \u017e",
+    "stored": "\u0160\u0107epan \u010duva \u0111ak \u017e",
+    "problem": null
+  },
+  {
+    "name": "German, Danish and Polish letters",
+    "sent": "\u00df \u00f8 \u0141",
+    "stored": "\u00df \u00f8 \u0141",
+    "problem": null
+  },
+  {
+    "name": "Vietnamese letters",
+    "sent": "\u01af\u1eddng",
+    "stored": "\u01af\u1eddng",
+    "problem": null
+  },
+  {
+    "name": "a curly apostrophe",
+    "sent": "Mum\u2019s mug",
+    "stored": "Mum's mug",
+    "problem": null
+  },
+  {
+    "name": "two curly marks",
+    "sent": "\u2018Yes\u2019",
+    "stored": "'Yes'",
+    "problem": null
+  },
+  {
+    "name": "spaces at both ends",
+    "sent": "  Happy 30  ",
+    "stored": "Happy 30",
+    "problem": null
+  },
+  {
+    "name": "a run of spaces",
+    "sent": "Happy   30",
+    "stored": "Happy 30",
+    "problem": null
+  },
+  {
+    "name": "a tab and a line break",
+    "sent": "Happy\t\n30",
+    "stored": "Happy 30",
+    "problem": null
+  },
+  {
+    "name": "U+2028 and U+2029",
+    "sent": "Happy\u202830\u2029now",
+    "stored": "Happy 30 now",
+    "problem": null
+  },
+  {
+    "name": "a no-break space",
+    "sent": "Happy\u00a030",
+    "stored": "Happy 30",
+    "problem": null
+  },
+  {
+    "name": "U+0085",
+    "sent": "Happy\u008530",
+    "stored": "Happy 30",
+    "problem": null
+  },
+  {
+    "name": "30 characters after the trim",
+    "sent": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
+    "stored": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "problem": null
+  },
+  {
+    "name": "nothing",
+    "sent": "",
+    "stored": null,
+    "problem": "Write your text."
+  },
+  {
+    "name": "only spaces",
+    "sent": " \t\n ",
+    "stored": null,
+    "problem": "Write your text."
+  },
+  {
+    "name": "a heart",
+    "sent": "I \u2665 you",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "an emoji",
+    "sent": "Hi \ud83d\ude00",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "Greek",
+    "sent": "\u0391\u03b8\u03ae\u03bd\u03b1",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "Cyrillic",
+    "sent": "\u0421\u0430\u0440\u0430\u0458\u0435\u0432\u043e",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "markup",
+    "sent": "<b>Lea</b>",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a quotation mark",
+    "sent": "\"Yes\"",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a slash",
+    "sent": "1/2",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a plus",
+    "sent": "1+1",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "an underscore",
+    "sent": "a_b",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a Roman numeral sign",
+    "sent": "\u2167",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "an Arabic digit",
+    "sent": "\u0663",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a zero-width space",
+    "sent": "a\u200bb",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a bell",
+    "sent": "a\u0007b",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a wrong character in 31",
+    "sent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u2665",
+    "stored": null,
+    "problem": "Use letters, numbers, spaces and . , ' - & ! ?"
+  },
+  {
+    "name": "a letter typed in two parts",
+    "sent": "c\u030c",
+    "stored": "\u010d",
+    "problem": null
+  },
+  {
+    "name": "30 letters typed in two parts",
+    "sent": "c\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030cc\u030c",
+    "stored": "\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d\u010d",
+    "problem": null
+  }
+]

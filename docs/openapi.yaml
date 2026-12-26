@@ -347,6 +347,173 @@ paths:
           $ref: '#/components/responses/TooManyTries'
         '500':
           $ref: '#/components/responses/ServerError'
+  /api/cart:
+    get:
+      tags:
+        - Cart
+      summary: 'This reads your cart.'
+      operationId: cart
+      responses:
+        '200':
+          description: "This is your cart at today's prices."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/cart/lines:
+    post:
+      tags:
+        - Cart
+      summary: 'This adds a line to your cart.'
+      operationId: addCartLine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartLineFields'
+      responses:
+        '200':
+          description: 'This is your cart with the line. A line it already held gets the quantity added. It stops at 10.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/CartProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/cart/lines/{id}':
+    delete:
+      tags:
+        - Cart
+      summary: 'This takes a line out of your cart.'
+      operationId: removeCartLine
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'This is your cart without the line.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+    patch:
+      tags:
+        - Cart
+      summary: "This changes a line's quantity."
+      operationId: changeCartLine
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartQuantity'
+      responses:
+        '200':
+          description: 'This is your cart with the new quantity.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/cart/merge:
+    post:
+      tags:
+        - Cart
+      summary: "This moves a guest's lines into your cart."
+      operationId: mergeGuestCart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestCart'
+      responses:
+        '200':
+          description: 'This is your cart with every line that was sent.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/CartProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
   '/api/admin/catalog/{id}':
     put:
       tags:
@@ -993,6 +1160,106 @@ components:
           minLength: 1
       type: object
       additionalProperties: false
+    Cart:
+      required:
+        - lines
+        - delivery_cents
+        - total_cents
+      properties:
+        lines:
+          description: 'The lines stand in the order they were added.'
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+          maxItems: 20
+        delivery_cents:
+          description: 'Whole euro cents. It is 0 for an empty cart.'
+          type: integer
+          enum:
+            - 0
+            - 500
+        total_cents:
+          description: 'Whole euro cents. Delivery is in it.'
+          type: integer
+          minimum: 0
+      type: object
+    CartLine:
+      required:
+        - id
+        - item
+        - text
+        - quantity
+      properties:
+        id:
+          type: string
+          format: uuid
+        item:
+          required:
+            - id
+            - name
+            - price_cents
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            price_cents:
+              description: "This is today's price of one in whole euro cents."
+              type: integer
+          type: object
+        text:
+          type: string
+        quantity:
+          type: integer
+          maximum: 10
+          minimum: 1
+      type: object
+    CartLineFields:
+      required:
+        - item_id
+        - text
+        - quantity
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        text:
+          description: "Latin letters, digits, spaces and . , ' - & ! ? only. Curly apostrophes become straight. Trimmed to one line."
+          type: string
+          maxLength: 30
+          minLength: 1
+        quantity:
+          type: integer
+          maximum: 10
+          minimum: 1
+      type: object
+      additionalProperties: false
+    CartQuantity:
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          maximum: 10
+          minimum: 1
+      type: object
+      additionalProperties: false
+    GuestCart:
+      required:
+        - key
+        - lines
+      properties:
+        key:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLineFields'
+          maxItems: 20
+      type: object
+      additionalProperties: false
   responses:
     FieldProblems:
       description: 'Some fields need a second look.'
@@ -1098,6 +1365,38 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    CartProblems:
+      description: 'Some fields need a second look.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            fields:
+              value:
+                type: 'about:blank'
+                title: 'Some fields need a second look.'
+                status: 400
+            full:
+              value:
+                type: 'about:blank'
+                title: 'Your cart is full.'
+                status: 400
+            noRoom:
+              value:
+                type: 'about:blank'
+                title: "Those lines don't fit in your cart."
+                status: 400
+            notJson:
+              value:
+                type: 'about:blank'
+                title: "The body isn't valid JSON."
+                status: 400
+            notAnObject:
+              value:
+                type: 'about:blank'
+                title: 'Send the fields as a JSON object.'
+                status: 400
   securitySchemes:
     accessToken:
       type: http
@@ -1112,5 +1411,7 @@ tags:
     name: Accounts
   -
     name: Shop
+  -
+    name: Cart
   -
     name: Admin

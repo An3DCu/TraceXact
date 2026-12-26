@@ -245,7 +245,7 @@ test("the header's last link stays empty until the first refresh answers", async
     within(header)
       .getAllByRole("link")
       .map((link) => link.textContent),
-  ).toEqual(["TraceXact", "Catalog", "Portfolio", "Team", "About"]);
+  ).toEqual(["TraceXact", "Catalog", "Portfolio", "Team", "About", "Cart"]);
 
   await refreshed.reply(signedInAnswer("token-1"));
   await started;

@@ -11,9 +11,11 @@ use flight\net\Route;
 use PDO;
 use Throwable;
 use TraceXact\Services\Accounts;
+use TraceXact\Services\Cart;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\Settings;
 use TraceXact\Data\About;
+use TraceXact\Data\Carts;
 use TraceXact\Data\Catalog;
 use TraceXact\Data\Connection;
 use TraceXact\Data\PositionedRecords;
@@ -27,6 +29,7 @@ use TraceXact\Http\Problem;
 use TraceXact\Routes\AccountRoutes;
 use TraceXact\Routes\AdminContentRoutes;
 use TraceXact\Routes\AuthRoutes;
+use TraceXact\Routes\CartRoutes;
 use TraceXact\Routes\HealthRoutes;
 use TraceXact\Routes\ShopRoutes;
 use TraceXact\Security\AccessTokens;
@@ -113,6 +116,7 @@ final readonly class App
         $adminWrites = new AdminWrites($origin, $signedIn, $limiter);
         (new AccountRoutes($app, $accounts, $signedIn, $adminWrites))->register();
         (new ShopRoutes($app, $catalog, $portfolio, $team, $about, $limiter))->register();
+        (new CartRoutes($app, new Cart($db, new Carts($db)), $signedIn, $origin))->register();
         (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);

@@ -18,6 +18,7 @@ final class MigrationsTest extends DatabaseTestCase
             '0002_refresh_tokens.sql',
             '0003_rate_limits.sql',
             '0004_shop_content.sql',
+            '0005_shop.sql',
         ], $names);
     }
 

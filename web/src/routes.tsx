@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 import { Frame } from "./components/Frame";
 import { AboutPage } from "./pages/about/AboutPage";
 import { AccountPage } from "./pages/account/AccountPage";
+import { CartPage } from "./pages/cart/CartPage";
 import { CatalogPage } from "./pages/catalog/CatalogPage";
 import { HomePage } from "./pages/home/HomePage";
 import { ItemPage } from "./pages/item/ItemPage";
@@ -29,6 +30,7 @@ export const routes: RouteObject[] = [
           { path: "portfolio", element: <PortfolioPage /> },
           { path: "team", element: <TeamPage /> },
           { path: "about", element: <AboutPage /> },
+          { path: "cart", element: <CartPage /> },
           { path: "sign-in", element: <SignInPage /> },
           { path: "register", element: <RegisterPage /> },
           { path: "account", element: <AccountPage /> },

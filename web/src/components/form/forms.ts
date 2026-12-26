@@ -17,3 +17,20 @@ export function problemFor(error: unknown, field: string): string | undefined {
 
   return error.problems.find((problem) => problem.field === field)?.detail;
 }
+
+/** This is what the cart page's links to sign-in and register carry. */
+export const fromCart = { from: "cart" };
+
+/**
+ * This function gives the page that follows sign-in or register. A customer who came from the cart
+ * goes back to it.
+ */
+export function afterSignIn(state: unknown): string {
+  const cameFromCart =
+    typeof state === "object" &&
+    state !== null &&
+    "from" in state &&
+    state.from === fromCart.from;
+
+  return cameFromCart ? "/cart" : "/account";
+}

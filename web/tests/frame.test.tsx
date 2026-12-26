@@ -1,6 +1,9 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
+import { queryClient } from "../src/api/queryClient";
 import { Frame } from "../src/components/Frame";
 import { PageError } from "../src/pages/page-error/PageError";
 import { routes } from "../src/routes";
@@ -8,9 +11,16 @@ import { routes } from "../src/routes";
 const footer =
   "TraceXact is a made-up shop for a portfolio project. Nothing here is for sale.";
 
+function show(router: ComponentProps<typeof RouterProvider>["router"]): void {
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+
 function open(path: string): void {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  show(createMemoryRouter(routes, { initialEntries: [path] }));
 }
 
 test.each(["/", "/nope"])("%s has the header and the footer", (path) => {
@@ -36,9 +46,7 @@ test("home shows its heading, its line and the way to the catalog", () => {
     screen.getByRole("heading", { level: 1, name: "Laser engraving to order" }),
   ).toBeDefined();
   expect(
-    screen.getByText(
-      "Pick a piece and give it a line of your own. Ordering opens in a later version.",
-    ),
+    screen.getByText("Pick a piece and give it a line of your own."),
   ).toBeDefined();
   expect(
     screen.getByRole("link", { name: "See the catalog" }).getAttribute("href"),
@@ -72,7 +80,7 @@ test("a page that throws shows one line inside the frame", () => {
     },
   ]);
 
-  render(<RouterProvider router={router} />);
+  show(router);
   quiet.mockRestore();
 
   expect(
@@ -93,6 +101,7 @@ test("every page sits under the error line", () => {
     "portfolio",
     "team",
     "about",
+    "cart",
     "sign-in",
     "register",
     "account",
@@ -110,7 +119,7 @@ test("a broken frame shows the line without the error's text", () => {
     { ...routes[0], path: "/", element: <BrokenFrame /> },
   ]);
 
-  render(<RouterProvider router={router} />);
+  show(router);
   quiet.mockRestore();
 
   expect(

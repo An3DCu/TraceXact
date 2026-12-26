@@ -49,10 +49,15 @@ async function items<T>(path: string): Promise<T[]> {
 }
 
 // Every key starts with "shop". A sign-in or a sign-out keeps only these.
-export function useCatalog() {
+export function useCatalog(
+  options: { enabled?: boolean; fresh?: boolean } = {},
+) {
   return useQuery({
     queryKey: ["shop", "catalog"],
     queryFn: () => items<CatalogItem>("/api/catalog"),
+    enabled: options.enabled ?? true,
+    // The cart page asks again each time it opens. Its prices are today's.
+    refetchOnMount: options.fresh === true ? "always" : true,
   });
 }
 

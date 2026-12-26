@@ -132,6 +132,20 @@ final class ContentRulesTest extends TestCase
         self::assertSame("First line.\n\nThird line.", ContentRules::aboutText(['text' => "\r\n  First line.\r\n\rThird line.  \n"]));
     }
 
+    public function testALongFieldStoresUnicodeLineBreaksAsOne(): void
+    {
+        self::assertSame("One.\nTwo.\nThree.", ContentRules::aboutText(['text' => "One.\u{2028}Two.\u{2029}Three."]));
+    }
+
+    public function testAOneLineFieldTurnsUnicodeLineBreaksIntoASpace(): void
+    {
+        $fields = ContentRules::catalogChange(
+            ['name' => "Oak\u{2028}coaster\u{2029}set", 'description' => 'Oak.', 'price_cents' => 1200],
+        );
+
+        self::assertSame('Oak coaster set', $fields['name']);
+    }
+
     public function testOtherControlCharactersAreRefused(): void
     {
         self::assertSame(

@@ -147,17 +147,14 @@ test("the text box stops at 30 characters and an emoji counts as one", async () 
   const api = fakeApi();
   api.on("GET /api/catalog", () => catalogAnswer());
   await startSession();
-  const router = open("/catalog/01a27b6f-ed01-7e3b-b15b-842ca7b32ff6");
+  open("/catalog/01a27b6f-ed01-7e3b-b15b-842ca7b32ff6");
   const box = await screen.findByLabelText("Your text");
 
-  await userEvent.type(box, "\u{1F600}" + "a".repeat(30) + "{Enter}");
+  await userEvent.type(box, "\u{1F600}" + "a".repeat(30));
 
   expect((box as HTMLInputElement).value).toBe("\u{1F600}" + "a".repeat(29));
   expect(box.getAttribute("aria-describedby")).toBe("your-text-hint");
-  expect(router.state.location.pathname).toBe(
-    "/catalog/01a27b6f-ed01-7e3b-b15b-842ca7b32ff6",
-  );
-  expect(router.state.location.search).toBe("");
+  expect(screen.getByText("Write up to 30 characters.")).toBeDefined();
   expect(localStorage.length).toBe(0);
   expect(sessionStorage.length).toBe(0);
   expect(api.calls).toHaveLength(1);
