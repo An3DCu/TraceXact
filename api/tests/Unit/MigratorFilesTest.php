@@ -66,6 +66,7 @@ final class MigratorFilesTest extends TestCase
                 '0003_rate_limits.sql',
                 '0004_shop_content.sql',
                 '0005_shop.sql',
+                '0006_cart_moves.sql',
             ],
             $migrator->files(),
         );

@@ -25,6 +25,7 @@ final class ShopTablesTest extends DatabaseTestCase
             [$user, 'casey@example.test', 'Casey Demo', 'not a hash'],
         );
         $this->insert('INSERT INTO carts (id, user_id) VALUES (?, ?)', [$cart, $user]);
+        $this->insert('INSERT INTO cart_moves (cart_id, move_id) VALUES (?, ?)', [$cart, UuidV7::generate()]);
         $this->insert(
             'INSERT INTO cart_lines (id, cart_id, item_id, text, quantity) VALUES (?, ?, ?, ?, ?)',
             [UuidV7::generate(), $cart, $item, 'Happy', 1],
@@ -102,7 +103,7 @@ final class ShopTablesTest extends DatabaseTestCase
     {
         self::db()->exec('DELETE FROM users');
 
-        foreach (['carts', 'cart_lines', 'orders', 'order_lines', 'mock_sessions'] as $table) {
+        foreach (['carts', 'cart_lines', 'cart_moves', 'orders', 'order_lines', 'mock_sessions'] as $table) {
             self::assertSame(0, self::rowCount($table), $table);
         }
     }
