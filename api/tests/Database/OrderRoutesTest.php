@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace TraceXact\Tests\Database;
 
+use PDO;
+use TraceXact\Config\DatabaseSettings;
 use TraceXact\Tests\Support\Answer;
+use TraceXact\Tests\Support\FailingPdo;
 use TraceXact\Tests\Support\FakeStripe;
+use TraceXact\Tests\Support\Http;
 use TraceXact\Tests\Unit\AddressRulesTest;
 
 final class OrderRoutesTest extends PaymentTestCase
@@ -135,6 +139,26 @@ final class OrderRoutesTest extends PaymentTestCase
         $this->wait(1801);
         $order = $this->asAccount('GET', "/api/orders/{$id}", $this->token)->json();
         self::assertSame(['expired', null], [$order['status'], $order['payment_url']]);
+    }
+
+    public function testAReadThatMeetsTwoDeadlocksRunsAgain(): void
+    {
+        $this->addLine();
+        $this->session();
+        $this->wait(1801);
+        $pdo = new FailingPdo(DatabaseSettings::fromEnvironment(), "UPDATE orders SET status = 'expired'", 1213, 2);
+
+        $answer = Http::send(
+            'GET',
+            '/api/orders',
+            ['Authorization' => "Bearer {$this->token}"],
+            connect: static fn(): PDO => $pdo,
+            clock: $this->clock,
+        );
+
+        self::assertSame(200, $answer->status);
+        self::assertSame(2, $pdo->refused);
+        self::assertSame(['expired', null], $this->statusAndPage($answer));
     }
 
     public function testAPendingStripeOrderHasNoPaymentPage(): void

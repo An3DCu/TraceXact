@@ -126,12 +126,13 @@ final class CartRulesTest extends TestCase
     public function testAGuestsWrongLineIsNamedByItsPlace(): void
     {
         $fields = ['key' => self::MOVE, 'lines' => [
-            ['item_id' => self::ITEM, 'text' => 'One', 'quantity' => 1],
+            ['item_id' => self::ITEM, 'text' => 'One', 'quantity' => 1, 'price_cents' => 1],
             ['item_id' => self::ITEM, 'text' => '♥', 'quantity' => 1],
             'three',
         ]];
 
         self::assertSame([
+            ['lines.0.price_cents', "This field isn't used here."],
             ['lines.1.text', "Use letters, numbers, spaces and . , ' - & ! ?"],
             ['lines.2', 'Send the lines as a list.'],
         ], self::fieldsAndLines(self::problems(static fn(array $f): mixed => CartRules::guestMove($f), $fields)));
