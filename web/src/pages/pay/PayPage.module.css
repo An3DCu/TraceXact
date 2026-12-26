@@ -14,24 +14,12 @@
   margin: 0;
 }
 
-.amounts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 12px;
+.order {
   margin: 0 0 12px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #ffffff;
-}
-
-.amounts dt {
-  overflow-wrap: anywhere;
-}
-
-.amounts dd {
-  margin: 0;
-  text-align: right;
 }
 
 .buttons {

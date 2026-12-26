@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { fetchMe, logOut, type Role } from "../../api/account";
 import { failureLine, UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
@@ -56,6 +56,9 @@ export function AccountPage() {
           <dd>{roleWords[me.data.role]}</dd>
         </dl>
       ) : null}
+      <p>
+        <Link to="/orders">Your orders</Link>
+      </p>
       <FormLine error={signOut.error} />
       <button
         type="button"

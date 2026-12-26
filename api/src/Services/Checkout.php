@@ -82,6 +82,7 @@ final readonly class Checkout
             throw new EmptyCart('The cart has no line.');
         }
 
+        $now = $this->clock->now();
         $order = new Order(
             UuidV7::generate(),
             $userId,
@@ -95,10 +96,12 @@ final readonly class Checkout
             ], $cart['lines']),
             $cart['delivery_cents'],
             $cart['total_cents'],
-            $this->clock->now()->add(new DateInterval("PT{$this->provider->lifetime()}S")),
+            $now,
+            $now->add(new DateInterval("PT{$this->provider->lifetime()}S")),
+            $this->provider->name(),
         );
         $oldSessions = $this->orders->expirePending($userId, $this->provider->name());
-        $this->orders->insert($order, $address, $this->provider->name());
+        $this->orders->insert($order, $address);
 
         return [$order, $oldSessions];
     }

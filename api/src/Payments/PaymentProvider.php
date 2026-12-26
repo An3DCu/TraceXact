@@ -34,6 +34,11 @@ interface PaymentProvider
     public function open(Order $order): PaymentPage;
 
     /**
+     * This method gives the address of an open session's page. Null means the shop doesn't have it.
+     */
+    public function pageOf(string $sessionId): ?string;
+
+    /**
      * This method ends a session early. Nobody can pay it after that. A session that has ended
      * already stays as it is.
      */

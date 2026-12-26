@@ -73,6 +73,8 @@ final class SpecTest extends TestCase
             '/api/payments/mock/{id}/pay',
             '/api/payments/mock/{id}/decline',
             '/api/payments/webhook',
+            '/api/orders',
+            '/api/orders/{id}',
             '/api/admin/catalog/{id}',
             '/api/admin/portfolio',
             '/api/admin/portfolio/{id}',

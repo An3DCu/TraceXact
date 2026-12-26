@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TraceXact\Tests\Database;
 
+use PDO;
 use TraceXact\Tests\Support\Http;
 
 final class RateLimitRoutesTest extends RouteTestCase
@@ -22,6 +23,23 @@ final class RateLimitRoutesTest extends RouteTestCase
         self::assertSame('application/problem+json', $answer->header('Content-Type'));
         self::assertSame(['type' => 'about:blank', 'title' => 'Too many tries.', 'status' => 429], $answer->json());
         self::assertSame(3, self::rowCount('users'));
+    }
+
+    public function testRegisterHasNoLimitWhenTheLimitsAreOff(): void
+    {
+        foreach (['a', 'b', 'c', 'd'] as $name) {
+            $answer = Http::send(
+                'POST',
+                '/api/auth/register',
+                ['Content-Type' => 'application/json', 'Origin' => Http::ORIGIN],
+                json_encode(self::account($name), JSON_THROW_ON_ERROR),
+                static fn(): PDO => self::db(),
+                rateLimits: false,
+            );
+            self::assertSame(201, $answer->status);
+        }
+
+        self::assertSame(0, self::rowCount('rate_limits'));
     }
 
     public function testForwardedHeadersDoNotChangeTheAddress(): void

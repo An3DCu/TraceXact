@@ -18,6 +18,17 @@ export function formatPrice(cents: number): string {
   return `${grouped}.${String(rest).padStart(2, "0")} EUR`;
 }
 
+const dayMonthYear = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/** This function writes a moment as "1 January 2030". It uses the visitor's own time zone. */
+export function formatDate(moment: Date): string {
+  return dayMonthYear.format(moment);
+}
+
 /** This function keeps the first characters of a text. An emoji counts as one character. */
 export function firstCharacters(text: string, count: number): string {
   return Array.from(text).slice(0, count).join("");

@@ -702,6 +702,64 @@ paths:
           $ref: '#/components/responses/TooManyTries'
         '500':
           $ref: '#/components/responses/ServerError'
+  /api/orders:
+    get:
+      tags:
+        - Orders
+      summary: 'This lists your orders.'
+      operationId: listOrders
+      responses:
+        '200':
+          description: 'These are your newest orders. The newest comes first.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/orders/{id}':
+    get:
+      tags:
+        - Orders
+      summary: 'This reads one of your orders.'
+      operationId: readOrder
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'This is your order with its address.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderWithAddress'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
   '/api/admin/catalog/{id}':
     put:
       tags:
@@ -1557,6 +1615,82 @@ components:
           type: string
           format: date-time
       type: object
+    Order:
+      required:
+        - id
+        - status
+        - created_at
+        - lines
+        - delivery_cents
+        - total_cents
+        - payment_url
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+            - expired
+        created_at:
+          description: 'This is when you checked out.'
+          type: string
+          format: date-time
+        lines:
+          type: array
+          items:
+            required:
+              - name
+              - text
+              - quantity
+              - price_cents
+            properties:
+              name:
+                type: string
+              text:
+                type: string
+              quantity:
+                type: integer
+                maximum: 10
+                minimum: 1
+              price_cents:
+                type: integer
+            type: object
+        delivery_cents:
+          type: integer
+        total_cents:
+          type: integer
+        payment_url:
+          description: 'A pending test order can be paid here. It is null for any other order.'
+          type:
+            - string
+            - 'null'
+          format: uri
+      type: object
+    OrderList:
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+          maxItems: 50
+      type: object
+    OrderWithAddress:
+      allOf:
+        -
+          $ref: '#/components/schemas/Order'
+        -
+          required:
+            - address
+          properties:
+            address:
+              $ref: '#/components/schemas/Address'
+          type: object
     PaymentResult:
       required:
         - status
@@ -1767,5 +1901,7 @@ tags:
     name: Cart
   -
     name: Payments
+  -
+    name: Orders
   -
     name: Admin

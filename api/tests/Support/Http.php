@@ -54,6 +54,7 @@ final class Http
         ?Closure $sweepNow = null,
         ?PaymentSettings $payments = null,
         ?ClientInterface $stripeHttp = null,
+        bool $rateLimits = true,
     ): Answer {
         self::setServer($method, $uri, $headers, $address);
         $_COOKIE = $cookies;
@@ -63,7 +64,7 @@ final class Http
 
         $connect ??= static fn(): PDO => throw new PDOException('No database in this test.');
         $app = App::create(
-            self::settings($debug, $origin, $payments),
+            self::settings($debug, $origin, $payments, $rateLimits),
             $connect,
             $clock,
             $sweepNow ?? static fn(): bool => false,
@@ -93,6 +94,7 @@ final class Http
         bool $debug = false,
         string $origin = self::ORIGIN,
         ?PaymentSettings $payments = null,
+        bool $rateLimits = true,
     ): Settings {
         return new Settings(
             new DatabaseSettings('127.0.0.1', 1, 'none', 'none', 'none'),
@@ -100,6 +102,7 @@ final class Http
             $debug,
             $origin,
             $payments ?? PaymentSettings::mock(self::MOCK_SECRET),
+            $rateLimits,
         );
     }
 

@@ -1,0 +1,16 @@
+.amounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+/* A text of 30 wide letters breaks before it leaves its column. */
+.amounts dt {
+  overflow-wrap: anywhere;
+}
+
+.amounts dd {
+  margin: 0;
+  text-align: right;
+}

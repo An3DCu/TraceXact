@@ -19,6 +19,7 @@ final class SettingsTest extends TestCase
     protected function setUp(): void
     {
         $names = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'TOKEN_SECRET', 'APP_DEBUG', 'APP_ORIGIN'];
+        $names[] = 'RATE_LIMITS';
 
         foreach ($names as $name) {
             $this->saved[$name] = getenv($name);
@@ -81,6 +82,18 @@ final class SettingsTest extends TestCase
         self::assertStringNotContainsString($value, $body);
         self::assertStringContainsString('TOKEN_SECRET must be at least 32 bytes', (string) file_get_contents($log));
         unlink($log);
+    }
+
+    public function testARequestStopsWhenTheLimitsAreOffOnTheShopsDatabase(): void
+    {
+        putenv('RATE_LIMITS=off');
+        self::assertFalse(Settings::fromEnvironment()->rateLimits);
+
+        putenv('DB_NAME=tracexact');
+        $this->expectExceptionObject(
+            new ConfigError('RATE_LIMITS=off only works with DB_NAME=tracexact_test.'),
+        );
+        Settings::fromEnvironment();
     }
 
     public function testTheShopAddressIsASchemeAndAHost(): void

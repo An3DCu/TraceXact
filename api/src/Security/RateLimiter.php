@@ -25,6 +25,7 @@ final readonly class RateLimiter
 
     /**
      * @param Closure(): bool $sweepNow It says whether this try also deletes old rows.
+     * @param bool $isOn Settings turns it off for the browser tests only. Nothing is counted then.
      */
     public function __construct(
         private Connection $db,
@@ -32,6 +33,7 @@ final readonly class RateLimiter
         private SigningSecret $secret,
         private Clock $clock,
         private Closure $sweepNow,
+        private bool $isOn = true,
     ) {}
 
     /**
@@ -52,6 +54,10 @@ final readonly class RateLimiter
      */
     public function take(array $tries): int
     {
+        if (!$this->isOn) {
+            return 0;
+        }
+
         $now = $this->clock->now();
         $nowMs = Times::toMilliseconds($now);
 

@@ -17,6 +17,7 @@ final readonly class Settings
         public bool $debug,
         public string $appOrigin,
         public PaymentSettings $payments,
+        public bool $rateLimits = true,
     ) {}
 
     public static function fromEnvironment(): self
@@ -27,7 +28,26 @@ final readonly class Settings
             Environment::optional('APP_DEBUG', '0') === '1',
             self::appOriginFromEnvironment(),
             PaymentSettings::fromEnvironment(),
+            self::rateLimitsFromEnvironment(),
         );
+    }
+
+    /**
+     * The browser tests turn the rate limits off. That only works on the test database.
+     */
+    public static function rateLimitsFromEnvironment(): bool
+    {
+        $value = Environment::optional('RATE_LIMITS', 'on');
+
+        if ($value !== 'on' && $value !== 'off') {
+            throw new ConfigError('RATE_LIMITS must be on or off.');
+        }
+
+        if ($value === 'off' && getenv('DB_NAME') !== 'tracexact_test') {
+            throw new ConfigError('RATE_LIMITS=off only works with DB_NAME=tracexact_test.');
+        }
+
+        return $value === 'on';
     }
 
     /**

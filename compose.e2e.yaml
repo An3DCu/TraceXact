@@ -1,0 +1,32 @@
+# This file turns compose.yaml into a second stack for the browser tests. It never works alone.
+# web/package.json has the commands. The project's own name gives it its own database and network.
+# The values below are fixed. A value in .env can't change them.
+name: tracexact-e2e
+
+services:
+  web:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:8081:80"
+
+  api:
+    restart: "no"
+    environment:
+      DB_NAME: tracexact_test
+      APP_DEBUG: "0"
+      APP_ORIGIN: http://localhost:8081
+      PAYMENT_PROVIDER: mock
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: ""
+      # The API won't start with this on any other database.
+      RATE_LIMITS: "off"
+
+  db:
+    restart: "no"
+    environment:
+      MYSQL_DATABASE: tracexact_test
+    ports: !reset []
+
+  mail:
+    restart: "no"
+    ports: !reset []

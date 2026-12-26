@@ -21,17 +21,17 @@ final readonly class Orders
         private Connection $db,
     ) {}
 
-    public function insert(Order $order, Address $address, string $provider): void
+    public function insert(Order $order, Address $address): void
     {
         $this->db->pdo()->prepare(
             'INSERT INTO orders (id, user_id, status, provider, delivery_cents, total_cents,'
-            . ' name, street, postal_code, city, country, phone, expires_at)'
-            . ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            . ' name, street, postal_code, city, country, phone, created_at, expires_at)'
+            . ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )->execute([
             $order->id,
             $order->userId,
             $order->status->value,
-            $provider,
+            $order->provider,
             $order->deliveryCents,
             $order->totalCents,
             $address->name,
@@ -40,6 +40,7 @@ final readonly class Orders
             $address->city,
             $address->country,
             $address->phone,
+            Times::toSql($order->createdAt),
             Times::toSql($order->expiresAt),
         ]);
         $insert = $this->db->pdo()->prepare(
@@ -165,6 +166,59 @@ final readonly class Orders
     }
 
     /**
+     * This method reads the account's newest orders. The newest comes first.
+     *
+     * @param string $userId It holds 16 bytes.
+     * @return list<Order>
+     */
+    public function newest(string $userId, int $most): array
+    {
+        $statement = $this->db->pdo()->prepare(
+            "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT {$most}",
+        );
+        $statement->execute([$userId]);
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+        $lines = $this->lines(
+            array_values(array_map(static fn(array $row): string => Rows::text($row, 'id'), $rows)),
+        );
+
+        return array_values(array_map(
+            static fn(array $row): Order => self::read($row, $lines[bin2hex(Rows::text($row, 'id'))] ?? []),
+            $rows,
+        ));
+    }
+
+    /**
+     * @param string $userId It holds 16 bytes.
+     * @param string $id It holds 16 bytes.
+     */
+    public function find(string $userId, string $id): ?Order
+    {
+        return $this->order('SELECT * FROM orders WHERE user_id = ? AND id = ?', [$userId, $id]);
+    }
+
+    /**
+     * @param string $userId It holds 16 bytes.
+     * @param string $id It holds 16 bytes.
+     */
+    public function address(string $userId, string $id): ?Address
+    {
+        $row = $this->row(
+            'SELECT name, street, postal_code, city, country, phone FROM orders WHERE user_id = ? AND id = ?',
+            [$userId, $id],
+        );
+
+        return $row === null ? null : new Address(
+            Rows::text($row, 'name'),
+            Rows::text($row, 'street'),
+            Rows::text($row, 'postal_code'),
+            Rows::text($row, 'city'),
+            Rows::text($row, 'country'),
+            Rows::text($row, 'phone'),
+        );
+    }
+
+    /**
      * @param list<string> $values
      */
     private function order(string $sql, array $values): ?Order
@@ -177,31 +231,57 @@ final readonly class Orders
 
         $id = Rows::text($row, 'id');
 
+        return self::read($row, $this->lines([$id])[bin2hex($id)] ?? []);
+    }
+
+    /**
+     * @param array<mixed> $row
+     * @param list<array{item_id: string, name: string, text: string, quantity: int, price_cents: int}> $lines
+     */
+    private static function read(array $row, array $lines): Order
+    {
         return new Order(
-            $id,
+            Rows::text($row, 'id'),
             Rows::text($row, 'user_id'),
             OrderStatus::from(Rows::text($row, 'status')),
-            $this->lines($id),
+            $lines,
             Rows::number($row, 'delivery_cents'),
             Rows::number($row, 'total_cents'),
+            Times::fromSql(Rows::text($row, 'created_at')),
             Times::fromSql(Rows::text($row, 'expires_at')),
+            Rows::text($row, 'provider'),
+            $row['session_id'] === null ? null : Rows::text($row, 'session_id'),
         );
     }
 
     /**
-     * @param string $orderId It holds 16 bytes.
-     * @return list<array{item_id: string, name: string, text: string, quantity: int, price_cents: int}>
+     * This method reads the lines of several orders at once.
+     *
+     * @param list<string> $orderIds Each holds 16 bytes.
+     * @return array<string, list<array{
+     *     item_id: string,
+     *     name: string,
+     *     text: string,
+     *     quantity: int,
+     *     price_cents: int,
+     * }>> Each key is an order's id in hex.
      */
-    private function lines(string $orderId): array
+    private function lines(array $orderIds): array
     {
+        if ($orderIds === []) {
+            return [];
+        }
+
+        $places = implode(', ', array_fill(0, count($orderIds), '?'));
         $statement = $this->db->pdo()->prepare(
-            'SELECT item_id, item_name, text, quantity, price_cents FROM order_lines WHERE order_id = ? ORDER BY id',
+            'SELECT order_id, item_id, item_name, text, quantity, price_cents FROM order_lines'
+            . " WHERE order_id IN ({$places}) ORDER BY id",
         );
-        $statement->execute([$orderId]);
+        $statement->execute($orderIds);
         $lines = [];
 
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $lines[] = [
+            $lines[bin2hex(Rows::text($row, 'order_id'))][] = [
                 'item_id' => Rows::text($row, 'item_id'),
                 'name' => Rows::text($row, 'item_name'),
                 'text' => Rows::text($row, 'text'),

@@ -24,6 +24,9 @@ final readonly class Order
         public array $lines,
         public int $deliveryCents,
         public int $totalCents,
+        public DateTimeImmutable $createdAt,
         public DateTimeImmutable $expiresAt,
+        public string $provider,
+        public ?string $sessionId = null,
     ) {}
 }
