@@ -9,11 +9,14 @@ import { HomePage } from "./pages/home/HomePage";
 import { ItemPage } from "./pages/item/ItemPage";
 import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { PageError } from "./pages/page-error/PageError";
+import { OrderPage } from "./pages/orders/OrderPage";
 import { OrdersPage } from "./pages/orders/OrdersPage";
 import { PayPage } from "./pages/pay/PayPage";
 import { PortfolioPage } from "./pages/portfolio/PortfolioPage";
 import { RegisterPage } from "./pages/register/RegisterPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
+import { StaffOrderPage } from "./pages/staff/StaffOrderPage";
+import { StaffOrdersPage } from "./pages/staff/StaffOrdersPage";
 import { TeamPage } from "./pages/team/TeamPage";
 import { ThanksPage } from "./pages/thanks/ThanksPage";
 
@@ -39,6 +42,9 @@ export const routes: RouteObject[] = [
           { path: "checkout", element: <CheckoutPage /> },
           { path: "thanks", element: <ThanksPage /> },
           { path: "orders", element: <OrdersPage /> },
+          { path: "orders/:id", element: <OrderPage /> },
+          { path: "staff/orders", element: <StaffOrdersPage /> },
+          { path: "staff/orders/:id", element: <StaffOrderPage /> },
           { path: "sign-in", element: <SignInPage /> },
           { path: "register", element: <RegisterPage /> },
           { path: "account", element: <AccountPage /> },

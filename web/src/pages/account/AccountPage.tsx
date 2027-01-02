@@ -1,6 +1,7 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router";
-import { fetchMe, logOut, type Role } from "../../api/account";
+import { logOut, type Role } from "../../api/account";
+import { useMe } from "../../api/me";
 import { failureLine, UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { FormLine } from "../../components/form/FormLine";
@@ -17,11 +18,7 @@ const roleWords: Record<Role, string> = {
 export function AccountPage() {
   usePageTitle("Your account");
   const session = useSession();
-  const me = useQuery({
-    queryKey: ["account", "me"],
-    queryFn: fetchMe,
-    enabled: session === "signedIn",
-  });
+  const me = useMe();
   const signOut = useMutation({ mutationFn: logOut });
 
   if (session === "signedOut") {

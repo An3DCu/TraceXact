@@ -22,6 +22,7 @@ final class MigrationsTest extends DatabaseTestCase
             '0005_shop.sql',
             '0006_cart_moves.sql',
             '0007_about_text.sql',
+            '0008_order_steps.sql',
         ], $names);
     }
 

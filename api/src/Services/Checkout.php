@@ -44,6 +44,8 @@ final readonly class Checkout
      */
     public function start(string $userId, Address $address): array
     {
+        // An order that ran out keeps its own reason. Only an open one gets replaced.
+        $this->orders->expireRunOut($userId, $this->clock->now());
         [$order, $oldSessions] = Deadlocks::retry(fn(): array => $this->db->transaction(
             fn(): array => $this->place($userId, $address),
         ));
@@ -55,7 +57,9 @@ final readonly class Checkout
         try {
             $page = $this->provider->open($order);
         } catch (PaymentPageClosed $e) {
-            $this->orders->setStatus($order->id, OrderStatus::Expired);
+            Deadlocks::retry(fn(): bool => $this->db->transaction(
+                fn(): bool => $this->orders->expire($order->id, EndedBy::NoPage, $this->clock->now()),
+            ));
 
             throw $e;
         }
@@ -100,7 +104,7 @@ final readonly class Checkout
             $now->add(new DateInterval("PT{$this->provider->lifetime()}S")),
             $this->provider->name(),
         );
-        $oldSessions = $this->orders->expirePending($userId, $this->provider->name());
+        $oldSessions = $this->orders->expirePending($userId, $this->provider->name(), $now);
         $this->orders->insert($order, $address);
 
         return [$order, $oldSessions];

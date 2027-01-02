@@ -8,17 +8,22 @@ use DateTimeImmutable;
 use PDO;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Services\Address;
+use TraceXact\Services\EndedBy;
 use TraceXact\Services\Order;
 use TraceXact\Services\OrderStatus;
+use TraceXact\Services\OrderStep;
+use TraceXact\Services\TimelineStep;
 
 /**
  * This class reads and writes the orders and order_lines tables. A query for a customer names the
- * account. A query for an event names the provider and its session.
+ * account. A query for an event names the provider and its session. A new status or step adds a
+ * line to the order's timeline.
  */
 final readonly class Orders
 {
     public function __construct(
         private Connection $db,
+        private OrderSteps $steps,
     ) {}
 
     public function insert(Order $order, Address $address): void
@@ -62,15 +67,18 @@ final readonly class Orders
                 $line['price_cents'],
             ]);
         }
+
+        $this->steps->add($order->id, TimelineStep::Ordered, $order->userId, $order->createdAt);
     }
 
     /**
-     * This method turns the account's pending orders expired. It gives the sessions they had.
+     * This method ends the account's pending orders. A newer one takes their place. It gives the
+     * sessions they had.
      *
      * @param string $userId It holds 16 bytes.
      * @return list<string>
      */
-    public function expirePending(string $userId, string $provider): array
+    public function expirePending(string $userId, string $provider, DateTimeImmutable $now): array
     {
         $statement = $this->db->pdo()->prepare(
             "SELECT id, provider, session_id FROM orders WHERE user_id = ? AND status = 'pending' FOR UPDATE",
@@ -79,7 +87,7 @@ final readonly class Orders
         $sessions = [];
 
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $this->setStatus(Rows::text($row, 'id'), OrderStatus::Expired);
+            $this->expire(Rows::text($row, 'id'), EndedBy::NewerOrder, $now);
 
             if ($row['session_id'] !== null && Rows::text($row, 'provider') === $provider) {
                 $sessions[] = Rows::text($row, 'session_id');
@@ -90,18 +98,50 @@ final readonly class Orders
     }
 
     /**
-     * This method turns the account's pending orders expired when their mock session has run out.
-     * Stripe tells the shop about its own sessions. No transaction is open around this call. A
-     * deadlock runs the update again.
+     * This method ends pending orders whose mock session has run out. Stripe tells the shop about
+     * its own sessions. The timeline gets the moment the session ended.
      *
-     * @param string $userId It holds 16 bytes.
+     * No transaction may be open around this call. A deadlock runs it again.
+     *
+     * @param ?string $userId It holds 16 bytes. Null stands for every account.
      */
-    public function expireRunOut(string $userId, DateTimeImmutable $now): void
+    public function expireRunOut(?string $userId, DateTimeImmutable $now): void
     {
-        Deadlocks::retry(fn(): bool => $this->db->pdo()->prepare(
-            "UPDATE orders SET status = 'expired'"
-            . " WHERE user_id = ? AND status = 'pending' AND provider = 'mock' AND expires_at < ?",
-        )->execute([$userId, Times::toSql($now)]));
+        $statement = $this->db->pdo()->prepare(
+            "SELECT id, expires_at FROM orders WHERE status = 'pending' AND provider = 'mock' AND expires_at < ?"
+            . ($userId === null ? '' : ' AND user_id = ?'),
+        );
+        $statement->execute([Times::toSql($now), ...($userId === null ? [] : [$userId])]);
+
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $id = Rows::text($row, 'id');
+            $endedAt = Times::fromSql(Rows::text($row, 'expires_at'));
+            Deadlocks::retry(fn(): bool => $this->db->transaction(
+                fn(): bool => $this->expire($id, EndedBy::Time, $endedAt),
+            ));
+        }
+    }
+
+    /**
+     * This method ends an order that is still pending. Call it inside a transaction.
+     *
+     * @param string $id It holds 16 bytes.
+     * @return bool False means the order wasn't pending any longer.
+     */
+    public function expire(string $id, EndedBy $reason, DateTimeImmutable $at): bool
+    {
+        $update = $this->db->pdo()->prepare(
+            "UPDATE orders SET status = 'expired', ended_by = ? WHERE id = ? AND status = 'pending'",
+        );
+        $update->execute([$reason->value, $id]);
+
+        if ($update->rowCount() === 0) {
+            return false;
+        }
+
+        $this->steps->add($id, $reason->line(), null, $at);
+
+        return true;
     }
 
     /**
@@ -118,20 +158,52 @@ final readonly class Orders
     }
 
     /**
+     * This method marks an order as declined. Call it inside a transaction. The caller has checked that
+     * the order was pending.
+     *
      * @param string $id It holds 16 bytes.
      */
-    public function setStatus(string $id, OrderStatus $status): void
+    public function setFailed(string $id, DateTimeImmutable $now): void
     {
-        $this->db->pdo()->prepare('UPDATE orders SET status = ? WHERE id = ?')->execute([$status->value, $id]);
+        $this->db->pdo()->prepare("UPDATE orders SET status = 'failed' WHERE id = ?")->execute([$id]);
+        $this->steps->add($id, TimelineStep::Declined, null, $now);
     }
 
     /**
+     * This method marks an order as paid. Call it inside a transaction. An order that had ended
+     * loses its reason.
+     *
      * @param string $id It holds 16 bytes.
      */
     public function setPaid(string $id, DateTimeImmutable $now): void
     {
-        $this->db->pdo()->prepare("UPDATE orders SET status = 'paid', paid_at = ? WHERE id = ?")
+        $this->db->pdo()->prepare("UPDATE orders SET status = 'paid', ended_by = NULL, paid_at = ? WHERE id = ?")
             ->execute([Times::toSql($now), $id]);
+        $this->steps->add($id, TimelineStep::Paid, null, $now);
+    }
+
+    /**
+     * This method moves a paid order one step on. Call it inside a transaction. The order has to
+     * stand at the step before. Of two people who press at once only one moves it.
+     *
+     * @param string $id It holds 16 bytes.
+     * @param string $personId It holds 16 bytes.
+     * @return bool False means the step isn't the order's next one. It also stands for no such order.
+     */
+    public function move(string $id, OrderStep $step, string $personId, DateTimeImmutable $now): bool
+    {
+        $update = $this->db->pdo()->prepare(
+            "UPDATE orders SET step = ? WHERE id = ? AND status = 'paid' AND step <=> ?",
+        );
+        $update->execute([$step->value, $id, $step->before()?->value]);
+
+        if ($update->rowCount() === 0) {
+            return false;
+        }
+
+        $this->steps->add($id, TimelineStep::from($step->value), $personId, $now);
+
+        return true;
     }
 
     /**
@@ -220,6 +292,16 @@ final readonly class Orders
     }
 
     /**
+     * This method reads an order of any account. Only the staff's routes may use it.
+     *
+     * @param string $id It holds 16 bytes.
+     */
+    public function ofAnyone(string $id): ?Order
+    {
+        return $this->order('SELECT * FROM orders WHERE id = ?', [$id]);
+    }
+
+    /**
      * @param list<string> $values
      */
     private function order(string $sql, array $values): ?Order
@@ -252,6 +334,8 @@ final readonly class Orders
             Times::fromSql(Rows::text($row, 'expires_at')),
             Rows::text($row, 'provider'),
             $row['session_id'] === null ? null : Rows::text($row, 'session_id'),
+            $row['step'] === null ? null : OrderStep::from(Rows::text($row, 'step')),
+            $row['ended_by'] === null ? null : EndedBy::from(Rows::text($row, 'ended_by')),
         );
     }
 

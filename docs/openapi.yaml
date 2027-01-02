@@ -5,7 +5,7 @@ info:
   license:
     name: MIT
     identifier: MIT
-  version: 0.3.0
+  version: 0.4.0-dev
 servers:
   -
     url: 'http://localhost:8080'
@@ -742,7 +742,7 @@ paths:
             format: uuid
       responses:
         '200':
-          description: 'This is your order with its address.'
+          description: 'This is your order with its address and its timeline.'
           content:
             application/json:
               schema:
@@ -753,6 +753,137 @@ paths:
           $ref: '#/components/responses/NotFound'
         '413':
           $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/staff/orders:
+    get:
+      tags:
+        - Staff
+      summary: 'This lists the orders for the staff.'
+      operationId: listStaffOrders
+      parameters:
+        -
+          name: show
+          in: query
+          description: "to_do gives the paid orders that haven't arrived. all gives every order."
+          schema:
+            type: string
+            default: to_do
+            enum:
+              - to_do
+              - all
+        -
+          name: after
+          in: query
+          description: 'The list goes on behind the order with this id.'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'These are up to 50 orders. to_do starts with the oldest payment. all starts with the newest order.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrderList'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/StaffOnly'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/staff/orders/{id}':
+    get:
+      tags:
+        - Staff
+      summary: 'This reads one order for the staff.'
+      operationId: readStaffOrder
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'This is the order with its address and its timeline.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrderPage'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/StaffOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/staff/orders/{id}/step':
+    post:
+      tags:
+        - Staff
+      summary: 'This moves a paid order one step on.'
+      description: "A step can't be skipped or taken back. The Origin header must be the shop's own address."
+      operationId: moveOrder
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NextStep'
+      responses:
+        '200':
+          description: 'The order took the step.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrderPage'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/StaffOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/AnotherStep'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
         '429':
           $ref: '#/components/responses/TooManyTries'
         '500':
@@ -1615,10 +1746,30 @@ components:
           type: string
           format: date-time
       type: object
+    OrderLine:
+      required:
+        - name
+        - text
+        - quantity
+        - price_cents
+      properties:
+        name:
+          type: string
+        text:
+          type: string
+        quantity:
+          type: integer
+          maximum: 10
+          minimum: 1
+        price_cents:
+          type: integer
+      type: object
     Order:
       required:
         - id
         - status
+        - step
+        - ended_by
         - created_at
         - lines
         - delivery_cents
@@ -1635,6 +1786,26 @@ components:
             - paid
             - failed
             - expired
+        step:
+          description: 'This is how far a paid order has come. It is null before the first step.'
+          type:
+            - string
+            - 'null'
+          enum:
+            - making
+            - sent
+            - delivered
+            - null
+        ended_by:
+          description: 'This says why an order expired. It is null for any other order and for some older ones.'
+          type:
+            - string
+            - 'null'
+          enum:
+            - time
+            - newer_order
+            - no_page
+            - null
         created_at:
           description: 'This is when you checked out.'
           type: string
@@ -1642,23 +1813,7 @@ components:
         lines:
           type: array
           items:
-            required:
-              - name
-              - text
-              - quantity
-              - price_cents
-            properties:
-              name:
-                type: string
-              text:
-                type: string
-              quantity:
-                type: integer
-                maximum: 10
-                minimum: 1
-              price_cents:
-                type: integer
-            type: object
+            $ref: '#/components/schemas/OrderLine'
         delivery_cents:
           type: integer
         total_cents:
@@ -1687,9 +1842,15 @@ components:
         -
           required:
             - address
+            - steps
           properties:
             address:
               $ref: '#/components/schemas/Address'
+            steps:
+              description: 'This is the timeline. The first step comes first.'
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderStep'
           type: object
     PaymentResult:
       required:
@@ -1701,6 +1862,140 @@ components:
             - paid
             - failed
       type: object
+    OrderStep:
+      required:
+        - step
+        - at
+      properties:
+        step:
+          type: string
+          enum:
+            - ordered
+            - paid
+            - declined
+            - timed_out
+            - replaced
+            - no_page
+            - making
+            - sent
+            - delivered
+        at:
+          type: string
+          format: date-time
+      type: object
+    NextStep:
+      required:
+        - step
+      properties:
+        step:
+          description: 'It has to be the step after the one the order stands at.'
+          type: string
+          enum:
+            - making
+            - sent
+            - delivered
+      type: object
+      additionalProperties: false
+    StaffOrder:
+      required:
+        - id
+        - customer
+        - status
+        - step
+        - ended_by
+        - created_at
+        - total_cents
+      properties:
+        id:
+          type: string
+          format: uuid
+        customer:
+          description: "This is the account's name."
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+            - expired
+        step:
+          description: 'This is how far a paid order has come. It is null before the first step.'
+          type:
+            - string
+            - 'null'
+          enum:
+            - making
+            - sent
+            - delivered
+            - null
+        ended_by:
+          description: 'This says why an order expired. It is null for any other order and for some older ones.'
+          type:
+            - string
+            - 'null'
+          enum:
+            - time
+            - newer_order
+            - no_page
+            - null
+        created_at:
+          type: string
+          format: date-time
+        total_cents:
+          type: integer
+      type: object
+    StaffOrderList:
+      required:
+        - items
+        - more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+          maxItems: 50
+        more:
+          description: 'This says whether the list goes on.'
+          type: boolean
+      type: object
+    StaffOrderPage:
+      allOf:
+        -
+          $ref: '#/components/schemas/StaffOrder'
+        -
+          required:
+            - delivery_cents
+            - next_step
+            - lines
+            - address
+            - steps
+          properties:
+            delivery_cents:
+              type: integer
+            next_step:
+              description: 'The order can take this step now. It is null when there is none.'
+              type:
+                - string
+                - 'null'
+              enum:
+                - making
+                - sent
+                - delivered
+                - null
+            lines:
+              type: array
+              items:
+                $ref: '#/components/schemas/OrderLine'
+            address:
+              $ref: '#/components/schemas/Address'
+            steps:
+              type: array
+              items:
+                allOf:
+                  - { $ref: '#/components/schemas/OrderStep' }
+                  - { required: [by], properties: { by: { description: "This is the name of the person who made the step. It is null for a payment, an order's end and a deleted person.", type: [string, 'null'] } }, type: object }
+          type: object
   responses:
     FieldProblems:
       description: 'Some fields need a second look.'
@@ -1865,6 +2160,29 @@ components:
                 type: 'about:blank'
                 title: 'Send the fields as a JSON object.'
                 status: 400
+    StaffOnly:
+      description: "Your account can't do that."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            notStaff:
+              value:
+                type: 'about:blank'
+                title: "Your account can't do that."
+                status: 403
+            notFromShop:
+              value:
+                type: 'about:blank'
+                title: "This request didn't come from the shop."
+                status: 403
+    AnotherStep:
+      description: 'This order is at another step now.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     PaymentOver:
       description: 'This payment is over.'
       content:
@@ -1903,5 +2221,7 @@ tags:
     name: Payments
   -
     name: Orders
+  -
+    name: Staff
   -
     name: Admin

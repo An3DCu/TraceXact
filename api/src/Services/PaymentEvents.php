@@ -78,13 +78,21 @@ final readonly class PaymentEvents
             return;
         }
 
-        if ($next !== OrderStatus::Paid) {
-            $this->orders->setStatus($order->id, $next);
+        $now = $this->clock->now();
+
+        if ($next === OrderStatus::Failed) {
+            $this->orders->setFailed($order->id, $now);
 
             return;
         }
 
-        $this->orders->setPaid($order->id, $this->clock->now());
+        if ($next === OrderStatus::Expired) {
+            $this->orders->expire($order->id, EndedBy::Time, $now);
+
+            return;
+        }
+
+        $this->orders->setPaid($order->id, $now);
 
         foreach ($order->lines as $line) {
             $this->carts->takeOut($cartId, $line['item_id'], $line['text'], $line['quantity']);

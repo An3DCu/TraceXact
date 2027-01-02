@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace TraceXact\Routes;
 
 use Closure;
-use DateTimeInterface;
-use DateTimeZone;
 use flight\Engine;
 use InvalidArgumentException;
 use OpenApi\Attributes as OA;
@@ -81,7 +79,7 @@ final readonly class OrderRoutes
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'This is your order with its address.',
+                description: 'This is your order with its address and its timeline.',
                 content: new OA\JsonContent(ref: '#/components/schemas/OrderWithAddress'),
             ),
             new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
@@ -101,16 +99,12 @@ final readonly class OrderRoutes
             throw new Refusal(404);
         }
 
-        [$order, $address] = $this->orders->find($userId, $bytes) ?? throw new Refusal(404);
+        [$order, $address, $steps] = $this->orders->find($userId, $bytes) ?? throw new Refusal(404);
 
-        Reply::json($this->app, 200, $this->shape($order) + ['address' => [
-            'name' => $address->name,
-            'street' => $address->street,
-            'postal_code' => $address->postalCode,
-            'city' => $address->city,
-            'country' => $address->country,
-            'phone' => $address->phone,
-        ]]);
+        Reply::json($this->app, 200, $this->shape($order) + [
+            'address' => OrderShapes::address($address),
+            'steps' => OrderShapes::steps($steps),
+        ]);
     }
 
     /**
@@ -139,13 +133,10 @@ final readonly class OrderRoutes
         return [
             'id' => UuidV7::toText($order->id),
             'status' => $order->status->value,
-            'created_at' => $order->createdAt->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM),
-            'lines' => array_map(static fn(array $line): array => [
-                'name' => $line['name'],
-                'text' => $line['text'],
-                'quantity' => $line['quantity'],
-                'price_cents' => $line['price_cents'],
-            ], $order->lines),
+            'step' => $order->step?->value,
+            'ended_by' => $order->endedBy?->value,
+            'created_at' => OrderShapes::moment($order->createdAt),
+            'lines' => OrderShapes::lines($order),
             'delivery_cents' => $order->deliveryCents,
             'total_cents' => $order->totalCents,
             'payment_url' => $this->orders->paymentPage($order),

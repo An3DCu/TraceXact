@@ -16,18 +16,21 @@
   background: var(--bar);
 }
 
-/* Links in the header read as plain text. The mouse underlines them. */
-.header a {
+/* Links in the header and the staff's bar read as plain text. The mouse underlines them. */
+.header a,
+.staff a {
   text-decoration: none;
 }
 
-.header a:hover {
+.header a:hover,
+.staff a:hover {
   text-decoration: underline 1px;
   text-underline-offset: 4px;
 }
 
 /* The current page keeps a thicker underline. */
-.header a[aria-current="page"] {
+.header a[aria-current="page"],
+.staff a[aria-current="page"] {
   text-decoration: underline 2px;
   text-underline-offset: 4px;
 }
@@ -37,6 +40,21 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   font-size: 13px;
+}
+
+.staff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.staff span {
+  color: var(--quiet);
 }
 
 .siteName {

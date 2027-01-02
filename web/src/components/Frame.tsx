@@ -1,16 +1,19 @@
 import { Link, NavLink, Outlet } from "react-router";
 import { useCartCount, useGuestCartMove } from "../api/cart";
+import { useMe } from "../api/me";
 import { useSession } from "../api/session";
 import styles from "./Frame.module.css";
 
 /**
  * This component renders the header and the footer around every page. Catalog stays current on
- * an item page.
+ * an item page. The staff and the admin get a second bar.
  */
 export function Frame() {
   const session = useSession();
   const count = useCartCount();
   useGuestCartMove();
+  const role = useMe().data?.role;
+  const isStaff = role === "staff" || role === "admin";
 
   return (
     <div className={styles.page}>
@@ -35,6 +38,12 @@ export function Frame() {
           ) : null}
         </nav>
       </header>
+      {isStaff ? (
+        <nav aria-label="Staff" className={styles.staff}>
+          <span>Staff</span>
+          <NavLink to="/staff/orders">Orders</NavLink>
+        </nav>
+      ) : null}
       <main className={styles.main}>
         <Outlet />
       </main>

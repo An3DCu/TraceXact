@@ -19,6 +19,8 @@ function order(status = "paid", more: object = {}) {
   return {
     id: `order-${status}`,
     status,
+    step: null,
+    ended_by: null,
     created_at: "2030-01-01T12:00:00+00:00",
     lines: [
       { name: "Coaster", text: "Happy 30", quantity: 2, price_cents: 1200 },
@@ -69,24 +71,117 @@ test("an order shows its date, status, lines and amounts", async () => {
     "Total",
     "29.00 EUR",
   ]);
-  expect(within(box).queryByRole("link")).toBeNull();
+  expect(
+    within(box)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]),
+  ).toEqual([["1 January 2030", "/orders/order-paid"]]);
 });
 
-test("each status reads as a phrase and the list keeps the API's sequence", async () => {
+test("each state reads as a phrase and the list keeps the API's sequence", async () => {
+  const states: [string, object, string][] = [
+    ["pending", {}, "Waiting for payment"],
+    ["paid", {}, "Paid"],
+    ["paid", { step: "making" }, "Being made"],
+    ["paid", { step: "sent" }, "On its way"],
+    ["paid", { step: "delivered" }, "Delivered"],
+    ["failed", {}, "Payment declined"],
+    ["expired", { ended_by: "time" }, "Payment timed out"],
+    ["expired", { ended_by: "newer_order" }, "Replaced by a newer order"],
+    ["expired", { ended_by: "no_page" }, "The payment page didn't open"],
+    ["expired", {}, "Payment timed out"],
+  ];
   await customer(
-    order("pending"),
-    order("paid"),
-    order("failed"),
-    order("expired"),
+    ...states.map(([status, more], place) =>
+      order(status, { ...more, id: `order-${String(place)}` }),
+    ),
   );
   open("/orders");
 
   const boxes = await screen.findAllByRole("listitem");
 
   expect(boxes.map((box) => box.querySelectorAll("p")[1]?.textContent)).toEqual(
-    ["Waiting for payment", "Paid", "Payment declined", "Payment timed out"],
+    states.map(([, , words]) => words),
   );
 });
+
+const address = {
+  name: "Robin Demo",
+  street: "Test Street 1",
+  postal_code: "10000",
+  city: "Testville",
+  country: "Testland",
+  phone: "+1 555 0100",
+};
+
+test("one order shows its timeline, its lines and its address", async () => {
+  const api = await customer();
+  api.on("GET /api/orders/order-paid", () =>
+    Response.json(
+      order("paid", {
+        step: "making",
+        address,
+        steps: [
+          { step: "ordered", at: "2029-12-31T15:05:00Z" },
+          { step: "paid", at: "2029-12-31T15:06:00Z" },
+          { step: "making", at: "2030-01-01T01:12:00Z" },
+        ],
+      }),
+    ),
+  );
+  open("/orders/order-paid");
+
+  const lines = await screen.findAllByRole("listitem");
+
+  // The tests run in Tokyo. It is nine hours ahead.
+  expect(lines.map((line) => line.textContent)).toEqual([
+    "1 January 2030, 00:05Ordered",
+    "1 January 2030, 00:06Paid",
+    "1 January 2030, 10:12Being made",
+  ]);
+  const main = screen.getByRole("main").textContent;
+  expect(main).toContain('Coaster "Happy 30" x2');
+  expect(main).toContain("29.00 EUR");
+  expect(main).toContain("10000 Testville, Testland");
+  expect(
+    screen.getByRole("link", { name: "All your orders" }).getAttribute("href"),
+  ).toBe("/orders");
+});
+
+test("another account's order shows the not-found text", async () => {
+  const api = await customer();
+  api.on("GET /api/orders/other", () =>
+    problemAnswer(404, "There's nothing here."),
+  );
+  open("/orders/other");
+
+  expect(await screen.findByText("Back to the catalog")).toBeDefined();
+  expect(document.title).toBe("TraceXact");
+});
+
+test("a visitor signs in first and lands on the order", async () => {
+  const api = fakeApi();
+  api.on("POST /api/auth/login", () => signedInAnswer("token-1"));
+  api.on("GET /api/orders/order-paid", () =>
+    Response.json(order("paid", { address, steps: [] })),
+  );
+  await startSession();
+  const router = open("/orders/order-paid");
+
+  await signIn();
+
+  expect(await screen.findByText("Robin Demo", { exact: false })).toBeDefined();
+  expect(router.state.location.pathname).toBe("/orders/order-paid");
+});
+
+async function signIn() {
+  await userEvent.type(
+    await screen.findByLabelText("Email"),
+    "casey@example.test",
+  );
+  await userEvent.type(screen.getByLabelText("Password"), "correct horse");
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+}
 
 test("a pending order leads to its payment inside the app", async () => {
   const id = "01a2b2f8-ccdb-7f0e-b2fe-722b2d8a6c25";
