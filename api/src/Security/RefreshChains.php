@@ -30,9 +30,6 @@ final readonly class RefreshChains
     /** A used token that comes back within this many seconds of its use gets a new token. */
     public const REUSE_SECONDS = 10;
 
-    /** A token is 32 random bytes in Base64url without padding. */
-    private const SHAPE = '/^[A-Za-z0-9_-]{43}$/D';
-
     public function __construct(
         private Connection $db,
         private RefreshTokens $tokens,
@@ -49,12 +46,12 @@ final readonly class RefreshChains
      */
     public function rotate(#[SensitiveParameter] string $token): ?Rotation
     {
-        if (preg_match(self::SHAPE, $token) !== 1) {
+        if (!RandomToken::hasShape($token)) {
             return null;
         }
 
         return Deadlocks::retry(fn(): ?Rotation => $this->db->transaction(function () use ($token): ?Rotation {
-            $row = $this->tokens->lockByHash(self::hash($token));
+            $row = $this->tokens->lockByHash(RandomToken::hash($token));
             // A request that waited for the lock reads the time after it.
             $now = $this->clock->now();
 
@@ -96,12 +93,12 @@ final readonly class RefreshChains
      */
     public function end(#[SensitiveParameter] string $token, string $userId): void
     {
-        if (preg_match(self::SHAPE, $token) !== 1) {
+        if (!RandomToken::hasShape($token)) {
             return;
         }
 
         Deadlocks::retry(fn() => $this->db->transaction(function () use ($token, $userId): void {
-            $row = $this->tokens->lockByHash(self::hash($token));
+            $row = $this->tokens->lockByHash(RandomToken::hash($token));
 
             if ($row !== null && hash_equals($row->userId, $userId)) {
                 $this->tokens->revokeFamily($row->familyId, $this->clock->now());
@@ -109,21 +106,16 @@ final readonly class RefreshChains
         }));
     }
 
-    public static function hash(#[SensitiveParameter] string $token): string
-    {
-        return hash('sha256', $token, true);
-    }
-
     private function add(string $userId, string $familyId): string
     {
         $now = $this->clock->now();
-        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $token = RandomToken::make();
 
         $this->tokens->insert(
             UuidV7::generate(),
             $userId,
             $familyId,
-            self::hash($token),
+            RandomToken::hash($token),
             $now,
             $now->modify('+' . self::LIFETIME_SECONDS . ' seconds'),
         );

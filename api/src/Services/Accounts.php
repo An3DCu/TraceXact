@@ -6,13 +6,15 @@ namespace TraceXact\Services;
 
 use SensitiveParameter;
 use TraceXact\Data\Connection;
+use TraceXact\Data\Deadlocks;
 use TraceXact\Data\Users;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Security\Passwords;
 use TraceXact\Security\RefreshChains;
 
 /**
- * This class makes accounts. It checks passwords at log in. It moves people on and off the staff.
+ * This class makes accounts. It checks passwords at log in and starts a sign-in's chain. It
+ * moves people on and off the staff.
  */
 final readonly class Accounts
 {
@@ -114,5 +116,23 @@ final readonly class Accounts
         $found = $this->users->findWithHash($email);
 
         return Passwords::verify($password, $found['hash'] ?? null) ? $found['user'] ?? null : null;
+    }
+
+    /**
+     * This method starts the chain of a sign-in. The password can change between its check and this.
+     *
+     * @param User $user It's the account as the password's check read it.
+     * @return ?string Null means the password changed or the account is gone.
+     */
+    public function startChain(User $user): ?string
+    {
+        return Deadlocks::retry(fn(): ?string => $this->db->transaction(function () use ($user): ?string {
+            $now = $this->users->lock($user->id);
+
+            // The times are two objects. == compares the moments.
+            return $now !== null && $now->passwordChangedAt == $user->passwordChangedAt
+                ? $this->chains->start($user->id)
+                : null;
+        }));
     }
 }

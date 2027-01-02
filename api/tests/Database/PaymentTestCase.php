@@ -7,6 +7,7 @@ namespace TraceXact\Tests\Database;
 use Closure;
 use PDO;
 use TraceXact\Tests\Support\Answer;
+use TraceXact\Tests\Support\ErrorLog;
 use TraceXact\Tests\Support\FakeStripe;
 use TraceXact\Tests\Support\Http;
 use TraceXact\Tests\Unit\AddressRulesTest;
@@ -49,6 +50,7 @@ abstract class PaymentTestCase extends RouteTestCase
             address: $address,
             payments: $this->stripe === null ? null : FakeStripe::settings(),
             stripeHttp: $this->stripe,
+            mailer: $this->mailer,
         );
     }
 
@@ -123,18 +125,7 @@ abstract class PaymentTestCase extends RouteTestCase
      */
     protected static function logged(Closure $send, int $status): string
     {
-        $file = (string) tempnam(sys_get_temp_dir(), 'log');
-        $previous = (string) ini_get('error_log');
-        ini_set('error_log', $file);
-
-        try {
-            self::assertSame($status, $send()->status);
-
-            return (string) file_get_contents($file);
-        } finally {
-            ini_set('error_log', $previous);
-            unlink($file);
-        }
+        return ErrorLog::during(static fn() => self::assertSame($status, $send()->status));
     }
 
     /**

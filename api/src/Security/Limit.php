@@ -17,6 +17,9 @@ enum Limit: string
     case LogInHour = 'login-hour';
     case LogInEmail = 'login-email';
     case Refresh = 'refresh-minute';
+    case ResetLink = 'reset-link-hour';
+    case ResetLinkEmail = 'reset-link-email';
+    case ResetPassword = 'reset-password-hour';
     case Health = 'health-minute';
     case Catalog = 'catalog-minute';
     case Portfolio = 'portfolio-minute';
@@ -41,7 +44,8 @@ enum Limit: string
             self::LogInMinute => 5,
             self::LogInHour => 20,
             self::LogInEmail => 5,
-            self::Refresh => 10,
+            self::Refresh, self::ResetLink, self::ResetPassword => 10,
+            self::ResetLinkEmail => 3,
             self::Health => 60,
             self::Catalog, self::Portfolio, self::Team, self::About, self::StaffRead => 120,
             self::AdminWrite, self::Webhook, self::Orders, self::StaffWrite => 60,
@@ -52,7 +56,8 @@ enum Limit: string
     public function seconds(): int
     {
         return match ($this) {
-            self::RegisterHour, self::LogInHour, self::Checkout => 3_600,
+            self::RegisterHour, self::LogInHour, self::Checkout,
+            self::ResetLink, self::ResetLinkEmail, self::ResetPassword => 3_600,
             self::RegisterDay => 86_400,
             self::LogInMinute, self::Refresh, self::Health,
             self::Catalog, self::Portfolio, self::Team, self::About,

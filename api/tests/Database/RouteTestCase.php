@@ -7,6 +7,7 @@ namespace TraceXact\Tests\Database;
 use PDO;
 use TraceXact\Tests\Support\Answer;
 use TraceXact\Tests\Support\FakeClock;
+use TraceXact\Tests\Support\FakeMailer;
 use TraceXact\Tests\Support\Http;
 
 /**
@@ -16,6 +17,7 @@ use TraceXact\Tests\Support\Http;
 abstract class RouteTestCase extends DatabaseTestCase
 {
     protected FakeClock $clock;
+    protected FakeMailer $mailer;
 
     private int $nextAddress = 1;
 
@@ -23,6 +25,7 @@ abstract class RouteTestCase extends DatabaseTestCase
     {
         parent::setUp();
         $this->clock = new FakeClock();
+        $this->mailer = new FakeMailer();
     }
 
     /**
@@ -46,6 +49,7 @@ abstract class RouteTestCase extends DatabaseTestCase
             clock: $this->clock,
             cookies: $cookies,
             address: $address,
+            mailer: $this->mailer,
         );
     }
 

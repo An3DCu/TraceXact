@@ -11,6 +11,8 @@ import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { PageError } from "./pages/page-error/PageError";
 import { OrderPage } from "./pages/orders/OrderPage";
 import { OrdersPage } from "./pages/orders/OrdersPage";
+import { ForgotPasswordPage } from "./pages/password/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/password/ResetPasswordPage";
 import { PayPage } from "./pages/pay/PayPage";
 import { PortfolioPage } from "./pages/portfolio/PortfolioPage";
 import { RegisterPage } from "./pages/register/RegisterPage";
@@ -49,6 +51,8 @@ export const routes: RouteObject[] = [
           { path: "staff/people", element: <PeoplePage /> },
           { path: "sign-in", element: <SignInPage /> },
           { path: "register", element: <RegisterPage /> },
+          { path: "forgot-password", element: <ForgotPasswordPage /> },
+          { path: "reset-password", element: <ResetPasswordPage /> },
           { path: "account", element: <AccountPage /> },
           { path: "*", element: <NotFoundPage /> },
         ],

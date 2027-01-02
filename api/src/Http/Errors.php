@@ -8,11 +8,25 @@ use flight\Engine;
 use Throwable;
 
 /**
- * This class turns an exception into a 500 problem. The details go to the container's log.
+ * This class turns an exception into a 500 problem. The details go to the container's log. It
+ * also logs an exception whose answer is already out.
  */
 final class Errors
 {
     public static function report(Engine $app, Throwable $e, bool $debug): void
+    {
+        self::log($e);
+
+        $details = $debug ? [
+            'exception' => $e::class,
+            'message' => $e->getMessage(),
+            'at' => self::place($e->getFile()) . ':' . $e->getLine(),
+        ] : null;
+
+        Problem::send($app, 500, [], $details);
+    }
+
+    public static function log(Throwable $e): void
     {
         error_log(sprintf(
             '%s: %s at %s:%d%s%s',
@@ -23,14 +37,6 @@ final class Errors
             PHP_EOL,
             $e->getTraceAsString(),
         ));
-
-        $details = $debug ? [
-            'exception' => $e::class,
-            'message' => $e->getMessage(),
-            'at' => self::place($e->getFile()) . ':' . $e->getLine(),
-        ] : null;
-
-        Problem::send($app, 500, [], $details);
     }
 
     /**

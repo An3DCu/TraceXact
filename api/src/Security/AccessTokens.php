@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace TraceXact\Security;
 
+use DateTimeImmutable;
 use DomainException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use InvalidArgumentException;
+use TraceXact\Data\Times;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Time\Clock;
 use TypeError;
@@ -29,22 +31,27 @@ final readonly class AccessTokens
         private Clock $clock,
     ) {}
 
-    public function issue(string $userId): string
+    /**
+     * @param ?DateTimeImmutable $at Null stands for now. A sign-in passes the time it began. A
+     * password that changes while it runs then ends its token too.
+     */
+    public function issue(string $userId, ?DateTimeImmutable $at = null): string
     {
-        $now = $this->clock->now()->getTimestamp();
+        $at ??= $this->clock->now();
 
         return JWT::encode([
             'iss' => self::ISSUER,
             'sub' => UuidV7::toText($userId),
-            'iat' => $now,
-            'exp' => $now + self::LIFETIME_SECONDS,
+            // A whole second can't say whether the token or the new password came first.
+            'iat' => Times::toMilliseconds($at) / 1000,
+            'exp' => $at->getTimestamp() + self::LIFETIME_SECONDS,
         ], $this->secret->bytes(), self::ALGORITHM);
     }
 
     /**
-     * @return ?string It's the user's id as 16 bytes. Null means the token doesn't hold.
+     * @return ?TokenClaims Null means the token doesn't hold.
      */
-    public function userId(string $token): ?string
+    public function read(string $token): ?TokenClaims
     {
         // The library reads the time and the leeway from two static fields.
         JWT::$timestamp = $this->clock->now()->getTimestamp();
@@ -59,10 +66,11 @@ final readonly class AccessTokens
         }
 
         $subject = $claims->sub ?? null;
+        $issuedAt = $claims->iat ?? null;
 
         if (
             ($claims->iss ?? null) !== self::ISSUER
-            || !is_int($claims->iat ?? null)
+            || (!is_int($issuedAt) && !is_float($issuedAt))
             || !is_int($claims->exp ?? null)
             || !is_string($subject)
         ) {
@@ -70,7 +78,7 @@ final readonly class AccessTokens
         }
 
         try {
-            return UuidV7::fromText($subject);
+            return new TokenClaims(UuidV7::fromText($subject), (int) round($issuedAt * 1000));
         } catch (InvalidArgumentException) {
             return null;
         }

@@ -11,11 +11,12 @@ use TraceXact\Data\Orders;
 use TraceXact\Data\OrderSteps;
 use TraceXact\Data\StaffOrderRow;
 use TraceXact\Data\StaffOrders;
+use TraceXact\Http\AfterAnswer;
 use TraceXact\Time\Clock;
 
 /**
- * This class is the staff's side of the orders. It reads any account's order and moves it on. A
- * mock session that has run out ends its order first.
+ * This class is the staff's side of the orders. It reads any account's order and moves it on.
+ * The customer gets a mail for each step. A mock session that has run out ends its order first.
  */
 final readonly class OrderDesk
 {
@@ -27,6 +28,8 @@ final readonly class OrderDesk
         private OrderSteps $steps,
         private StaffOrders $lists,
         private Clock $clock,
+        private AfterAnswer $afterAnswer,
+        private OrderMails $mails,
     ) {}
 
     /**
@@ -79,8 +82,14 @@ final readonly class OrderDesk
      */
     public function move(string $id, OrderStep $step, string $personId): bool
     {
-        return Deadlocks::retry(fn(): bool => $this->db->transaction(
+        $isMoved = Deadlocks::retry(fn(): bool => $this->db->transaction(
             fn(): bool => $this->orders->move($id, $step, $personId, $this->clock->now()),
         ));
+
+        if ($isMoved) {
+            $this->afterAnswer->add(fn() => $this->mails->send($id, $step));
+        }
+
+        return $isMoved;
     }
 }

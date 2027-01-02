@@ -122,6 +122,14 @@ final readonly class RateLimiter
         return $wait;
     }
 
+    /**
+     * This method forgets every try of one window.
+     */
+    public function lift(Limit $limit, string $subject): void
+    {
+        $this->buckets->delete($this->bucket($limit, $subject));
+    }
+
     private function bucket(Limit $limit, string $subject): string
     {
         return hash_hmac('sha256', $limit->value . "\n" . $subject, $this->secret->bytes(), true);

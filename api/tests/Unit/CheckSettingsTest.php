@@ -67,6 +67,29 @@ final class CheckSettingsTest extends TestCase
         self::assertSame([1, "RATE_LIMITS must be on or off. The API won't start.\n"], $check('0', 'tracexact_test'));
     }
 
+    public function testABadMailSettingStopsTheStart(): void
+    {
+        $check = static fn(string $name, string $value): array => self::check(
+            Http::TEST_SECRET,
+            'http://localhost:8080',
+            [$name => $value],
+        );
+
+        foreach (['0', '65536', '25 ', 'smtp', '-1'] as $port) {
+            self::assertSame(
+                [1, "MAIL_PORT must be a port number. The API won't start.\n"],
+                $check('MAIL_PORT', $port),
+            );
+        }
+
+        self::assertSame([0, ''], $check('MAIL_PORT', '65535'));
+        self::assertSame([1, "MAIL_FROM must be an email. The API won't start.\n"], $check('MAIL_FROM', 'the shop'));
+        self::assertSame(
+            [1, "MAIL_HOST is empty. Copy .env.example to .env and fill it in. The API won't start.\n"],
+            $check('MAIL_HOST', ''),
+        );
+    }
+
     /**
      * @param array<string, string> $more
      * @return array{int, string} It holds the exit code and what the script wrote to stderr.

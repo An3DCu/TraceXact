@@ -34,6 +34,9 @@ services:
       MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET:-}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      MAIL_HOST: ${MAIL_HOST:-mail}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-shop@tracexact.test}
     volumes:
       - ./api:/app
       - ./docs:/docs

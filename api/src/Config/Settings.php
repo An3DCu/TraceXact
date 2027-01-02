@@ -17,6 +17,7 @@ final readonly class Settings
         public bool $debug,
         public string $appOrigin,
         public PaymentSettings $payments,
+        public MailSettings $mail,
         public bool $rateLimits = true,
     ) {}
 
@@ -28,6 +29,7 @@ final readonly class Settings
             Environment::optional('APP_DEBUG', '0') === '1',
             self::appOriginFromEnvironment(),
             PaymentSettings::fromEnvironment(),
+            MailSettings::fromEnvironment(),
             self::rateLimitsFromEnvironment(),
         );
     }

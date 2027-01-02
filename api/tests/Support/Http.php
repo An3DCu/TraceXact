@@ -10,8 +10,10 @@ use PDOException;
 use Stripe\HttpClient\ClientInterface;
 use TraceXact\App;
 use TraceXact\Config\DatabaseSettings;
+use TraceXact\Config\MailSettings;
 use TraceXact\Config\PaymentSettings;
 use TraceXact\Config\Settings;
+use TraceXact\Mail\Mailer;
 use TraceXact\Security\SigningSecret;
 use TraceXact\Time\Clock;
 
@@ -55,6 +57,7 @@ final class Http
         ?PaymentSettings $payments = null,
         ?ClientInterface $stripeHttp = null,
         bool $rateLimits = true,
+        ?Mailer $mailer = null,
     ): Answer {
         self::setServer($method, $uri, $headers, $address);
         $_COOKIE = $cookies;
@@ -69,6 +72,7 @@ final class Http
             $clock,
             $sweepNow ?? static fn(): bool => false,
             $stripeHttp,
+            $mailer ?? new FakeMailer(),
         );
 
         ob_start();
@@ -102,6 +106,7 @@ final class Http
             $debug,
             $origin,
             $payments ?? PaymentSettings::mock(self::MOCK_SECRET),
+            new MailSettings('127.0.0.1', 1, 'shop@tracexact.test'),
             $rateLimits,
         );
     }

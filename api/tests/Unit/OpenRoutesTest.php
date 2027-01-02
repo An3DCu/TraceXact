@@ -20,6 +20,8 @@ final class OpenRoutesTest extends TestCase
             'POST /api/auth/register',
             'POST /api/auth/login',
             'POST /api/auth/refresh',
+            'POST /api/auth/forgot-password',
+            'POST /api/auth/reset-password',
             'GET /api/catalog',
             'GET /api/portfolio',
             'GET /api/team',

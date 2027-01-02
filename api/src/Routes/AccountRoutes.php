@@ -166,7 +166,7 @@ final readonly class AccountRoutes
     private function bringBack(): void
     {
         $this->guard->adminWrite();
-        $email = AccountRules::formerStaffEmail(JsonBody::fields($this->app->request()));
+        $email = AccountRules::onlyEmail(JsonBody::fields($this->app->request()));
 
         try {
             $staff = $this->accounts->bringBack($email);

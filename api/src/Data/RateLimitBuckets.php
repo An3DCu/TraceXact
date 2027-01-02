@@ -72,6 +72,11 @@ final readonly class RateLimitBuckets
             ->execute([Times::toSql($start), $tries, $bucket]);
     }
 
+    public function delete(string $bucket): void
+    {
+        $this->db->pdo()->prepare('DELETE FROM rate_limits WHERE bucket = ?')->execute([$bucket]);
+    }
+
     /**
      * @return int It's the number of rows that went.
      */

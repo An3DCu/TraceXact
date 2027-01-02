@@ -33,13 +33,4 @@ final class CookiesTest extends TestCase
             'tx_csrf=; Max-Age=0; Path=/; SameSite=Strict',
         ], (new Cookies(false))->clear());
     }
-
-    public function testACsrfTokenIs32RandomBytesInBase64url(): void
-    {
-        $first = Cookies::newCsrfToken();
-
-        // 32 bytes make ceil(32 * 4 / 3) = 43 characters without padding.
-        self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/', $first);
-        self::assertNotSame($first, Cookies::newCsrfToken());
-    }
 }

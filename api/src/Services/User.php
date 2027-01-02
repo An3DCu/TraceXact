@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TraceXact\Services;
 
+use DateTimeImmutable;
 use TraceXact\Ids\UuidV7;
 
 /**
@@ -20,6 +21,7 @@ final readonly class User
         public string $email,
         public string $name,
         public string $role,
+        public ?DateTimeImmutable $passwordChangedAt = null,
     ) {}
 
     /**

@@ -30,6 +30,19 @@ export async function register(fields: {
   await signIn(await send("/api/auth/register", json(fields)));
 }
 
+/** This function asks for a mail with a link. The answer never says whether the email is known. */
+export async function askForLink(email: string): Promise<void> {
+  await ok(await send("/api/auth/forgot-password", json({ email })));
+}
+
+/** This function sets a new password. Every device of the account is signed out then. */
+export async function setNewPassword(fields: {
+  token: string;
+  password: string;
+}): Promise<void> {
+  await ok(await send("/api/auth/reset-password", json(fields)));
+}
+
 export async function logOut(): Promise<void> {
   const csrf = csrfToken();
   const response = await authed("/api/auth/logout", {

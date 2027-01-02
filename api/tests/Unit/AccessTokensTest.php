@@ -6,6 +6,7 @@ namespace TraceXact\Tests\Unit;
 
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\TestCase;
+use TraceXact\Data\Times;
 use TraceXact\Ids\UuidV7;
 use TraceXact\Security\AccessTokens;
 use TraceXact\Security\SigningSecret;
@@ -42,7 +43,19 @@ final class AccessTokensTest extends TestCase
 
     public function testATokenGivesBackItsUser(): void
     {
-        self::assertSame($this->userId, $this->tokens->userId($this->tokens->issue($this->userId)));
+        self::assertSame($this->userId, $this->tokens->read($this->tokens->issue($this->userId))?->userId);
+    }
+
+    public function testATokenKnowsItsMillisecond(): void
+    {
+        $at = Times::fromMilliseconds(1_893_499_199_123);
+        $claims = $this->tokens->read($this->tokens->issue($this->userId, $at));
+
+        self::assertSame(1_893_499_199_123, $claims?->issuedAt);
+        self::assertFalse($claims->isOlderThan(null));
+        self::assertFalse($claims->isOlderThan(Times::fromMilliseconds(1_893_499_199_122)));
+        // A password that changed in the same millisecond ends the token too.
+        self::assertTrue($claims->isOlderThan($at));
     }
 
     public function testATokenHoldsFor899SecondsAndNotFor900(): void
@@ -50,10 +63,10 @@ final class AccessTokensTest extends TestCase
         $token = $this->tokens->issue($this->userId);
 
         $this->clock->advance(899);
-        self::assertSame($this->userId, $this->tokens->userId($token));
+        self::assertSame($this->userId, $this->tokens->read($token)?->userId);
 
         $this->clock->advance(1);
-        self::assertNull($this->tokens->userId($token));
+        self::assertNull($this->tokens->read($token));
     }
 
     public function testATokenFromTheFutureIsRefused(): void
@@ -61,14 +74,14 @@ final class AccessTokensTest extends TestCase
         $token = $this->tokens->issue($this->userId);
         $this->clock->advance(-1);
 
-        self::assertNull($this->tokens->userId($token));
+        self::assertNull($this->tokens->read($token));
     }
 
     public function testAnotherKeyIsRefused(): void
     {
         $other = new AccessTokens(SigningSecret::fromBase64(base64_encode(str_repeat('k', 32))), $this->clock);
 
-        self::assertNull($this->tokens->userId($other->issue($this->userId)));
+        self::assertNull($this->tokens->read($other->issue($this->userId)));
     }
 
     public function testAnotherIssuerIsRefused(): void
@@ -84,7 +97,7 @@ final class AccessTokensTest extends TestCase
             'HS256',
         );
 
-        self::assertNull($this->tokens->userId($token));
+        self::assertNull($this->tokens->read($token));
     }
 
     public function testATokenWithoutASignatureIsRefused(): void
@@ -98,7 +111,7 @@ final class AccessTokensTest extends TestCase
             'exp' => 1_893_500_100,
         ]);
 
-        self::assertNull($this->tokens->userId("{$header}.{$payload}."));
+        self::assertNull($this->tokens->read("{$header}.{$payload}."));
     }
 
     public function testAChangedBodyIsRefused(): void
@@ -111,14 +124,14 @@ final class AccessTokensTest extends TestCase
             'exp' => 1_893_500_100,
         ]);
 
-        self::assertNull($this->tokens->userId("{$header}.{$payload}.{$signature}"));
+        self::assertNull($this->tokens->read("{$header}.{$payload}.{$signature}"));
     }
 
     public function testGarbageIsRefused(): void
     {
-        self::assertNull($this->tokens->userId(''));
-        self::assertNull($this->tokens->userId('not.a.token'));
-        self::assertNull($this->tokens->userId('a.b'));
+        self::assertNull($this->tokens->read(''));
+        self::assertNull($this->tokens->read('not.a.token'));
+        self::assertNull($this->tokens->read('a.b'));
     }
 
     /**

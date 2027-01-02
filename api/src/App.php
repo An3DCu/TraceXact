@@ -17,6 +17,8 @@ use TraceXact\Services\Checkout;
 use TraceXact\Services\CustomerOrders;
 use TraceXact\Services\MockPayments;
 use TraceXact\Services\OrderDesk;
+use TraceXact\Services\OrderMails;
+use TraceXact\Services\PasswordReset;
 use TraceXact\Services\PaymentEvents;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\PaymentSettings;
@@ -29,15 +31,20 @@ use TraceXact\Data\HandledEvents;
 use TraceXact\Data\MockSessions;
 use TraceXact\Data\Orders;
 use TraceXact\Data\OrderSteps;
+use TraceXact\Data\PasswordResets;
 use TraceXact\Data\PositionedRecords;
 use TraceXact\Data\Database;
 use TraceXact\Data\RateLimitBuckets;
 use TraceXact\Data\StaffOrders;
 use TraceXact\Data\RefreshTokens;
 use TraceXact\Data\Users;
+use TraceXact\Http\AfterAnswer;
 use TraceXact\Http\Cookies;
 use TraceXact\Http\Errors;
 use TraceXact\Http\Problem;
+use TraceXact\Mail\Letters;
+use TraceXact\Mail\Mailer;
+use TraceXact\Mail\SmtpMailer;
 use TraceXact\Payments\MockProvider;
 use TraceXact\Payments\MockSignature;
 use TraceXact\Payments\StripeProvider;
@@ -70,12 +77,14 @@ final readonly class App
         private Gate $gate,
         private SignedIn $signedIn,
         private bool $debug,
+        private AfterAnswer $afterAnswer,
     ) {}
 
     /**
      * @param ?Closure(): PDO $connect It opens the database. Tests pass their own.
      * @param ?Closure(): bool $sweepNow It says whether a try also deletes old rate limit rows.
      * @param ?ClientInterface $stripeHttp It sends the requests to Stripe. Tests pass their own.
+     * @param ?Mailer $mailer It sends the mails. Tests pass their own.
      */
     public static function create(
         Settings $settings,
@@ -83,6 +92,7 @@ final readonly class App
         ?Clock $clock = null,
         ?Closure $sweepNow = null,
         ?ClientInterface $stripeHttp = null,
+        ?Mailer $mailer = null,
     ): self {
         $app = new Engine();
 
@@ -106,7 +116,8 @@ final readonly class App
         $clock ??= new SystemClock();
         $users = new Users($db);
         $tokens = new AccessTokens($settings->secret, $clock);
-        $chains = new RefreshChains($db, new RefreshTokens($db), $clock);
+        $refreshTokens = new RefreshTokens($db);
+        $chains = new RefreshChains($db, $refreshTokens, $clock);
         $accounts = new Accounts($db, $users, $chains);
         $limiter = new RateLimiter(
             $db,
@@ -122,6 +133,9 @@ final readonly class App
         $portfolio = PositionedRecords::portfolio($db);
         $team = PositionedRecords::team($db);
         $about = new About($db);
+        $afterAnswer = new AfterAnswer();
+        $mailer ??= new SmtpMailer($settings->mail);
+        $letters = new Letters($settings->appOrigin);
 
         HealthRoutes::register($app, $db, $limiter);
         (new AuthRoutes(
@@ -133,6 +147,9 @@ final readonly class App
             $origin,
             new Cookies($settings->secureCookies()),
             $signedIn,
+            new PasswordReset($db, $users, new PasswordResets($db), $refreshTokens, $mailer, $letters, $clock),
+            $afterAnswer,
+            $clock,
         ))->register();
         $guard = new RoleGuard($origin, $signedIn, $limiter);
         (new AccountRoutes($app, $accounts, $signedIn, $guard))->register();
@@ -150,7 +167,17 @@ final readonly class App
             )
             : null;
         $provider = $mock ?? new StripeProvider($settings->payments, $settings->appOrigin, $stripeHttp);
-        $events = new PaymentEvents($db, $carts, $orders, new HandledEvents($db), $provider, $clock);
+        $orderMails = new OrderMails($orders, $users, $mailer, $letters);
+        $events = new PaymentEvents(
+            $db,
+            $carts,
+            $orders,
+            new HandledEvents($db),
+            $provider,
+            $clock,
+            $afterAnswer,
+            $orderMails,
+        );
         (new PaymentRoutes(
             $app,
             new Checkout($db, $cart, $carts, $orders, $provider, $clock),
@@ -165,12 +192,12 @@ final readonly class App
             ->register();
         (new StaffRoutes(
             $app,
-            new OrderDesk($db, $orders, $orderSteps, new StaffOrders($db), $clock),
+            new OrderDesk($db, $orders, $orderSteps, new StaffOrders($db), $clock, $afterAnswer, $orderMails),
             $guard,
         ))->register();
         (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $guard))->register();
 
-        return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);
+        return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug, $afterAnswer);
     }
 
     /**
@@ -194,7 +221,8 @@ final readonly class App
     }
 
     /**
-     * This method runs one request. The gate goes first. The route comes after it.
+     * This method runs one request. The gate goes first. The route comes after it. Mails go out once
+     * the answer is sent.
      */
     public function handle(string $bodyStream = 'php://input'): void
     {
@@ -223,6 +251,8 @@ final readonly class App
 
             Errors::report($this->engine, $e, $this->debug);
         }
+
+        $this->afterAnswer->run();
     }
 
     private static function secureHeaders(Engine $app): void

@@ -70,6 +70,7 @@ final class MigratorFilesTest extends TestCase
                 '0007_about_text.sql',
                 '0008_order_steps.sql',
                 '0009_former_staff.sql',
+                '0010_password_resets.sql',
             ],
             $migrator->files(),
         );

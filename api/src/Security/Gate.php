@@ -12,7 +12,8 @@ use TraceXact\Http\RequestBody;
  * This class checks every request before any route runs.
  *
  * A body over the limit is turned away first. A route on the open list goes through. Any other
- * route needs a valid access token for an account that still exists.
+ * route needs a valid access token for an account that still exists. A token that isn't
+ * newer than the account's password doesn't count.
  */
 final readonly class Gate
 {
@@ -45,10 +46,10 @@ final readonly class Gate
         $user = null;
 
         if (!OpenRoutes::isOpen($request->method, $path)) {
-            $userId = $this->tokens->userId(self::bearer());
-            $user = $userId === null ? null : $this->users->find($userId);
+            $claims = $this->tokens->read(self::bearer());
+            $user = $claims === null ? null : $this->users->find($claims->userId);
 
-            if ($user === null) {
+            if ($user === null || $claims->isOlderThan($user->passwordChangedAt)) {
                 return Passage::refuse(401);
             }
         }

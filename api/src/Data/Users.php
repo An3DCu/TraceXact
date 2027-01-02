@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TraceXact\Data;
 
+use DateTimeImmutable;
 use PDO;
 use PDOException;
 use SensitiveParameter;
@@ -43,7 +44,9 @@ final readonly class Users
 
     public function find(string $id): ?User
     {
-        $statement = $this->db->pdo()->prepare('SELECT id, email, name, role FROM users WHERE id = ?');
+        $statement = $this->db->pdo()->prepare(
+            'SELECT id, email, name, role, password_changed_at FROM users WHERE id = ?',
+        );
         $statement->execute([$id]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
 
@@ -58,7 +61,7 @@ final readonly class Users
     public function findWithHash(string $email): ?array
     {
         $statement = $this->db->pdo()->prepare(
-            'SELECT id, email, name, role, password_hash FROM users WHERE email = ?',
+            'SELECT id, email, name, role, password_hash, password_changed_at FROM users WHERE email = ?',
         );
         $statement->execute([$email]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
@@ -87,7 +90,7 @@ final readonly class Users
     public function staff(): array
     {
         $statement = $this->db->pdo()->prepare(
-            'SELECT id, email, name, role FROM users WHERE role = ? ORDER BY name, email',
+            'SELECT id, email, name, role, password_changed_at FROM users WHERE role = ? ORDER BY name, email',
         );
         $statement->execute([User::STAFF]);
 
@@ -126,6 +129,35 @@ final readonly class Users
         return $update->rowCount() === 1;
     }
 
+    /**
+     * @param string $id It holds 16 bytes.
+     */
+    public function setPassword(
+        string $id,
+        #[SensitiveParameter]
+        string $passwordHash,
+        DateTimeImmutable $at,
+    ): void {
+        $this->db->pdo()->prepare('UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?')
+            ->execute([$passwordHash, Times::toSql($at), $id]);
+    }
+
+    /**
+     * This method reads an account and locks it until the transaction ends.
+     *
+     * @param string $id It holds 16 bytes.
+     */
+    public function lock(string $id): ?User
+    {
+        $statement = $this->db->pdo()->prepare(
+            'SELECT id, email, name, role, password_changed_at FROM users WHERE id = ? FOR UPDATE',
+        );
+        $statement->execute([$id]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($row) ? self::user($row) : null;
+    }
+
     public function adminExists(): bool
     {
         $statement = $this->db->pdo()->query("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
@@ -143,6 +175,9 @@ final readonly class Users
             self::text($row, 'email'),
             self::text($row, 'name'),
             self::text($row, 'role'),
+            ($row['password_changed_at'] ?? null) === null
+                ? null
+                : Times::fromSql(self::text($row, 'password_changed_at')),
         );
     }
 
