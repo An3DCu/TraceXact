@@ -29,6 +29,8 @@ final class OrderRoutesTest extends PaymentTestCase
         self::assertSame([
             [
                 'status' => 'pending',
+                'step' => null,
+                'ended_by' => null,
                 'created_at' => '2030-01-01T12:01:00+00:00',
                 'lines' => [['name' => 'Plaque', 'text' => 'Room 4', 'quantity' => 1, 'price_cents' => 3900]],
                 'delivery_cents' => 500,
@@ -37,6 +39,8 @@ final class OrderRoutesTest extends PaymentTestCase
             ],
             [
                 'status' => 'paid',
+                'step' => null,
+                'ended_by' => null,
                 'created_at' => '2030-01-01T12:00:00+00:00',
                 'lines' => [['name' => 'Coaster', 'text' => 'Happy 30', 'quantity' => 2, 'price_cents' => 1200]],
                 'delivery_cents' => 500,
@@ -100,7 +104,7 @@ final class OrderRoutesTest extends PaymentTestCase
 
         self::assertIsArray($listed);
         self::assertSame(AddressRulesTest::ADDRESS, $order['address']);
-        unset($order['address']);
+        unset($order['address'], $order['steps']);
         self::assertSame($listed[0], $order);
         self::assertStringNotContainsString('Test Street', $this->list()->body);
     }

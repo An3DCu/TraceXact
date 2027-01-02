@@ -1,0 +1,64 @@
+.lists {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 10px;
+}
+
+.lists a {
+  text-decoration: none;
+}
+
+.lists a:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+
+.lists a[aria-current="page"] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.orders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.order p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.right {
+  text-align: right;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+/* This button reads as a link. */
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.more:disabled {
+  cursor: progress;
+}

@@ -37,24 +37,42 @@ export function wasDeclined(state: unknown): boolean {
 /** This is what the orders page carries to sign-in. */
 export const fromOrders = { from: "orders" };
 
+/** This is what one order's page and the staff's pages carry to sign-in. */
+export function fromPage(path: string) {
+  return { from: "page", path };
+}
+
 /** This is what the test payment page carries to sign-in. */
 export function fromPayment(id: string) {
   return { from: "payment", id };
 }
 
 /**
- * This function gives the page that follows sign-in or register. A customer who came from the cart,
- * the orders or a payment goes back to it.
+ * This function gives the page that follows sign-in or register. A person who came from the cart, the
+ * orders, one order, a payment or a staff page goes back to it.
  */
 export function afterSignIn(state: unknown): string {
   if (typeof state !== "object" || state === null) {
     return "/account";
   }
 
-  const { from, id } = state as { from?: unknown; id?: unknown };
+  const { from, id, path } = state as {
+    from?: unknown;
+    id?: unknown;
+    path?: unknown;
+  };
 
   if (from === "payment" && typeof id === "string") {
     return `/pay/${encodeURIComponent(id)}`;
+  }
+
+  // Only these pages send a path. Any other path leads to the account page.
+  if (
+    from === "page" &&
+    typeof path === "string" &&
+    /^\/(orders|staff)\//.test(path)
+  ) {
+    return path;
   }
 
   if (from === fromOrders.from) {

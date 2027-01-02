@@ -28,5 +28,7 @@ final readonly class Order
         public DateTimeImmutable $expiresAt,
         public string $provider,
         public ?string $sessionId = null,
+        public ?OrderStep $step = null,
+        public ?EndedBy $endedBy = null,
     ) {}
 }

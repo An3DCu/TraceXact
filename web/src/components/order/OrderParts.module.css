@@ -1,0 +1,13 @@
+.box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+/* An address line can be longer than a phone is wide. */
+.address {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

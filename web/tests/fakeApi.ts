@@ -86,11 +86,15 @@ export function cartAnswer(lines: FakeLine[] = []): Response {
   });
 }
 
-/** The header reads the cart on every page. An account's cart is empty unless a test says more. */
+/**
+ * The header reads the cart and the account on every page. The cart is empty and the account is a
+ * customer's unless a test says more.
+ */
 export function fakeApi() {
   const answers = new Map<string, Answer[]>();
   const defaults: Record<string, Answer> = {
     "GET /api/cart": () => cartAnswer(),
+    "GET /api/me": () => accountAnswer(),
   };
   const calls: Call[] = [];
 

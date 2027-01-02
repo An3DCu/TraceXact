@@ -29,6 +29,25 @@ export function formatDate(moment: Date): string {
   return dayMonthYear.format(moment);
 }
 
+const dayAndTime = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** This function writes a moment as "1 January 2030, 09:05" in the visitor's own time zone. */
+export function formatMoment(moment: Date): string {
+  const parts = new Map(
+    dayAndTime.formatToParts(moment).map((part) => [part.type, part.value]),
+  );
+  const read = (type: Intl.DateTimeFormatPartTypes) => parts.get(type) ?? "";
+
+  return `${read("day")} ${read("month")} ${read("year")}, ${read("hour")}:${read("minute")}`;
+}
+
 /** This function keeps the first characters of a text. An emoji counts as one character. */
 export function firstCharacters(text: string, count: number): string {
   return Array.from(text).slice(0, count).join("");

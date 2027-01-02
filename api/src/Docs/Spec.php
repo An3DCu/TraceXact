@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
 // sits on the method that registers or serves it. A docblock here would end up in the spec.
 #[OA\OpenApi(openapi: '3.2.0')]
 #[OA\Info(
-    version: '0.3.0',
+    version: '0.4.0-dev',
     description: 'This is the API behind the TraceXact web shop.',
     title: 'TraceXact API',
     license: new OA\License(name: 'MIT', identifier: 'MIT'),
@@ -23,6 +23,7 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Cart')]
 #[OA\Tag(name: 'Payments')]
 #[OA\Tag(name: 'Orders')]
+#[OA\Tag(name: 'Staff')]
 #[OA\Tag(name: 'Admin')]
 #[OA\SecurityScheme(securityScheme: 'accessToken', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
 #[OA\Schema(
@@ -657,11 +658,36 @@ use OpenApi\Attributes as OA;
     type: 'object',
 )]
 #[OA\Schema(
+    schema: 'OrderLine',
+    required: ['name', 'text', 'quantity', 'price_cents'],
+    properties: [
+        new OA\Property(property: 'name', type: 'string'),
+        new OA\Property(property: 'text', type: 'string'),
+        new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
+        new OA\Property(property: 'price_cents', type: 'integer'),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
     schema: 'Order',
-    required: ['id', 'status', 'created_at', 'lines', 'delivery_cents', 'total_cents', 'payment_url'],
+    required: [
+        'id', 'status', 'step', 'ended_by', 'created_at', 'lines', 'delivery_cents', 'total_cents', 'payment_url',
+    ],
     properties: [
         new OA\Property(property: 'id', type: 'string', format: 'uuid'),
         new OA\Property(property: 'status', type: 'string', enum: ['pending', 'paid', 'failed', 'expired']),
+        new OA\Property(
+            property: 'step',
+            description: 'This is how far a paid order has come. It is null before the first step.',
+            type: ['string', 'null'],
+            enum: ['making', 'sent', 'delivered', null],
+        ),
+        new OA\Property(
+            property: 'ended_by',
+            description: 'This says why an order expired. It is null for any other order and for some older ones.',
+            type: ['string', 'null'],
+            enum: ['time', 'newer_order', 'no_page', null],
+        ),
         new OA\Property(
             property: 'created_at',
             description: 'This is when you checked out.',
@@ -671,16 +697,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(
             property: 'lines',
             type: 'array',
-            items: new OA\Items(
-                required: ['name', 'text', 'quantity', 'price_cents'],
-                properties: [
-                    new OA\Property(property: 'name', type: 'string'),
-                    new OA\Property(property: 'text', type: 'string'),
-                    new OA\Property(property: 'quantity', type: 'integer', maximum: 10, minimum: 1),
-                    new OA\Property(property: 'price_cents', type: 'integer'),
-                ],
-                type: 'object',
-            ),
+            items: new OA\Items(ref: '#/components/schemas/OrderLine'),
         ),
         new OA\Property(property: 'delivery_cents', type: 'integer'),
         new OA\Property(property: 'total_cents', type: 'integer'),
@@ -711,8 +728,16 @@ use OpenApi\Attributes as OA;
     allOf: [
         new OA\Schema(ref: '#/components/schemas/Order'),
         new OA\Schema(
-            required: ['address'],
-            properties: [new OA\Property(property: 'address', ref: '#/components/schemas/Address')],
+            required: ['address', 'steps'],
+            properties: [
+                new OA\Property(property: 'address', ref: '#/components/schemas/Address'),
+                new OA\Property(
+                    property: 'steps',
+                    description: 'This is the timeline. The first step comes first.',
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/OrderStep'),
+                ),
+            ],
             type: 'object',
         ),
     ],
@@ -747,6 +772,141 @@ use OpenApi\Attributes as OA;
                 value: ['type' => 'about:blank', 'title' => 'Send the fields as a JSON object.', 'status' => 400],
             ),
         ],
+    ),
+)]
+#[OA\Schema(
+    schema: 'OrderStep',
+    required: ['step', 'at'],
+    properties: [
+        new OA\Property(
+            property: 'step',
+            type: 'string',
+            enum: ['ordered', 'paid', 'declined', 'timed_out', 'replaced', 'no_page', 'making', 'sent', 'delivered'],
+        ),
+        new OA\Property(property: 'at', type: 'string', format: 'date-time'),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'NextStep',
+    required: ['step'],
+    properties: [
+        new OA\Property(
+            property: 'step',
+            description: 'It has to be the step after the one the order stands at.',
+            type: 'string',
+            enum: ['making', 'sent', 'delivered'],
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
+    schema: 'StaffOrder',
+    required: ['id', 'customer', 'status', 'step', 'ended_by', 'created_at', 'total_cents'],
+    properties: [
+        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+        new OA\Property(property: 'customer', description: "This is the account's name.", type: 'string'),
+        new OA\Property(property: 'status', type: 'string', enum: ['pending', 'paid', 'failed', 'expired']),
+        new OA\Property(
+            property: 'step',
+            description: 'This is how far a paid order has come. It is null before the first step.',
+            type: ['string', 'null'],
+            enum: ['making', 'sent', 'delivered', null],
+        ),
+        new OA\Property(
+            property: 'ended_by',
+            description: 'This says why an order expired. It is null for any other order and for some older ones.',
+            type: ['string', 'null'],
+            enum: ['time', 'newer_order', 'no_page', null],
+        ),
+        new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+        new OA\Property(property: 'total_cents', type: 'integer'),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'StaffOrderList',
+    required: ['items', 'more'],
+    properties: [
+        new OA\Property(
+            property: 'items',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/StaffOrder'),
+            maxItems: 50,
+        ),
+        new OA\Property(property: 'more', description: 'This says whether the list goes on.', type: 'boolean'),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'StaffOrderPage',
+    allOf: [
+        new OA\Schema(ref: '#/components/schemas/StaffOrder'),
+        new OA\Schema(
+            required: ['delivery_cents', 'next_step', 'lines', 'address', 'steps'],
+            properties: [
+                new OA\Property(property: 'delivery_cents', type: 'integer'),
+                new OA\Property(
+                    property: 'next_step',
+                    description: 'The order can take this step now. It is null when there is none.',
+                    type: ['string', 'null'],
+                    enum: ['making', 'sent', 'delivered', null],
+                ),
+                new OA\Property(
+                    property: 'lines',
+                    type: 'array',
+                    items: new OA\Items(ref: '#/components/schemas/OrderLine'),
+                ),
+                new OA\Property(property: 'address', ref: '#/components/schemas/Address'),
+                new OA\Property(
+                    property: 'steps',
+                    type: 'array',
+                    items: new OA\Items(allOf: [
+                        new OA\Schema(ref: '#/components/schemas/OrderStep'),
+                        new OA\Schema(
+                            required: ['by'],
+                            properties: [
+                                new OA\Property(
+                                    property: 'by',
+                                    description: 'This is the name of the person who made the step.'
+                                        . ' It is null for a payment, an order\'s end and a deleted person.',
+                                    type: ['string', 'null'],
+                                ),
+                            ],
+                            type: 'object',
+                        ),
+                    ]),
+                ),
+            ],
+            type: 'object',
+        ),
+    ],
+)]
+#[OA\Response(
+    response: 'StaffOnly',
+    description: "Your account can't do that.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+        examples: [
+            new OA\Examples(
+                example: 'notStaff',
+                value: ['type' => 'about:blank', 'title' => "Your account can't do that.", 'status' => 403],
+            ),
+            new OA\Examples(
+                example: 'notFromShop',
+                value: ['type' => 'about:blank', 'title' => "This request didn't come from the shop.", 'status' => 403],
+            ),
+        ],
+    ),
+)]
+#[OA\Response(
+    response: 'AnotherStep',
+    description: "This order is at another step now.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
     ),
 )]
 #[OA\Response(

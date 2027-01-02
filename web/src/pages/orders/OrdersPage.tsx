@@ -1,21 +1,15 @@
 import { Link, Navigate } from "react-router";
 import { useOrders, type Order } from "../../api/orders";
-import { pathHere } from "../../api/payments";
 import { UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { Amounts } from "../../components/Amounts";
 import { fromOrders } from "../../components/form/forms";
+import { PaymentLink } from "../../components/order/PaymentLink";
+import { stateWords } from "../../components/order/words";
 import { usePageTitle } from "../../components/pageTitle";
 import { Waiting } from "../../components/Waiting";
 import { formatDate } from "../../format";
 import styles from "./OrdersPage.module.css";
-
-const statusWords: Record<Order["status"], string> = {
-  pending: "Waiting for payment",
-  paid: "Paid",
-  failed: "Payment declined",
-  expired: "Payment timed out",
-};
 
 export function OrdersPage() {
   usePageTitle("Your orders");
@@ -49,27 +43,19 @@ export function OrdersPage() {
   );
 }
 
-function PaymentLink({ url }: { url: string }) {
-  const path = pathHere(url);
-
-  return path === null ? (
-    <a href={url}>Go to payment</a>
-  ) : (
-    <Link to={path}>Go to payment</Link>
-  );
-}
-
 function OrderBox({ order }: { order: Order }) {
   return (
     <li className={styles.order}>
       <div className={styles.top}>
         <p>
-          <time dateTime={order.created_at}>
-            {formatDate(new Date(order.created_at))}
-          </time>
+          <Link to={`/orders/${order.id}`}>
+            <time dateTime={order.created_at}>
+              {formatDate(new Date(order.created_at))}
+            </time>
+          </Link>
         </p>
         <p>
-          {statusWords[order.status]}
+          {stateWords(order)}
           {order.payment_url === null ? null : (
             <>
               {" "}

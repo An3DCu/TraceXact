@@ -1,0 +1,30 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-bottom: 2px;
+}
+
+/* Every time takes the same room. The words then line up. */
+.time {
+  min-width: 13em;
+  color: var(--quiet);
+}
+
+.person {
+  margin-left: auto;
+  color: var(--quiet);
+}
+
+/* A phone has no room for both. The time then gets a line of its own. */
+@media (max-width: 480px) {
+  .time {
+    width: 100%;
+  }
+}

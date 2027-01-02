@@ -16,6 +16,7 @@ use TraceXact\Services\Cart;
 use TraceXact\Services\Checkout;
 use TraceXact\Services\CustomerOrders;
 use TraceXact\Services\MockPayments;
+use TraceXact\Services\OrderDesk;
 use TraceXact\Services\PaymentEvents;
 use TraceXact\Config\ConfigError;
 use TraceXact\Config\PaymentSettings;
@@ -27,9 +28,11 @@ use TraceXact\Data\Connection;
 use TraceXact\Data\HandledEvents;
 use TraceXact\Data\MockSessions;
 use TraceXact\Data\Orders;
+use TraceXact\Data\OrderSteps;
 use TraceXact\Data\PositionedRecords;
 use TraceXact\Data\Database;
 use TraceXact\Data\RateLimitBuckets;
+use TraceXact\Data\StaffOrders;
 use TraceXact\Data\RefreshTokens;
 use TraceXact\Data\Users;
 use TraceXact\Http\Cookies;
@@ -46,6 +49,7 @@ use TraceXact\Routes\HealthRoutes;
 use TraceXact\Routes\OrderRoutes;
 use TraceXact\Routes\PaymentRoutes;
 use TraceXact\Routes\ShopRoutes;
+use TraceXact\Routes\StaffRoutes;
 use TraceXact\Security\AccessTokens;
 use TraceXact\Security\AdminWrites;
 use TraceXact\Security\Gate;
@@ -53,6 +57,7 @@ use TraceXact\Security\RateLimiter;
 use TraceXact\Security\RefreshChains;
 use TraceXact\Security\SameOrigin;
 use TraceXact\Security\SignedIn;
+use TraceXact\Security\StaffOnly;
 use TraceXact\Time\Clock;
 use TraceXact\Time\SystemClock;
 
@@ -136,7 +141,8 @@ final readonly class App
         $carts = new Carts($db);
         $cart = new Cart($db, $carts);
         (new CartRoutes($app, $cart, $signedIn, $origin))->register();
-        $orders = new Orders($db);
+        $orderSteps = new OrderSteps($db);
+        $orders = new Orders($db, $orderSteps);
         $mock = $settings->payments->provider === PaymentSettings::MOCK
             ? new MockProvider(
                 new MockSessions($db),
@@ -156,8 +162,13 @@ final readonly class App
             $signedIn,
             $origin,
         ))->register();
-        (new OrderRoutes($app, new CustomerOrders($orders, $provider, $clock), $limiter, $signedIn))
+        (new OrderRoutes($app, new CustomerOrders($orders, $orderSteps, $provider, $clock), $limiter, $signedIn))
             ->register();
+        (new StaffRoutes(
+            $app,
+            new OrderDesk($db, $orders, $orderSteps, new StaffOrders($db), $clock),
+            new StaffOnly($origin, $signedIn, $limiter),
+        ))->register();
         (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);

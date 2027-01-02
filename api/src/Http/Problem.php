@@ -45,6 +45,9 @@ final class Problem
     /** A payment that can't go through any more gets a 409 with this. */
     public const PAYMENT_OVER = 'This payment is over.';
 
+    /** A step that isn't the order's next one gets a 409 with this. */
+    public const ANOTHER_STEP = 'This order is at another step now.';
+
     /** The webhook answers this with a 400. */
     public const BAD_SIGNATURE = "The signature doesn't match.";
 
