@@ -47,14 +47,6 @@ final readonly class Cookies
         ];
     }
 
-    /**
-     * This method makes a new CSRF token of 32 random bytes in Base64url.
-     */
-    public static function newCsrfToken(): string
-    {
-        return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-    }
-
     private function line(string $name, string $value, int $maxAge, string $path, bool $httpOnly): string
     {
         $parts = ["{$name}={$value}", "Max-Age={$maxAge}", "Path={$path}"];

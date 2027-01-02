@@ -9,6 +9,7 @@
         "ext-pdo_mysql": "*",
         "firebase/php-jwt": "7.2.2",
         "flightphp/core": "3.19.5",
+        "phpmailer/phpmailer": "7.5.2",
         "stripe/stripe-php": "23.1.0",
         "symfony/polyfill-intl-normalizer": "1.43.0"
     },

@@ -7,6 +7,7 @@ namespace TraceXact\Tests\Database;
 use PDO;
 use TraceXact\Data\Connection;
 use TraceXact\Data\RefreshTokens;
+use TraceXact\Security\RandomToken;
 use TraceXact\Security\RefreshChains;
 use TraceXact\Tests\Support\FakeClock;
 use TraceXact\Time\SystemClock;
@@ -94,7 +95,7 @@ final class ConcurrentChainsTest extends RouteTestCase
     private function familyOf(string $token): string
     {
         $statement = self::db()->prepare('SELECT HEX(family_id) FROM refresh_tokens WHERE token_hash = ?');
-        $statement->execute([RefreshChains::hash($token)]);
+        $statement->execute([RandomToken::hash($token)]);
         $familyHex = $statement->fetchColumn();
         self::assertIsString($familyHex);
 

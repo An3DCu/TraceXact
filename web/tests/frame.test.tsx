@@ -111,6 +111,8 @@ test("every page sits under the error line", () => {
     "staff/people",
     "sign-in",
     "register",
+    "forgot-password",
+    "reset-password",
     "account",
     "*",
   ]);

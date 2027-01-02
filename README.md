@@ -2,7 +2,7 @@
 
 A web shop for a made-up laser engraving studio. You buy ready-made pieces or send your own design for a quote. Every order shows where it is until it reaches you.
 
-This is version 0.4 in progress. The API has accounts, three roles, rate limits, the shop's content, a cart for each account and checkout. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account and their orders. Staff can move a paid order to delivery. The admin can add and remove staff. Anyone can fill a cart. A test provider takes the payment. No money moves.
+This is version 0.4 in progress. The API has accounts, three roles, rate limits, the shop's content, a cart for each account and checkout. The app shows the catalog, the portfolio, the team and the about page. People can register, sign in and see their account and their orders. People can also reset a lost password. A customer gets a mail when an order is paid and at each step after it. Staff can move a paid order to delivery. The admin can add and remove staff. Anyone can fill a cart. A test provider takes the payment. No money moves.
 
 ## Run it
 
@@ -23,6 +23,8 @@ docker compose up -d --wait
 The first start installs the PHP packages. That can take a few minutes. The command waits for them. Then http://localhost:8080/api/health says UP.
 
 The first start also builds the app. Then http://localhost:8080 shows it.
+
+Every mail the shop sends lands in Mailpit at http://localhost:8025.
 
 ## Make the first admin
 

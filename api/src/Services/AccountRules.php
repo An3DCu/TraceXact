@@ -8,7 +8,8 @@ use TraceXact\Http\Refusal;
 
 /**
  * This class checks the fields of register, log in and new staff accounts. It also checks the email
- * of a person who comes back to the staff. Every wrong field is named at once.
+ * of a person who comes back to the staff and the fields of a password reset. Every wrong field is
+ * named at once.
  *
  * No detail line repeats what was sent.
  */
@@ -45,22 +46,7 @@ final class AccountRules
 
         self::checkEmail($email, $problems);
 
-        $password = self::password($fields, $problems);
-
-        if ($password !== null) {
-            $length = mb_strlen($password);
-
-            if ($length < self::PASSWORD_MIN) {
-                $problems[] = self::problem(
-                    'password',
-                    'too_short',
-                    'Use at least ' . self::PASSWORD_MIN . ' characters.',
-                );
-            } elseif ($length > self::PASSWORD_MAX) {
-                $problems[] = self::problem('password', 'too_long', self::atMost(self::PASSWORD_MAX));
-            }
-        }
-
+        $password = self::newPasswordText($fields, $problems);
         $name = self::text($fields, 'name', self::WRITE_A_NAME, $problems);
 
         if ($name !== null && mb_strlen($name) > self::NAME_MAX) {
@@ -102,13 +88,14 @@ final class AccountRules
     }
 
     /**
-     * This method reads the email of a person who should come back to the staff. It takes no role.
+     * This method reads a body that holds only an email. The way back to the staff and the reset link
+     * both take one.
      *
      * @param array<string, mixed> $fields
      *
      * @throws Refusal The status is 400. The refusal names every wrong field.
      */
-    public static function formerStaffEmail(array $fields): string
+    public static function onlyEmail(array $fields): string
     {
         $problems = [];
         $email = self::text($fields, 'email', self::WRITE_AN_EMAIL, $problems);
@@ -120,6 +107,30 @@ final class AccountRules
         }
 
         return $email;
+    }
+
+    /**
+     * This method reads a reset link's token and the new password. The token can be anything. A
+     * wrong one is a dead link.
+     *
+     * @param array<string, mixed> $fields
+     * @return array{token: string, password: string}
+     *
+     * @throws Refusal The status is 400. The refusal names every wrong field.
+     */
+    public static function newPassword(array $fields): array
+    {
+        $problems = [];
+        $password = self::newPasswordText($fields, $problems);
+        self::unknown($fields, ['token', 'password'], $problems);
+
+        if ($problems !== [] || $password === null) {
+            throw new Refusal(400, problems: $problems);
+        }
+
+        $token = $fields['token'] ?? null;
+
+        return ['token' => is_string($token) ? $token : '', 'password' => $password];
     }
 
     public static function cantComeBack(bool $isOnStaff): Refusal
@@ -185,6 +196,28 @@ final class AccountRules
         }
 
         return $value;
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     * @param list<array{field: string, code: string, detail: string}> $problems
+     */
+    private static function newPasswordText(array $fields, array &$problems): ?string
+    {
+        $password = self::password($fields, $problems);
+        $length = $password === null ? null : mb_strlen($password);
+
+        if ($length !== null && $length < self::PASSWORD_MIN) {
+            $problems[] = self::problem(
+                'password',
+                'too_short',
+                'Use at least ' . self::PASSWORD_MIN . ' characters.',
+            );
+        } elseif ($length !== null && $length > self::PASSWORD_MAX) {
+            $problems[] = self::problem('password', 'too_long', self::atMost(self::PASSWORD_MAX));
+        }
+
+        return $password;
     }
 
     /**

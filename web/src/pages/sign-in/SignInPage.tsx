@@ -6,7 +6,12 @@ import { useSession } from "../../api/session";
 import { Field } from "../../components/form/Field";
 import { FormLine } from "../../components/form/FormLine";
 import styles from "../../components/form/Form.module.css";
-import { afterSignIn, problemFor, text } from "../../components/form/forms";
+import {
+  afterSignIn,
+  hasNewPassword,
+  problemFor,
+  text,
+} from "../../components/form/forms";
 import { usePageTitle } from "../../components/pageTitle";
 
 export function SignInPage() {
@@ -36,6 +41,9 @@ export function SignInPage() {
   return (
     <>
       <h1>Sign in</h1>
+      {hasNewPassword(state) && signIn.isIdle ? (
+        <p>Your new password works now.</p>
+      ) : null}
       <form
         className={styles.form}
         noValidate
@@ -71,6 +79,9 @@ export function SignInPage() {
           Sign in
         </button>
       </form>
+      <p>
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
       <p>
         <Link to="/register" state={state}>
           Make an account

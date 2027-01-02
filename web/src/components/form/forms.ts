@@ -44,6 +44,19 @@ export function wasDeclined(state: unknown): boolean {
   );
 }
 
+/** This is what the page for a new password carries to sign-in. */
+export const fromReset = { from: "reset" };
+
+/** This function says whether the visitor comes from setting a new password. */
+export function hasNewPassword(state: unknown): boolean {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    "from" in state &&
+    state.from === fromReset.from
+  );
+}
+
 /** This is what the orders page carries to sign-in. */
 export const fromOrders = { from: "orders" };
 

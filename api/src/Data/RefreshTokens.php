@@ -75,6 +75,18 @@ final readonly class RefreshTokens
     }
 
     /**
+     * This method ends all of an account's tokens that are still open.
+     *
+     * @param string $userId It holds 16 bytes.
+     */
+    public function revokeUser(string $userId, DateTimeImmutable $at): void
+    {
+        $this->db->pdo()->prepare(
+            'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+        )->execute([Times::toSql($at), $userId]);
+    }
+
+    /**
      * This method ends every unused token in the chain made before the cutoff.
      */
     public function revokeUnusedBefore(string $familyId, DateTimeImmutable $cutoff, DateTimeImmutable $at): void

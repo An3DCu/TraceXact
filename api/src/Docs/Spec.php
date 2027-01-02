@@ -127,6 +127,41 @@ use OpenApi\Attributes as OA;
     type: 'object',
 )]
 #[OA\Schema(
+    schema: 'ResetEmail',
+    required: ['email'],
+    properties: [
+        new OA\Property(
+            property: 'email',
+            description: 'Trimmed and lowercased. One @ with a dot after it.',
+            type: 'string',
+            maxLength: 254,
+            pattern: '^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+\.[^@\s\x00-\x1f\x7f-\x9f]+$',
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
+    schema: 'NewPassword',
+    required: ['token', 'password'],
+    properties: [
+        new OA\Property(
+            property: 'token',
+            description: "It stands behind the # of the link.",
+            type: 'string',
+        ),
+        new OA\Property(
+            property: 'password',
+            description: 'Never trimmed.',
+            type: 'string',
+            maxLength: 128,
+            minLength: 8,
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
     schema: 'FormerStaffEmail',
     required: ['email'],
     properties: [
@@ -439,6 +474,39 @@ use OpenApi\Attributes as OA;
     ],
     type: 'object',
     additionalProperties: false,
+)]
+#[OA\Response(
+    response: 'DeadLink',
+    description: "This link doesn't work any more.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+        examples: [
+            new OA\Examples(
+                example: 'deadLink',
+                value: ['type' => 'about:blank', 'title' => "This link doesn't work any more.", 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'shortPassword',
+                value: [
+                    'type' => 'about:blank',
+                    'title' => 'Some fields need a second look.',
+                    'status' => 400,
+                    'problems' => [
+                        ['field' => 'password', 'code' => 'too_short', 'detail' => 'Use at least 8 characters.'],
+                    ],
+                ],
+            ),
+            new OA\Examples(
+                example: 'notJson',
+                value: ['type' => 'about:blank', 'title' => "The body isn't valid JSON.", 'status' => 400],
+            ),
+            new OA\Examples(
+                example: 'notAnObject',
+                value: ['type' => 'about:blank', 'title' => 'Send the fields as a JSON object.', 'status' => 400],
+            ),
+        ],
+    ),
 )]
 #[OA\Response(
     response: 'WrongRole',

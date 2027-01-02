@@ -58,6 +58,8 @@ final class SpecTest extends TestCase
             '/api/auth/login',
             '/api/auth/refresh',
             '/api/auth/logout',
+            '/api/auth/forgot-password',
+            '/api/auth/reset-password',
             '/api/me',
             '/api/admin/staff',
             '/api/admin/staff/former',
@@ -117,6 +119,7 @@ final class SpecTest extends TestCase
             Problem::PAYMENT_OVER,
             Problem::NO_PAYMENT_PAGE,
             Problem::BAD_SIGNATURE,
+            Problem::DEAD_LINK,
             ContentRules::POSITION_TAKEN,
         ];
         $components = self::spec()['components'] ?? [];

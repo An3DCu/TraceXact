@@ -26,6 +26,10 @@
         <env name="RATE_LIMITS" value="on" force="true"/>
         <!-- This one is 32 bytes of 1. It signs the tests' mock events. -->
         <env name="MOCK_WEBHOOK_SECRET" value="AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=" force="true"/>
+        <!-- Nothing listens on this port. No mail gets out of a test. -->
+        <env name="MAIL_HOST" value="127.0.0.1" force="true"/>
+        <env name="MAIL_PORT" value="1" force="true"/>
+        <env name="MAIL_FROM" value="shop@tracexact.test" force="true"/>
     </php>
     <source>
         <include>

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace TraceXact\Routes;
 
+use DateTimeImmutable;
 use flight\Engine;
 use OpenApi\Attributes as OA;
 use TraceXact\Services\AccountRules;
 use TraceXact\Services\Accounts;
 use TraceXact\Services\EmailTaken;
+use TraceXact\Services\PasswordReset;
 use TraceXact\Services\User;
+use TraceXact\Http\AfterAnswer;
 use TraceXact\Http\Cookies;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Problem;
@@ -17,15 +20,17 @@ use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
 use TraceXact\Security\AccessTokens;
 use TraceXact\Security\Limit;
+use TraceXact\Security\RandomToken;
 use TraceXact\Security\RateLimiter;
 use TraceXact\Security\RefreshChains;
 use TraceXact\Security\SameOrigin;
 use TraceXact\Security\SignedIn;
+use TraceXact\Time\Clock;
 
 /**
- * These routes register, log in, refresh and log out.
+ * These routes register, log in, refresh, log out and reset a password.
  *
- * All four need the shop's own Origin. Refresh and log out also need the CSRF token.
+ * All six need the shop's own Origin. Refresh and log out also need the CSRF token.
  */
 final readonly class AuthRoutes
 {
@@ -38,6 +43,9 @@ final readonly class AuthRoutes
         private SameOrigin $origin,
         private Cookies $cookies,
         private SignedIn $signedIn,
+        private PasswordReset $reset,
+        private AfterAnswer $afterAnswer,
+        private Clock $clock,
     ) {}
 
     public function register(): void
@@ -46,6 +54,8 @@ final readonly class AuthRoutes
         $this->app->route('POST /api/auth/login', Reply::guarded($this->app, $this->logIn(...)));
         $this->app->route('POST /api/auth/refresh', Reply::guarded($this->app, $this->refresh(...)));
         $this->app->route('POST /api/auth/logout', Reply::guarded($this->app, $this->logOut(...)));
+        $this->app->route('POST /api/auth/forgot-password', Reply::guarded($this->app, $this->mailLink(...)));
+        $this->app->route('POST /api/auth/reset-password', Reply::guarded($this->app, $this->setPassword(...)));
     }
 
     #[OA\Post(
@@ -88,7 +98,7 @@ final readonly class AuthRoutes
             throw new Refusal(409);
         }
 
-        $this->signIn($registration->user->id, $registration->refreshToken, 201);
+        $this->signIn($registration->user->id, $registration->refreshToken, 201, $this->clock->now());
     }
 
     #[OA\Post(
@@ -117,6 +127,7 @@ final readonly class AuthRoutes
     private function logIn(): void
     {
         $this->fromShop(false);
+        $begin = $this->clock->now();
         $fields = AccountRules::logIn(JsonBody::fields($this->app->request()));
 
         $address = $this->address();
@@ -129,7 +140,9 @@ final readonly class AuthRoutes
         $user = $this->accounts->logIn($fields['email'], $fields['password'])
             ?? throw new Refusal(401, Problem::WRONG_LOG_IN);
 
-        $this->signIn($user->id, $this->chains->start($user->id), 200);
+        $refreshToken = $this->accounts->startChain($user) ?? throw new Refusal(401, Problem::WRONG_LOG_IN);
+
+        $this->signIn($user->id, $refreshToken, 200, $begin);
     }
 
     #[OA\Post(
@@ -173,6 +186,7 @@ final readonly class AuthRoutes
         $this->fromShop(true);
         $this->limit([[Limit::Refresh, $this->address()]]);
 
+        $begin = $this->clock->now();
         $token = $this->app->request()->cookies[Cookies::REFRESH] ?? null;
         $rotation = is_string($token) ? $this->chains->rotate($token) : null;
 
@@ -181,7 +195,7 @@ final readonly class AuthRoutes
             throw new Refusal(401, headers: ['Set-Cookie' => $this->cookies->clear()]);
         }
 
-        $this->signIn($rotation->userId, $rotation->token, 200);
+        $this->signIn($rotation->userId, $rotation->token, 200, $begin);
     }
 
     #[OA\Post(
@@ -223,17 +237,91 @@ final readonly class AuthRoutes
         $response->header(['Set-Cookie' => $this->cookies->clear()]);
     }
 
+    #[OA\Post(
+        path: '/api/auth/forgot-password',
+        operationId: 'askForNewPassword',
+        description: "The Origin header must be the shop's own address.",
+        summary: 'This mails a link for a new password.',
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/ResetEmail'),
+        ),
+        tags: ['Sign-in'],
+        responses: [
+            new OA\Response(response: 204, description: 'A known email gets a link by mail.'),
+            new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
+    private function mailLink(): void
+    {
+        $this->fromShop(false);
+        $email = AccountRules::onlyEmail(JsonBody::fields($this->app->request()));
+        $this->limit([[Limit::ResetLink, $this->address()], [Limit::ResetLinkEmail, $email]]);
+
+        // The account is looked up after the answer. The answer and its time are the same for a known
+        // and an unknown email.
+        $this->afterAnswer->add(fn() => $this->reset->mailLink($email));
+        $this->app->response()->status(204);
+    }
+
+    #[OA\Post(
+        path: '/api/auth/reset-password',
+        operationId: 'setNewPassword',
+        description: "The Origin header must be the shop's own address.",
+        summary: "This sets a new password with a link's token.",
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/NewPassword'),
+        ),
+        tags: ['Sign-in'],
+        responses: [
+            new OA\Response(
+                response: 204,
+                description: 'The new password works. Every device is signed out.',
+                headers: [new OA\Header(header: 'Set-Cookie', schema: new OA\Schema(type: 'string'))],
+            ),
+            new OA\Response(response: 400, ref: '#/components/responses/DeadLink'),
+            new OA\Response(response: 403, ref: '#/components/responses/NotFromShop'),
+            new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
+            new OA\Response(response: 415, ref: '#/components/responses/NotJson'),
+            new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
+            new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
+        ],
+    )]
+    private function setPassword(): void
+    {
+        $this->fromShop(false);
+        $fields = AccountRules::newPassword(JsonBody::fields($this->app->request()));
+        $this->limit([[Limit::ResetPassword, $this->address()]]);
+
+        $email = $this->reset->setPassword($fields['token'], $fields['password'])
+            ?? throw new Refusal(400, Problem::DEAD_LINK);
+
+        // The person may have tried the old password until the limit.
+        $this->limiter->lift(Limit::LogInEmail, $email);
+
+        // This browser can still hold the cookies of a sign-in. The page signs out with them.
+        $response = $this->app->response();
+        $response->status(204);
+        $response->header(['Set-Cookie' => $this->cookies->clear()]);
+    }
+
     /**
      * This method answers with a new access token. It sets both cookies.
      */
-    private function signIn(string $userId, string $refreshToken, int $status): void
+    private function signIn(string $userId, string $refreshToken, int $status, DateTimeImmutable $begin): void
     {
         $this->app->response()->header([
-            'Set-Cookie' => $this->cookies->signIn($refreshToken, Cookies::newCsrfToken()),
+            'Set-Cookie' => $this->cookies->signIn($refreshToken, RandomToken::make()),
         ]);
 
         Reply::json($this->app, $status, [
-            'access_token' => $this->tokens->issue($userId),
+            'access_token' => $this->tokens->issue($userId, $begin),
             'expires_in' => AccessTokens::LIFETIME_SECONDS,
         ]);
     }

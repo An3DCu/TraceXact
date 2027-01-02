@@ -18,6 +18,9 @@ services:
       PAYMENT_PROVIDER: mock
       STRIPE_SECRET_KEY: ""
       STRIPE_WEBHOOK_SECRET: ""
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      MAIL_FROM: shop@tracexact.test
       # The API won't start with this on any other database.
       RATE_LIMITS: "off"
 

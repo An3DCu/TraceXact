@@ -170,7 +170,7 @@ export function signedIn(token: string): void {
   channel?.postMessage("signed-in");
 }
 
-/** This function is called after sign-out. Other tabs hear it and drop their tokens. */
+/** This function is called after a sign-out or a new password. Other tabs hear it and drop their tokens. */
 export function signedOut(): void {
   endHere();
   channel?.postMessage("signed-out");

@@ -51,6 +51,10 @@ final class Problem
     /** The webhook answers this with a 400. */
     public const BAD_SIGNATURE = "The signature doesn't match.";
 
+    /** This is the title for a 400 when a reset link was used, replaced, ran out or never
+     * existed. */
+    public const DEAD_LINK = "This link doesn't work any more.";
+
     /** This is the title for a 403 when the Origin or the CSRF token is wrong. */
     public const NOT_FROM_SHOP = "This request didn't come from the shop.";
 

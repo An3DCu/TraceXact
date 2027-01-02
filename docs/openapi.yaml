@@ -211,6 +211,66 @@ paths:
       security:
         -
           accessToken: []
+  /api/auth/forgot-password:
+    post:
+      tags:
+        - Sign-in
+      summary: 'This mails a link for a new password.'
+      description: "The Origin header must be the shop's own address."
+      operationId: askForNewPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetEmail'
+      responses:
+        '204':
+          description: 'A known email gets a link by mail.'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/auth/reset-password:
+    post:
+      tags:
+        - Sign-in
+      summary: "This sets a new password with a link's token."
+      description: "The Origin header must be the shop's own address."
+      operationId: setNewPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPassword'
+      responses:
+        '204':
+          description: 'The new password works. Every device is signed out.'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/DeadLink'
+        '403':
+          $ref: '#/components/responses/NotFromShop'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /api/me:
     get:
       tags:
@@ -1425,6 +1485,32 @@ components:
           items:
             $ref: '#/components/schemas/Account'
       type: object
+    ResetEmail:
+      required:
+        - email
+      properties:
+        email:
+          description: 'Trimmed and lowercased. One @ with a dot after it.'
+          type: string
+          pattern: '^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+\.[^@\s\x00-\x1f\x7f-\x9f]+$'
+          maxLength: 254
+      type: object
+      additionalProperties: false
+    NewPassword:
+      required:
+        - token
+        - password
+      properties:
+        token:
+          description: 'It stands behind the # of the link.'
+          type: string
+        password:
+          description: 'Never trimmed.'
+          type: string
+          maxLength: 128
+          minLength: 8
+      type: object
+      additionalProperties: false
     FormerStaffEmail:
       required:
         - email
@@ -2187,6 +2273,35 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    DeadLink:
+      description: "This link doesn't work any more."
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            deadLink:
+              value:
+                type: 'about:blank'
+                title: "This link doesn't work any more."
+                status: 400
+            shortPassword:
+              value:
+                type: 'about:blank'
+                title: 'Some fields need a second look.'
+                status: 400
+                problems:
+                  - { field: password, code: too_short, detail: 'Use at least 8 characters.' }
+            notJson:
+              value:
+                type: 'about:blank'
+                title: "The body isn't valid JSON."
+                status: 400
+            notAnObject:
+              value:
+                type: 'about:blank'
+                title: 'Send the fields as a JSON object.'
+                status: 400
     WrongRole:
       description: "Your account can't do that."
       content:
