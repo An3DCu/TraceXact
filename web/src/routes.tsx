@@ -15,6 +15,7 @@ import { PayPage } from "./pages/pay/PayPage";
 import { PortfolioPage } from "./pages/portfolio/PortfolioPage";
 import { RegisterPage } from "./pages/register/RegisterPage";
 import { SignInPage } from "./pages/sign-in/SignInPage";
+import { PeoplePage } from "./pages/staff/PeoplePage";
 import { StaffOrderPage } from "./pages/staff/StaffOrderPage";
 import { StaffOrdersPage } from "./pages/staff/StaffOrdersPage";
 import { TeamPage } from "./pages/team/TeamPage";
@@ -45,6 +46,7 @@ export const routes: RouteObject[] = [
           { path: "orders/:id", element: <OrderPage /> },
           { path: "staff/orders", element: <StaffOrdersPage /> },
           { path: "staff/orders/:id", element: <StaffOrderPage /> },
+          { path: "staff/people", element: <PeoplePage /> },
           { path: "sign-in", element: <SignInPage /> },
           { path: "register", element: <RegisterPage /> },
           { path: "account", element: <AccountPage /> },

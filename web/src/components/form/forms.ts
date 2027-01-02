@@ -18,6 +18,16 @@ export function problemFor(error: unknown, field: string): string | undefined {
   return error.problems.find((problem) => problem.field === field)?.detail;
 }
 
+/**
+ * This function gives the API's line for a taken email. It belongs under the email field. The
+ * form's own line stays empty then.
+ */
+export function takenLine(error: unknown): string | undefined {
+  return error instanceof ApiError && error.status === 409
+    ? (error.title ?? undefined)
+    : undefined;
+}
+
 /** This is what the cart page's links to sign-in and register carry. */
 export const fromCart = { from: "cart" };
 

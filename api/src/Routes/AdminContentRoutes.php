@@ -6,7 +6,6 @@ namespace TraceXact\Routes;
 
 use Closure;
 use flight\Engine;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 use TraceXact\Data\About;
 use TraceXact\Data\Catalog;
@@ -14,15 +13,14 @@ use TraceXact\Data\PositionedRecords;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
-use TraceXact\Ids\UuidV7;
-use TraceXact\Security\AdminWrites;
+use TraceXact\Security\RoleGuard;
 use TraceXact\Services\ContentRules;
 use TraceXact\Services\PositionTaken;
 
 /**
  * This class holds the admin's routes for the shop's content.
  *
- * The gate wants a live token first (401). AdminWrites runs next (403, 403, 429). Then the body
+ * The gate wants a live token first (401). RoleGuard runs next (403, 403, 429). Then the body
  * is checked (400). An unknown id comes last (404).
  */
 final readonly class AdminContentRoutes
@@ -33,7 +31,7 @@ final readonly class AdminContentRoutes
         private PositionedRecords $portfolio,
         private PositionedRecords $team,
         private About $about,
-        private AdminWrites $adminWrites,
+        private RoleGuard $guard,
     ) {}
 
     public function register(): void
@@ -311,7 +309,7 @@ final readonly class AdminContentRoutes
     private function asAdmin(Closure $handler): Closure
     {
         return function (string ...$params) use ($handler): void {
-            $this->adminWrites->allow();
+            $this->guard->adminWrite();
             $handler(...$params);
         };
     }
@@ -323,11 +321,7 @@ final readonly class AdminContentRoutes
      */
     private function knownId(string $id, Closure $find): string
     {
-        try {
-            $bytes = UuidV7::fromText($id);
-        } catch (InvalidArgumentException) {
-            throw new Refusal(404);
-        }
+        $bytes = PathId::bytes($id);
 
         if ($find($bytes) === null) {
             throw new Refusal(404);

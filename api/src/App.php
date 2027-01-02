@@ -51,13 +51,12 @@ use TraceXact\Routes\PaymentRoutes;
 use TraceXact\Routes\ShopRoutes;
 use TraceXact\Routes\StaffRoutes;
 use TraceXact\Security\AccessTokens;
-use TraceXact\Security\AdminWrites;
 use TraceXact\Security\Gate;
 use TraceXact\Security\RateLimiter;
 use TraceXact\Security\RefreshChains;
+use TraceXact\Security\RoleGuard;
 use TraceXact\Security\SameOrigin;
 use TraceXact\Security\SignedIn;
-use TraceXact\Security\StaffOnly;
 use TraceXact\Time\Clock;
 use TraceXact\Time\SystemClock;
 
@@ -135,8 +134,8 @@ final readonly class App
             new Cookies($settings->secureCookies()),
             $signedIn,
         ))->register();
-        $adminWrites = new AdminWrites($origin, $signedIn, $limiter);
-        (new AccountRoutes($app, $accounts, $signedIn, $adminWrites))->register();
+        $guard = new RoleGuard($origin, $signedIn, $limiter);
+        (new AccountRoutes($app, $accounts, $signedIn, $guard))->register();
         (new ShopRoutes($app, $catalog, $portfolio, $team, $about, $limiter))->register();
         $carts = new Carts($db);
         $cart = new Cart($db, $carts);
@@ -167,9 +166,9 @@ final readonly class App
         (new StaffRoutes(
             $app,
             new OrderDesk($db, $orders, $orderSteps, new StaffOrders($db), $clock),
-            new StaffOnly($origin, $signedIn, $limiter),
+            $guard,
         ))->register();
-        (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $adminWrites))->register();
+        (new AdminContentRoutes($app, $catalog, $portfolio, $team, $about, $guard))->register();
 
         return new self($app, new Gate($tokens, $users), $signedIn, $settings->debug);
     }

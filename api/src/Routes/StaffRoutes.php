@@ -14,14 +14,14 @@ use TraceXact\Http\Problem;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
 use TraceXact\Ids\UuidV7;
-use TraceXact\Security\StaffOnly;
+use TraceXact\Security\RoleGuard;
 use TraceXact\Services\AccountRules;
 use TraceXact\Services\OrderDesk;
 use TraceXact\Services\OrderStatus;
 use TraceXact\Services\OrderStep;
 
 /**
- * This class holds the routes of the staff and the admin. StaffOnly runs first in each of them
+ * This class holds the routes of the staff and the admin. RoleGuard runs first in each of them
  * (403 and 429). Then the query or the body is checked (400). An unknown order follows (404). A step
  * that isn't the order's next one comes last (409).
  */
@@ -34,7 +34,7 @@ final readonly class StaffRoutes
     public function __construct(
         private Engine $app,
         private OrderDesk $orders,
-        private StaffOnly $staff,
+        private RoleGuard $guard,
     ) {}
 
     public function register(): void
@@ -78,7 +78,7 @@ final readonly class StaffRoutes
             ),
             new OA\Response(response: 400, ref: '#/components/responses/FieldProblems'),
             new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
-            new OA\Response(response: 403, ref: '#/components/responses/StaffOnly'),
+            new OA\Response(response: 403, ref: '#/components/responses/WrongRole'),
             new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
             new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
             new OA\Response(response: 500, ref: '#/components/responses/ServerError'),
@@ -86,7 +86,7 @@ final readonly class StaffRoutes
     )]
     private function list(): void
     {
-        $this->staff->read();
+        $this->guard->staffRead();
         $query = $this->app->request()->query;
         $show = $query['show'] ?? 'to_do';
         $after = $query['after'] ?? null;
@@ -142,7 +142,7 @@ final readonly class StaffRoutes
                 content: new OA\JsonContent(ref: '#/components/schemas/StaffOrderPage'),
             ),
             new OA\Response(response: 401, ref: '#/components/responses/SignInFirst'),
-            new OA\Response(response: 403, ref: '#/components/responses/StaffOnly'),
+            new OA\Response(response: 403, ref: '#/components/responses/WrongRole'),
             new OA\Response(response: 404, ref: '#/components/responses/NotFound'),
             new OA\Response(response: 413, ref: '#/components/responses/TooLarge'),
             new OA\Response(response: 429, ref: '#/components/responses/TooManyTries'),
@@ -151,8 +151,8 @@ final readonly class StaffRoutes
     )]
     private function read(string $id): void
     {
-        $this->staff->read();
-        $this->send(self::bytes($id));
+        $this->guard->staffRead();
+        $this->send(PathId::bytes($id));
     }
 
     #[OA\Post(
@@ -188,9 +188,9 @@ final readonly class StaffRoutes
     )]
     private function move(string $id): void
     {
-        $person = $this->staff->write();
+        $person = $this->guard->staffWrite();
         $step = self::step(JsonBody::fields($this->app->request()));
-        $bytes = self::bytes($id);
+        $bytes = PathId::bytes($id);
 
         if (!$this->orders->move($bytes, $step, $person->id)) {
             throw $this->orders->find($bytes) === null
@@ -254,17 +254,5 @@ final readonly class StaffRoutes
         }
 
         return $step;
-    }
-
-    /**
-     * @return string It holds 16 bytes.
-     */
-    private static function bytes(string $id): string
-    {
-        try {
-            return UuidV7::fromText($id);
-        } catch (InvalidArgumentException) {
-            throw new Refusal(404);
-        }
     }
 }

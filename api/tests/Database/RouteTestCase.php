@@ -93,6 +93,31 @@ abstract class RouteTestCase extends DatabaseTestCase
     }
 
     /**
+     * This method reads the routes under a path from the spec. A route added later is in it too.
+     *
+     * @return list<array{string, string}> It holds each route's method and path.
+     */
+    protected static function routesInTheSpec(string $start): array
+    {
+        $spec = file_get_contents(dirname(__DIR__, 3) . '/docs/openapi.yaml');
+        self::assertIsString($spec);
+        $routes = [];
+        $path = '';
+
+        foreach (explode("\n", $spec) as $line) {
+            if (preg_match("#^  '?(/[^':]+)'?:$#", $line, $match) === 1) {
+                $path = $match[1];
+            } elseif (preg_match('/^    (get|post|put|patch|delete):$/', $line, $match) === 1) {
+                if (str_starts_with($path, $start)) {
+                    $routes[] = [strtoupper($match[1]), $path];
+                }
+            }
+        }
+
+        return $routes;
+    }
+
+    /**
      * This method sends JSON with a token from the shop's own page.
      *
      * @param array<string, mixed>|null $fields Null sends no body.

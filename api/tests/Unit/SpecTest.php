@@ -60,6 +60,8 @@ final class SpecTest extends TestCase
             '/api/auth/logout',
             '/api/me',
             '/api/admin/staff',
+            '/api/admin/staff/former',
+            '/api/admin/staff/{id}',
             '/api/catalog',
             '/api/portfolio',
             '/api/team',

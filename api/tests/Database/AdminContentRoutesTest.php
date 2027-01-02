@@ -47,7 +47,9 @@ final class AdminContentRoutesTest extends RouteTestCase
         $registered = [];
 
         foreach (App::create(Http::settings())->engine->router()->getRoutes() as $route) {
-            if (str_starts_with($route->pattern, '/api/admin/') && $route->pattern !== '/api/admin/staff') {
+            $isAdmins = str_starts_with($route->pattern, '/api/admin/');
+
+            if ($isAdmins && !str_starts_with($route->pattern, '/api/admin/staff')) {
                 foreach (array_diff($route->methods, ['HEAD', 'OPTIONS']) as $method) {
                     $registered[] = $method . ' ' . preg_replace('/\/@id$/', '', $route->pattern);
                 }

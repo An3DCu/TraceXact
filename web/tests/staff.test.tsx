@@ -323,3 +323,28 @@ test("an older answer never overwrites a step", async () => {
 
   expect(screen.getByRole("button", { name: "Send it" })).toBeDefined();
 });
+
+test("a refused step asks for the role again", async () => {
+  const api = fakeApi();
+  api.on("POST /api/auth/refresh", () => signedInAnswer("token-1"));
+  api.on(
+    "GET /api/me",
+    () => accountAnswer("Sam Demo", "staff"),
+    () => accountAnswer("Sam Demo", "customer"),
+  );
+  api.on("GET /api/staff/orders/one", () => Response.json(page()));
+  api.on("POST /api/staff/orders/one/step", () =>
+    problemAnswer(403, "Your account can't do that."),
+  );
+  document.cookie = `tx_csrf=${csrf}; path=/`;
+  await startSession();
+  open("/staff/orders/one");
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Start making it" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+
+  expect(await screen.findByText("There's nothing here.")).toBeDefined();
+  expect(screen.queryByRole("navigation", { name: "Staff" })).toBeNull();
+});

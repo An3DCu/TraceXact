@@ -23,7 +23,7 @@ final class StaffRoutesTest extends PaymentTestCase
 
     public function testEveryStaffRouteInTheSpecRefusesAVisitorAndACustomer(): void
     {
-        $routes = self::staffRoutes();
+        $routes = self::routesInTheSpec('/api/staff/');
         self::assertContains(['POST', '/api/staff/orders/{id}/step'], $routes);
         self::assertGreaterThanOrEqual(3, count($routes));
 
@@ -43,7 +43,10 @@ final class StaffRoutesTest extends PaymentTestCase
 
     public function testEveryStaffWriteNeedsTheShopsOrigin(): void
     {
-        $writes = array_filter(self::staffRoutes(), static fn(array $route): bool => $route[0] !== 'GET');
+        $writes = array_filter(
+            self::routesInTheSpec('/api/staff/'),
+            static fn(array $route): bool => $route[0] !== 'GET',
+        );
         self::assertNotEmpty($writes);
 
         foreach ($writes as [$method, $path]) {
@@ -297,30 +300,6 @@ final class StaffRoutesTest extends PaymentTestCase
         $answer = $this->list('');
         self::assertSame([429, '60'], [$answer->status, $answer->header('Retry-After')]);
         self::assertSame(200, $this->asAccount('GET', '/api/staff/orders', $this->tokenFor('admin'))->status);
-    }
-
-    /**
-     * @return list<array{string, string}> It holds each staff route's method and path from the
-     * spec. A route added later is in it too.
-     */
-    private static function staffRoutes(): array
-    {
-        $spec = file_get_contents(dirname(__DIR__, 3) . '/docs/openapi.yaml');
-        self::assertIsString($spec);
-        $routes = [];
-        $path = '';
-
-        foreach (explode("\n", $spec) as $line) {
-            if (preg_match("#^  '?(/[^':]+)'?:$#", $line, $match) === 1) {
-                $path = $match[1];
-            } elseif (preg_match('/^    (get|post|put|patch|delete):$/', $line, $match) === 1) {
-                if (str_starts_with($path, '/api/staff/')) {
-                    $routes[] = [strtoupper($match[1]), $path];
-                }
-            }
-        }
-
-        return $routes;
     }
 
     /**

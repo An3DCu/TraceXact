@@ -12,7 +12,7 @@ use TraceXact\Security\Passwords;
 use TraceXact\Security\RefreshChains;
 
 /**
- * This class makes accounts. It checks passwords at log in.
+ * This class makes accounts. It checks passwords at log in. It moves people on and off the staff.
  */
 final readonly class Accounts
 {
@@ -53,6 +53,51 @@ final readonly class Accounts
             $this->users->insert($user, $hash);
 
             return new Registration($user, $this->chains->start($user->id));
+        });
+    }
+
+    /**
+     * @return list<User> They're sorted by name and then by email.
+     */
+    public function staff(): array
+    {
+        return $this->users->staff();
+    }
+
+    /**
+     * This method takes a person off the staff. The account becomes a customer's.
+     *
+     * @param string $id It holds 16 bytes.
+     * @return bool False means the id isn't a staff account's.
+     */
+    public function removeFromStaff(string $id): bool
+    {
+        return $this->users->takeOffStaff($id);
+    }
+
+    /**
+     * This method brings a person back to the staff. The transaction keeps a removal out until the
+     * account is read.
+     *
+     * @throws CantComeBack
+     */
+    public function bringBack(string $email): User
+    {
+        $id = ($this->users->findWithHash($email)['user'] ?? null)?->id;
+
+        if ($id === null) {
+            throw new CantComeBack(isOnStaff: false);
+        }
+
+        return $this->db->transaction(function () use ($id): User {
+            $isBack = $this->users->putBackOnStaff($id);
+            $user = $this->users->find($id);
+
+            if (!$isBack || $user === null) {
+                throw new CantComeBack(isOnStaff: $user?->role === User::STAFF);
+            }
+
+            return $user;
         });
     }
 

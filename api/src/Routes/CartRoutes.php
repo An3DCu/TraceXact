@@ -6,13 +6,11 @@ namespace TraceXact\Routes;
 
 use Closure;
 use flight\Engine;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Problem;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
-use TraceXact\Ids\UuidV7;
 use TraceXact\Security\SameOrigin;
 use TraceXact\Security\SignedIn;
 use TraceXact\Services\Cart;
@@ -149,7 +147,7 @@ final readonly class CartRoutes
         $this->checkOrigin();
         $quantity = CartRules::quantity(JsonBody::fields($this->app->request()));
 
-        if (!$this->cart->setQuantity($this->signedIn->user()->id, self::bytes($id), $quantity)) {
+        if (!$this->cart->setQuantity($this->signedIn->user()->id, PathId::bytes($id), $quantity)) {
             throw new Refusal(404);
         }
 
@@ -183,7 +181,7 @@ final readonly class CartRoutes
     {
         $this->checkOrigin();
 
-        if (!$this->cart->remove($this->signedIn->user()->id, self::bytes($id))) {
+        if (!$this->cart->remove($this->signedIn->user()->id, PathId::bytes($id))) {
             throw new Refusal(404);
         }
 
@@ -238,18 +236,6 @@ final readonly class CartRoutes
     {
         if (!$this->origin->fromShop()) {
             throw new Refusal(403, Problem::NOT_FROM_SHOP);
-        }
-    }
-
-    /**
-     * This method turns the path's id into 16 bytes. A malformed id gets 404.
-     */
-    private static function bytes(string $id): string
-    {
-        try {
-            return UuidV7::fromText($id);
-        } catch (InvalidArgumentException) {
-            throw new Refusal(404);
         }
     }
 }
