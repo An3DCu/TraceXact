@@ -1,0 +1,22 @@
+.question p {
+  margin: 0 0 6px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.light {
+  padding: 5px 13px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  background: #ffffff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.light:disabled {
+  cursor: progress;
+}

@@ -1,12 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link, Navigate, useLocation } from "react-router";
 import { register } from "../../api/account";
-import { ApiError, UNREACHABLE } from "../../api/problem";
+import { UNREACHABLE } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { Field } from "../../components/form/Field";
 import { FormLine } from "../../components/form/FormLine";
 import styles from "../../components/form/Form.module.css";
-import { afterSignIn, problemFor, text } from "../../components/form/forms";
+import {
+  afterSignIn,
+  problemFor,
+  takenLine,
+  text,
+} from "../../components/form/forms";
 import { usePageTitle } from "../../components/pageTitle";
 
 export function RegisterPage() {
@@ -33,12 +38,8 @@ export function RegisterPage() {
     );
   }
 
-  // A taken email gets its line under the email field. The form's own line stays empty.
   const error = signUp.error;
-  const takenLine =
-    error instanceof ApiError && error.status === 409
-      ? (error.title ?? undefined)
-      : undefined;
+  const taken = takenLine(error);
 
   return (
     <>
@@ -61,7 +62,7 @@ export function RegisterPage() {
           label="Email"
           type="email"
           autoComplete="email"
-          problem={takenLine ?? problemFor(error, "email")}
+          problem={taken ?? problemFor(error, "email")}
         />
         <Field
           name="password"
@@ -78,7 +79,7 @@ export function RegisterPage() {
           autoComplete="name"
           problem={problemFor(error, "name")}
         />
-        <FormLine error={takenLine === undefined ? error : null} />
+        <FormLine error={taken === undefined ? error : null} />
         <button
           type="submit"
           className={styles.button}

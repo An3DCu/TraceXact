@@ -22,10 +22,11 @@ enum Limit: string
     case Portfolio = 'portfolio-minute';
     case Team = 'team-minute';
     case About = 'about-minute';
-    // An admin account's writes share this one. It counts per account.
+    // The writes of the admin's routes share this one. It counts per account.
     case AdminWrite = 'admin-write-minute';
-    // These four count per account too. A customer's order routes share the second. The staff's
-    // reads share the third and their writes the fourth.
+    // These four count per account too. A customer's order routes share the second. The reads of the
+    // staff's routes and the admin's list of the staff share the third. The writes of the staff's
+    // routes share the fourth.
     case Checkout = 'checkout-hour';
     case Orders = 'orders-minute';
     case StaffRead = 'staff-read-minute';

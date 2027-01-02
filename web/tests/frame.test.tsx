@@ -108,6 +108,7 @@ test("every page sits under the error line", () => {
     "orders/:id",
     "staff/orders",
     "staff/orders/:id",
+    "staff/people",
     "sign-in",
     "register",
     "account",

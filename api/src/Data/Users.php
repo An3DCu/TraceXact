@@ -51,7 +51,7 @@ final readonly class Users
     }
 
     /**
-     * This method finds an account and its password hash for log in.
+     * This method finds an account and its password hash by the exact email.
      *
      * @return ?array{user: User, hash: string}
      */
@@ -69,13 +69,61 @@ final readonly class Users
 
         $user = self::user($row);
 
-        // The column's collation matches "cásey" to "casey". Each spelling would get its own
-        // tries per email. Only the exact bytes count as the account's email.
+        // The column's collation matches "cásey" to "casey". At log in each spelling would get its
+        // own tries per email. Only the exact bytes count as the account's email.
         if (!hash_equals($user->email, $email)) {
             return null;
         }
 
         return ['user' => $user, 'hash' => self::text($row, 'password_hash')];
+    }
+
+    /**
+     * This method reads the staff accounts sorted by name and then by email. The admin isn't one of
+     * them.
+     *
+     * @return list<User>
+     */
+    public function staff(): array
+    {
+        $statement = $this->db->pdo()->prepare(
+            'SELECT id, email, name, role FROM users WHERE role = ? ORDER BY name, email',
+        );
+        $statement->execute([User::STAFF]);
+
+        return array_map(self::user(...), array_values($statement->fetchAll(PDO::FETCH_ASSOC)));
+    }
+
+    /**
+     * This method turns a staff account into a customer's. The account can come back later.
+     *
+     * @param string $id It holds 16 bytes.
+     * @return bool False means the id isn't a staff account's.
+     */
+    public function takeOffStaff(string $id): bool
+    {
+        $update = $this->db->pdo()->prepare(
+            "UPDATE users SET role = 'customer', was_staff = TRUE WHERE id = ? AND role = 'staff'",
+        );
+        $update->execute([$id]);
+
+        return $update->rowCount() === 1;
+    }
+
+    /**
+     * This method puts a customer back on the staff. It only takes an account that was there before.
+     *
+     * @param string $id It holds 16 bytes.
+     * @return bool False means the account isn't a customer's or was never removed from the staff.
+     */
+    public function putBackOnStaff(string $id): bool
+    {
+        $update = $this->db->pdo()->prepare(
+            "UPDATE users SET role = 'staff' WHERE id = ? AND role = 'customer' AND was_staff",
+        );
+        $update->execute([$id]);
+
+        return $update->rowCount() === 1;
     }
 
     public function adminExists(): bool

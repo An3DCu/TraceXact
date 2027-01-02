@@ -1,0 +1,47 @@
+.news {
+  margin: 0 0 8px;
+}
+
+/* An empty line takes no room. */
+.news:empty {
+  margin: 0;
+}
+
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.who p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The question before a removal takes the whole row under the name. */
+.question {
+  width: 100%;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.title {
+  margin: 20px 0 8px;
+  font-size: 16px;
+  font-weight: 400;
+}

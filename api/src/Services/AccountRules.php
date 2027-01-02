@@ -7,8 +7,8 @@ namespace TraceXact\Services;
 use TraceXact\Http\Refusal;
 
 /**
- * This class checks the fields of register, log in and new staff accounts. Every wrong field is
- * named at once.
+ * This class checks the fields of register, log in and new staff accounts. It also checks the email
+ * of a person who comes back to the staff. Every wrong field is named at once.
  *
  * No detail line repeats what was sent.
  */
@@ -25,6 +25,8 @@ final class AccountRules
     public const WRITE_AS_TEXT = 'Write this as text.';
     public const NOT_AN_EMAIL = "That doesn't look like an email.";
     public const NOT_USED_HERE = "This field isn't used here.";
+    public const NEVER_ON_STAFF = 'Nobody with that email was on the staff.';
+    public const ON_STAFF_ALREADY = 'That person is on the staff already.';
     public const NAME_CHARACTERS = 'Use letters, numbers, spaces and punctuation.';
 
     private const NEW_ACCOUNT_FIELDS = ['email', 'password', 'name'];
@@ -41,13 +43,7 @@ final class AccountRules
 
         $email = self::text($fields, 'email', self::WRITE_AN_EMAIL, $problems);
 
-        if ($email !== null) {
-            if (mb_strlen($email) > self::EMAIL_MAX) {
-                $problems[] = self::problem('email', 'too_long', self::atMost(self::EMAIL_MAX));
-            } elseif (preg_match('/^[^@\s\p{Cc}]+@[^@\s\p{Cc}]+\.[^@\s\p{Cc}]+$/uD', $email) !== 1) {
-                $problems[] = self::problem('email', 'invalid', self::NOT_AN_EMAIL);
-            }
-        }
+        self::checkEmail($email, $problems);
 
         $password = self::password($fields, $problems);
 
@@ -103,6 +99,50 @@ final class AccountRules
         }
 
         return ['email' => $email, 'password' => $password];
+    }
+
+    /**
+     * This method reads the email of a person who should come back to the staff. It takes no role.
+     *
+     * @param array<string, mixed> $fields
+     *
+     * @throws Refusal The status is 400. The refusal names every wrong field.
+     */
+    public static function formerStaffEmail(array $fields): string
+    {
+        $problems = [];
+        $email = self::text($fields, 'email', self::WRITE_AN_EMAIL, $problems);
+        self::checkEmail($email, $problems);
+        self::unknown($fields, ['email'], $problems);
+
+        if ($problems !== [] || $email === null) {
+            throw new Refusal(400, problems: $problems);
+        }
+
+        return $email;
+    }
+
+    public static function cantComeBack(bool $isOnStaff): Refusal
+    {
+        $detail = $isOnStaff ? self::ON_STAFF_ALREADY : self::NEVER_ON_STAFF;
+
+        return new Refusal(400, problems: [self::problem('email', 'invalid', $detail)]);
+    }
+
+    /**
+     * @param list<array{field: string, code: string, detail: string}> $problems
+     */
+    private static function checkEmail(?string $email, array &$problems): void
+    {
+        if ($email === null) {
+            return;
+        }
+
+        if (mb_strlen($email) > self::EMAIL_MAX) {
+            $problems[] = self::problem('email', 'too_long', self::atMost(self::EMAIL_MAX));
+        } elseif (preg_match('/^[^@\s\p{Cc}]+@[^@\s\p{Cc}]+\.[^@\s\p{Cc}]+$/uD', $email) !== 1) {
+            $problems[] = self::problem('email', 'invalid', self::NOT_AN_EMAIL);
+        }
     }
 
     /**

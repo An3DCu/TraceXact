@@ -9,7 +9,6 @@ use DateTimeInterface;
 use DateTimeZone;
 use flight\Engine;
 use flight\net\Request;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 use TraceXact\Http\JsonBody;
 use TraceXact\Http\Problem;
@@ -277,11 +276,7 @@ final readonly class PaymentRoutes
      */
     private function mock(string $id): MockPayments
     {
-        try {
-            UuidV7::fromText($id);
-        } catch (InvalidArgumentException) {
-            throw new Refusal(404);
-        }
+        PathId::bytes($id);
 
         return $this->mock ?? throw new Refusal(404);
     }

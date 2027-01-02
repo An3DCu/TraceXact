@@ -2,11 +2,15 @@ import type { InputHTMLAttributes } from "react";
 import styles from "./Form.module.css";
 
 interface FieldProps {
+  /** A page with two forms names each. No two fields may share an id. */
+  form?: string;
   name: string;
   label: string;
   type: InputHTMLAttributes<HTMLInputElement>["type"];
   autoComplete: string;
   inputMode?: "numeric";
+  /** This asks the browser to leave the text as typed. It gets no spell check. */
+  isVerbatim?: boolean;
   hint?: string;
   problem?: string | undefined;
 }
@@ -15,15 +19,17 @@ interface FieldProps {
  * This component renders one labeled field. Its hint and its problem from the API sit under it.
  */
 export function Field({
+  form,
   name,
   label,
   type,
   autoComplete,
   inputMode,
+  isVerbatim = false,
   hint,
   problem,
 }: FieldProps) {
-  const id = `field-${name}`;
+  const id = form === undefined ? `field-${name}` : `field-${form}-${name}`;
   const hintId = `${id}-hint`;
   const problemId = `${id}-problem`;
   const describedBy = [
@@ -42,6 +48,9 @@ export function Field({
         type={type}
         autoComplete={autoComplete}
         inputMode={inputMode}
+        spellCheck={isVerbatim ? false : undefined}
+        autoCapitalize={isVerbatim ? "none" : undefined}
+        autoCorrect={isVerbatim ? "off" : undefined}
         aria-invalid={problem === undefined ? undefined : true}
         aria-describedby={describedBy === "" ? undefined : describedBy}
       />

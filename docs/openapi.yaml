@@ -234,6 +234,31 @@ paths:
         -
           accessToken: []
   /api/admin/staff:
+    get:
+      tags:
+        - Accounts
+      summary: 'This lists the staff accounts.'
+      operationId: listStaffAccounts
+      responses:
+        '200':
+          description: 'These are the staff accounts by name.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAccounts'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/WrongRole'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
     post:
       tags:
         - Accounts
@@ -265,6 +290,76 @@ paths:
           $ref: '#/components/responses/TooLarge'
         '415':
           $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  /api/admin/staff/former:
+    post:
+      tags:
+        - Accounts
+      summary: 'This brings a person back to the staff.'
+      description: "The Origin header must be the shop's own address."
+      operationId: bringBackStaff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormerStaffEmail'
+      responses:
+        '200':
+          description: 'The person is on the staff again.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/FieldProblems'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/NotJson'
+        '429':
+          $ref: '#/components/responses/TooManyTries'
+        '500':
+          $ref: '#/components/responses/ServerError'
+      security:
+        -
+          accessToken: []
+  '/api/admin/staff/{id}':
+    delete:
+      tags:
+        - Accounts
+      summary: 'This takes a person off the staff.'
+      description: "The Origin header must be the shop's own address."
+      operationId: removeStaff
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 'The person is a customer now.'
+        '401':
+          $ref: '#/components/responses/SignInFirst'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
         '429':
           $ref: '#/components/responses/TooManyTries'
         '500':
@@ -796,7 +891,7 @@ paths:
         '401':
           $ref: '#/components/responses/SignInFirst'
         '403':
-          $ref: '#/components/responses/StaffOnly'
+          $ref: '#/components/responses/WrongRole'
         '413':
           $ref: '#/components/responses/TooLarge'
         '429':
@@ -830,7 +925,7 @@ paths:
         '401':
           $ref: '#/components/responses/SignInFirst'
         '403':
-          $ref: '#/components/responses/StaffOnly'
+          $ref: '#/components/responses/WrongRole'
         '404':
           $ref: '#/components/responses/NotFound'
         '413':
@@ -1321,6 +1416,26 @@ components:
             - staff
             - admin
       type: object
+    StaffAccounts:
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+      type: object
+    FormerStaffEmail:
+      required:
+        - email
+      properties:
+        email:
+          description: 'Trimmed and lowercased. One @ with a dot after it.'
+          type: string
+          pattern: '^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+\.[^@\s\x00-\x1f\x7f-\x9f]+$'
+          maxLength: 254
+      type: object
+      additionalProperties: false
     Health:
       required:
         - status
@@ -2068,6 +2183,12 @@ components:
             $ref: '#/components/schemas/Problem'
     ServerError:
       description: 'Something went wrong on our side.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    WrongRole:
+      description: "Your account can't do that."
       content:
         application/problem+json:
           schema:

@@ -6,8 +6,9 @@ import {
 } from "@tanstack/react-query";
 import type { OrderLine, OrderState, OrderStep } from "./orders";
 import type { Address } from "./payments";
+import { okForRole } from "./me";
 import { ApiError } from "./problem";
-import { authed, json, ok } from "./request";
+import { authed, json } from "./request";
 
 // The shapes come from StaffOrder, StaffOrderList and StaffOrderPage in docs/openapi.yaml.
 
@@ -48,7 +49,9 @@ export function useStaffOrders(show: "to_do" | "all") {
 
       const path = `/api/staff/orders?${query.toString()}`;
 
-      return (await (await ok(await authed(path))).json()) as StaffOrderList;
+      return (await (
+        await okForRole(await authed(path))
+      ).json()) as StaffOrderList;
     },
     initialPageParam: null as string | null,
     getNextPageParam: (last) => (last.more ? last.items.at(-1)?.id : undefined),
@@ -62,7 +65,9 @@ export function useStaffOrder(id: string) {
     queryFn: async () => {
       const path = `/api/staff/orders/${encodeURIComponent(id)}`;
 
-      return (await (await ok(await authed(path))).json()) as StaffOrderPage;
+      return (await (
+        await okForRole(await authed(path))
+      ).json()) as StaffOrderPage;
     },
     refetchOnMount: "always",
   });
@@ -83,7 +88,7 @@ export function useMoveOrder(id: string) {
       const path = `/api/staff/orders/${encodeURIComponent(id)}/step`;
       const response = await authed(path, json({ step }));
 
-      return (await (await ok(response)).json()) as StaffOrderPage;
+      return (await (await okForRole(response)).json()) as StaffOrderPage;
     },
     onSuccess: (order) => {
       client.setQueryData(key, order);

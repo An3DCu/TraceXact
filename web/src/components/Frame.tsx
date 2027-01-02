@@ -6,7 +6,8 @@ import styles from "./Frame.module.css";
 
 /**
  * This component renders the header and the footer around every page. Catalog stays current on
- * an item page. The staff and the admin get a second bar.
+ * an item page. The staff and the admin get a second bar. Only the admin's bar links to
+ * People.
  */
 export function Frame() {
   const session = useSession();
@@ -42,6 +43,9 @@ export function Frame() {
         <nav aria-label="Staff" className={styles.staff}>
           <span>Staff</span>
           <NavLink to="/staff/orders">Orders</NavLink>
+          {role === "admin" ? (
+            <NavLink to="/staff/people">People</NavLink>
+          ) : null}
         </nav>
       ) : null}
       <main className={styles.main}>

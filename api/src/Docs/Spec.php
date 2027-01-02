@@ -115,6 +115,33 @@ use OpenApi\Attributes as OA;
     type: 'object',
 )]
 #[OA\Schema(
+    schema: 'StaffAccounts',
+    required: ['items'],
+    properties: [
+        new OA\Property(
+            property: 'items',
+            type: 'array',
+            items: new OA\Items(ref: '#/components/schemas/Account'),
+        ),
+    ],
+    type: 'object',
+)]
+#[OA\Schema(
+    schema: 'FormerStaffEmail',
+    required: ['email'],
+    properties: [
+        new OA\Property(
+            property: 'email',
+            description: 'Trimmed and lowercased. One @ with a dot after it.',
+            type: 'string',
+            maxLength: 254,
+            pattern: '^[^@\s\x00-\x1f\x7f-\x9f]+@[^@\s\x00-\x1f\x7f-\x9f]+\.[^@\s\x00-\x1f\x7f-\x9f]+$',
+        ),
+    ],
+    type: 'object',
+    additionalProperties: false,
+)]
+#[OA\Schema(
     schema: 'Health',
     required: ['status'],
     properties: [new OA\Property(property: 'status', type: 'string', enum: ['UP', 'DOWN'])],
@@ -412,6 +439,14 @@ use OpenApi\Attributes as OA;
     ],
     type: 'object',
     additionalProperties: false,
+)]
+#[OA\Response(
+    response: 'WrongRole',
+    description: "Your account can't do that.",
+    content: new OA\MediaType(
+        mediaType: 'application/problem+json',
+        schema: new OA\Schema(ref: '#/components/schemas/Problem'),
+    ),
 )]
 #[OA\Response(
     response: 'AdminOnly',

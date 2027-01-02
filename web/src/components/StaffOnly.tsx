@@ -8,10 +8,17 @@ import { fromPage } from "./form/forms";
 import { Waiting } from "./Waiting";
 
 /**
- * This component shows a page to the staff and the admin only. A customer sees the not-found text.
- * A visitor signs in first. The API checks the role again on every request.
+ * This component shows a page to the staff and the admin only. onlyAdmin keeps the staff out too.
+ * Any other account sees the not-found text. A visitor signs in first. The API checks the role again
+ * on every request.
  */
-export function StaffOnly({ children }: { children: ReactNode }) {
+export function StaffOnly({
+  onlyAdmin = false,
+  children,
+}: {
+  onlyAdmin?: boolean;
+  children: ReactNode;
+}) {
   const session = useSession();
   const { pathname, search } = useLocation();
   const me = useMe();
@@ -30,5 +37,8 @@ export function StaffOnly({ children }: { children: ReactNode }) {
     return <Waiting error={me.error} />;
   }
 
-  return me.data.role === "customer" ? <NotFoundPage /> : children;
+  const { role } = me.data;
+  const mayEnter = role === "admin" || (role === "staff" && !onlyAdmin);
+
+  return mayEnter ? children : <NotFoundPage />;
 }

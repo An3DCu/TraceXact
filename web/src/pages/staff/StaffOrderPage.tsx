@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams } from "react-router";
 import { ApiError } from "../../api/problem";
 import {
@@ -7,8 +6,8 @@ import {
   type NextStep,
   type StaffOrderPage as StaffOrder,
 } from "../../api/staff";
+import { AskFirst } from "../../components/AskFirst";
 import { FormLine } from "../../components/form/FormLine";
-import formStyles from "../../components/form/Form.module.css";
 import { OrderParts } from "../../components/order/OrderParts";
 import { stateWords } from "../../components/order/words";
 import { usePageTitle } from "../../components/pageTitle";
@@ -66,63 +65,23 @@ function OneOrder() {
 /** This component moves the order one step on. Its first press only asks. */
 function Move({ order }: { order: StaffOrder }) {
   const move = useMoveOrder(order.id);
-  const [asked, setAsked] = useState<NextStep | null>(null);
   const next = order.next_step;
-  // Someone else can move the order while the page asks. The question then goes away.
-  const isAsking = next !== null && asked === next;
 
   return (
     <div className={styles.move}>
       <FormLine error={move.error} />
-      {next === null ? null : isAsking ? (
-        <div
-          role="group"
-          aria-labelledby="move-question"
-          className={styles.question}
-        >
-          <p id="move-question">
-            {buttonWords[next]}? You can&apos;t take it back.
-          </p>
-          <div className={styles.buttons}>
-            <button
-              type="button"
-              className={formStyles.button}
-              disabled={move.isPending}
-              onClick={() => {
-                move.mutate(next, {
-                  onSettled: () => {
-                    setAsked(null);
-                  },
-                });
-              }}
-            >
-              Yes
-            </button>
-            {/* The keyboard lands here. A held Enter key then moves nothing. */}
-            <button
-              type="button"
-              className={styles.no}
-              autoFocus
-              disabled={move.isPending}
-              onClick={() => {
-                setAsked(null);
-              }}
-            >
-              No
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          className={formStyles.button}
-          onClick={() => {
-            move.reset();
-            setAsked(next);
+      {/* Someone else can move the order while the page asks. The key then drops the question. */}
+      {next === null ? null : (
+        <AskFirst
+          key={next}
+          label={buttonWords[next]}
+          question={`${buttonWords[next]}? You can't take it back.`}
+          isPending={move.isPending}
+          onAsk={move.reset}
+          onYes={(close) => {
+            move.mutate(next, { onSettled: close });
           }}
-        >
-          {buttonWords[next]}
-        </button>
+        />
       )}
     </div>
   );

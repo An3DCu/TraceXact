@@ -6,7 +6,6 @@ namespace TraceXact\Routes;
 
 use Closure;
 use flight\Engine;
-use InvalidArgumentException;
 use OpenApi\Attributes as OA;
 use TraceXact\Http\Refusal;
 use TraceXact\Http\Reply;
@@ -93,11 +92,7 @@ final readonly class OrderRoutes
     {
         $userId = $this->reader();
 
-        try {
-            $bytes = UuidV7::fromText($id);
-        } catch (InvalidArgumentException) {
-            throw new Refusal(404);
-        }
+        $bytes = PathId::bytes($id);
 
         [$order, $address, $steps] = $this->orders->find($userId, $bytes) ?? throw new Refusal(404);
 
